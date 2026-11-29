@@ -10,6 +10,7 @@ import { BeforeAfter } from '@/components/sections/before-after';
 import { Process } from '@/components/sections/process';
 import { WhyTechiral } from '@/components/sections/why-techiral';
 import { Pricing } from '@/components/sections/pricing';
+import { PerceivedValue } from '@/components/sections/perceived-value';
 import { Founder } from '@/components/sections/founder';
 import { Testimonials } from '@/components/sections/testimonials';
 import { Faq } from '@/components/sections/faq';
@@ -52,6 +53,7 @@ export default function HomePage() {
     process: (index) => <Process index={index} content={home.process} steps={site.process} />,
     whyTechiral: (index) => <WhyTechiral index={index} content={home.whyTechiral} />,
     pricing: (index) => <Pricing index={index} content={home.pricing} packages={site.pricing} />,
+    perceivedValue: (index) => <PerceivedValue index={index} content={home.perceivedValue} />,
     founder: (index) => <Founder index={index} content={home.founder} settings={settings} />,
     testimonials: (index) => (
       <Testimonials index={index} content={home.testimonials} testimonials={site.testimonials} />

@@ -12,19 +12,21 @@
     "testimonials": true,
     "faq": true,
     "inquiry": true,
-    "finalCta": true
+    "finalCta": true,
+    "perceivedValue": true
   },
   "order": [
     "hero",
-    "showreel",
     "work",
+    "showreel",
     "services",
     "beforeAfter",
     "process",
     "whyTechiral",
+    "perceivedValue",
+    "testimonials",
     "pricing",
     "founder",
-    "testimonials",
     "inquiry",
     "faq",
     "finalCta"
@@ -42,6 +44,12 @@
       "href": "#work",
       "enabled": true
     },
+    "trustLine": "Reply within one business day. Fixed quote before any production begins.",
+    "assurances": [
+      "No retainer",
+      "Fixed quote",
+      "Directed personally"
+    ],
     "stats": []
   },
   "showreel": {
@@ -70,7 +78,12 @@
     "ctaHref": "",
     "emptyTitle": "The reel is being assembled.",
     "emptyDescription": "New campaigns are in final post-production. In the meantime, the studio is open for commissions — tell us what you are launching.",
-    "allLabel": "All"
+    "allLabel": "All",
+    "shortFormLabel": "Short form",
+    "shortFormDescription": "Vertical, square and portrait work — built for feeds, stories and paid social.",
+    "longFormLabel": "Long form",
+    "longFormDescription": "Landscape films and commercials, shown full width.",
+    "scrollHint": "Swipe to browse"
   },
   "services": {
     "eyebrow": "Production Formats",
@@ -183,5 +196,43 @@
     "emailLabel": "Send an email",
     "note": "",
     "backgroundImage": ""
+  },
+  "perceivedValue": {
+    "eyebrow": "What you are buying",
+    "heading": "A directed film, not a generation.",
+    "description": "The difference between an AI commercial that ships and one that gets rejected is direction. Here is what that looks like in practice.",
+    "proofs": [
+      {
+        "label": "You approve the direction first",
+        "value": "Treatment before pixels",
+        "detail": "A written treatment and locked shot plan are signed off before any frame is produced. No surprise creative."
+      },
+      {
+        "label": "Every placement, one pipeline",
+        "value": "4 formats from 1 shoot",
+        "detail": "9:16, 16:9, 1:1 and 4:5 are re-framed and re-cut — not cropped from a single export."
+      },
+      {
+        "label": "Revisions inside the direction",
+        "value": "Notes in a day",
+        "detail": "Changes happen in the edit, not on a set, so feedback turns around in a working day instead of a shoot week."
+      },
+      {
+        "label": "One studio, accountable end-to-end",
+        "value": "0 handoffs",
+        "detail": "Direction, generation, edit, grade, sound and delivery run inside the same pipeline."
+      },
+      {
+        "label": "Scope agreed in writing",
+        "value": "Fixed quote",
+        "detail": "The number and the deliverables are confirmed before production begins — no mid-campaign surprises."
+      },
+      {
+        "label": "Product fidelity checked",
+        "value": "Client references",
+        "detail": "Packaging, labelling and materials are matched against what you supply, and nothing is approved until they read correctly."
+      }
+    ],
+    "closingLine": "If the direction is not right, nothing else matters. That is the part Techiral takes responsibility for."
   }
 }

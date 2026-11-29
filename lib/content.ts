@@ -32,6 +32,7 @@ import type {
   PricingSection,
   ProcessSection,
   ProcessStep,
+  PerceivedValue,
   Project,
   SectionKey,
   SectionVisibility,
@@ -44,6 +45,7 @@ import type {
   SocialLink,
   Testimonial,
   TestimonialsSection,
+  ValueProof,
   WhyTechiral,
   WorkSection,
 } from './types';
@@ -131,6 +133,7 @@ const SECTION_KEYS: SectionKey[] = [
   'process',
   'whyTechiral',
   'pricing',
+  'perceivedValue',
   'founder',
   'testimonials',
   'faq',
@@ -274,6 +277,7 @@ function normaliseHome(raw: Dict): HomeContent {
   const testimonials = dict(raw.testimonials);
   const faq = dict(raw.faq);
   const inquiry = dict(raw.inquiry);
+  const perceivedValue = dict(raw.perceivedValue);
   const finalCta = dict(raw.finalCta);
   const visibility = dict(raw.visibility);
 
@@ -303,6 +307,8 @@ function normaliseHome(raw: Dict): HomeContent {
     autoplayPreview: bool(hero.autoplayPreview, false),
     primaryCta: normaliseCta(hero.primaryCta, 'Start a Project'),
     secondaryCta: normaliseCta(hero.secondaryCta, 'Explore the Work'),
+    trustLine: str(hero.trustLine).trim(),
+    assurances: strArray(hero.assurances),
     stats: normaliseStats(hero.stats),
   };
 
@@ -326,6 +332,11 @@ function normaliseHome(raw: Dict): HomeContent {
     emptyTitle: str(work.emptyTitle).trim(),
     emptyDescription: str(work.emptyDescription).trim(),
     allLabel: str(work.allLabel, 'All').trim() || 'All',
+    shortFormLabel: str(work.shortFormLabel, 'Short form').trim() || 'Short form',
+    shortFormDescription: str(work.shortFormDescription).trim(),
+    longFormLabel: str(work.longFormLabel, 'Long form').trim() || 'Long form',
+    longFormDescription: str(work.longFormDescription).trim(),
+    scrollHint: str(work.scrollHint, 'Swipe to browse').trim() || 'Swipe to browse',
   };
 
   const servicesData: ServicesSection = {
@@ -421,6 +432,24 @@ function normaliseHome(raw: Dict): HomeContent {
     contactPrompt: str(faq.contactPrompt).trim(),
   };
 
+  const perceivedValueData: PerceivedValue = {
+    eyebrow: str(perceivedValue.eyebrow, 'What you are buying').trim() || 'What you are buying',
+    heading: str(perceivedValue.heading).trim(),
+    description: str(perceivedValue.description).trim(),
+    proofs: Array.isArray(perceivedValue.proofs)
+      ? perceivedValue.proofs
+          .map((entry) => {
+            const item = dict(entry);
+            const label = str(item.label).trim();
+            const value = str(item.value).trim();
+            if (!label && !value) return null;
+            return { label, value, detail: str(item.detail).trim() };
+          })
+          .filter((entry): entry is ValueProof => entry !== null)
+      : [],
+    closingLine: str(perceivedValue.closingLine).trim(),
+  };
+
   const finalCtaData: FinalCta = {
     eyebrow: str(finalCta.eyebrow).trim(),
     heading: str(finalCta.heading).trim(),
@@ -442,6 +471,7 @@ function normaliseHome(raw: Dict): HomeContent {
     process: processData,
     whyTechiral: whyData,
     pricing: pricingData,
+    perceivedValue: perceivedValueData,
     founder: founderData,
     testimonials: testimonialsData,
     faq: faqData,

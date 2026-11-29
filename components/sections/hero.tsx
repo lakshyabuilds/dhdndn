@@ -137,6 +137,31 @@ export function Hero({
           ) : null}
         </div>
 
+        {/* --------------------------------------------- conversion micro-copy */}
+        {/* The highest-leverage copy on the page: what happens if they click. */}
+        {content.trustLine || content.assurances.length > 0 ? (
+          <div className="mt-6 flex flex-col gap-3">
+            {content.trustLine ? (
+              <p className="max-w-xl text-[0.8125rem] leading-relaxed text-bone-soft/70">
+                {content.trustLine}
+              </p>
+            ) : null}
+            {content.assurances.length > 0 ? (
+              <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                {content.assurances.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-center gap-2 text-[0.625rem] uppercase tracking-wider2 text-bone-muted"
+                  >
+                    <span className="h-1 w-1 shrink-0 bg-banana" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
+
         {/* ------------------------------------------------------- stats strip */}
         {content.stats.length > 0 ? (
           <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-[color:var(--rule)] bg-[color:var(--rule)] sm:mt-14 sm:grid-cols-4">

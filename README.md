@@ -71,13 +71,47 @@ The CMS is **never linked from the public website**. Visitors cannot reach it.
 ### Section visibility and order
 
 `Homepage Sections → Section visibility` has a switch for each section:
-Hero, Showreel, Selected work, Services, Before and after, Production process,
-Why Techiral, Pricing, Founder, Testimonials, FAQ, Project inquiry, Final CTA.
+Hero, Selected work, Showreel, Services, Before and after, Production process,
+Why Techiral, What you are buying, Testimonials, Pricing, Founder, Project
+inquiry, FAQ, Final CTA.
 
 Turn one off and it disappears — the layout closes the gap, and the section
 numbers (01, 02, …) stay continuous automatically.
 
 `Section order` lets you reorder the page with the up/down arrows.
+
+### The conversion funnel
+
+The default order is not decorative — it is the order a stranger becomes a
+client:
+
+| # | Section | What it is doing |
+|---|---|---|
+| — | Hero | Hook plus micro-copy: what happens if they click, and what it costs to ask |
+| 1 | Selected work — short form | Authority. Vertical/square/portrait work in a horizontal swipe rail |
+| 2 | Showreel | The studio reel, click-to-load |
+| 3 | Services | What can be bought, and in which production formats |
+| 4 | Before and after | Proof of craft, client reference vs. finished spot |
+| 5 | Production process | Removes the "will this be chaos?" objection |
+| 6 | Why Techiral | Differentiation |
+| 7 | What you are buying | Perceived value: concrete, checkable promises |
+| 8 | Testimonials | Social proof, hidden entirely when empty |
+| 9 | Pricing | Anchor pricing, or the quote CTA when empty |
+| 10 | Founder | The person they will actually brief |
+| 11 | Project inquiry | The ask |
+| 12 | FAQ | Last objections |
+| 13 | Final CTA + footer | One more door, contact, socials |
+
+**Two work tracks, one filter.** A project's `Aspect ratio` decides where it
+appears — the editor never picks a track:
+
+- `9:16`, `1:1`, `4:5` → **short form**, a horizontal rail that snaps card by
+  card (66% of the screen on phones, four across on desktop).
+- `16:9` → **long form**, a vertical stack of full-width cards.
+
+The category chips above both tracks filter them together. A project with a
+ratio that is not in the list is treated as long form, so nothing can go
+missing.
 
 ### Video URLs
 
