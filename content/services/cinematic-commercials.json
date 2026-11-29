@@ -1,0 +1,19 @@
+{
+  "title": "Cinematic Commercials",
+  "description": "High-production brand spots with controlled lighting, lens language and colour — directed shot by shot instead of generated in one pass.",
+  "image": "/uploads/format-cinematic.webp",
+  "imageAlt": "Cinematic studio set with diffusion frame and low floor smoke",
+  "videoUrl": "",
+  "formats": [
+    "16:9 hero film",
+    "9:16 cutdown",
+    "Broadcast-safe master"
+  ],
+  "deliverables": [
+    "Written treatment and shot plan",
+    "Graded 16:9 hero film",
+    "Vertical and square cutdowns"
+  ],
+  "published": true,
+  "displayOrder": 20
+}

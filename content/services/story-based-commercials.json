@@ -1,0 +1,19 @@
+{
+  "title": "Story-Based Commercials",
+  "description": "Narrative spots with a beginning, turn and resolution — cast, location and performance directed around a brand idea rather than a product list.",
+  "image": "/uploads/format-story.webp",
+  "imageAlt": "Narrative brand film frame of a lit doorway in a dark corridor",
+  "videoUrl": "",
+  "formats": [
+    "30–60s narrative",
+    "Dialogue or VO",
+    "Series treatment"
+  ],
+  "deliverables": [
+    "Narrative script and beat sheet",
+    "Directed performance",
+    "Series-ready continuity"
+  ],
+  "published": true,
+  "displayOrder": 70
+}

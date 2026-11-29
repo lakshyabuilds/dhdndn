@@ -1,0 +1,19 @@
+{
+  "title": "Motion Design",
+  "description": "Typography, UI motion and brand systems animated for screen — used as the full commercial or as the end-card a live-action cut resolves into.",
+  "image": "/uploads/format-motion.webp",
+  "imageAlt": "Motion design frame with thin geometric linework",
+  "videoUrl": "",
+  "formats": [
+    "Kinetic typography",
+    "UI and feature motion",
+    "End cards"
+  ],
+  "deliverables": [
+    "Brand-timed type animation",
+    "Feature and UI motion",
+    "End-card system"
+  ],
+  "published": true,
+  "displayOrder": 60
+}

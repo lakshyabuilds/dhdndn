@@ -1,0 +1,19 @@
+{
+  "title": "AI UGC",
+  "description": "Creator-style vertical ads with a consistent on-camera persona — scripted, directed and cut for paid social rather than filmed on a phone.",
+  "image": "/uploads/format-ai-ugc.webp",
+  "imageAlt": "Vertical AI UGC setup with a phone on a tripod under a ring light",
+  "videoUrl": "",
+  "formats": [
+    "9:16 vertical",
+    "3 hook variations",
+    "Captions burned in"
+  ],
+  "deliverables": [
+    "Hook variations for testing",
+    "Native-feeling creator dialogue",
+    "Platform-ready 9:16 masters"
+  ],
+  "published": true,
+  "displayOrder": 10
+}
