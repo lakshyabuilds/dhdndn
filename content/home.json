@@ -1,0 +1,187 @@
+{
+  "visibility": {
+    "hero": true,
+    "showreel": true,
+    "work": true,
+    "services": true,
+    "beforeAfter": true,
+    "process": true,
+    "whyTechiral": true,
+    "pricing": true,
+    "founder": true,
+    "testimonials": true,
+    "faq": true,
+    "inquiry": true,
+    "finalCta": true
+  },
+  "order": [
+    "hero",
+    "showreel",
+    "work",
+    "services",
+    "beforeAfter",
+    "process",
+    "whyTechiral",
+    "pricing",
+    "founder",
+    "testimonials",
+    "inquiry",
+    "faq",
+    "finalCta"
+  ],
+  "hero": {
+    "eyebrow": "AI Commercial Production Studio",
+    "supportLine": "Concept, direction, generation and post-production under one roof — built for brands that cannot wait months for a shoot.",
+    "mediaMode": "video",
+    "autoplayPreview": false,
+    "primaryCta": {
+      "enabled": true
+    },
+    "secondaryCta": {
+      "label": "Explore the Work",
+      "href": "#work",
+      "enabled": true
+    },
+    "stats": []
+  },
+  "showreel": {
+    "eyebrow": "Showreel",
+    "heading": "A studio reel, not a demo clip.",
+    "description": "Every frame was directed for a brand objective — performance, launch, or awareness. The reel opens only when you ask it to.",
+    "thumbnail": "/uploads/showreel-1x.webp",
+    "thumbnailMobile": "/uploads/showreel-mobile.webp",
+    "caption": "",
+    "meta": [
+      {
+        "label": "Formats",
+        "value": "9:16 · 16:9 · 1:1 · 4:5"
+      },
+      {
+        "label": "Delivery",
+        "value": "Platform-ready masters"
+      }
+    ]
+  },
+  "work": {
+    "eyebrow": "Selected Work",
+    "heading": "Campaigns, directed.",
+    "description": "Commercials produced end-to-end by Techiral. Filter by format to see how the work adapts across platforms.",
+    "ctaLabel": "",
+    "ctaHref": "",
+    "emptyTitle": "The reel is being assembled.",
+    "emptyDescription": "New campaigns are in final post-production. In the meantime, the studio is open for commissions — tell us what you are launching.",
+    "allLabel": "All"
+  },
+  "services": {
+    "eyebrow": "Production Formats",
+    "heading": "Shot to spec, built to ship.",
+    "description": "Each format is a complete production line — from direction and casting to delivery masters sized for every placement.",
+    "itemCtaLabel": "Discuss this format"
+  },
+  "beforeAfter": {
+    "eyebrow": "Before and After",
+    "heading": "From raw capture to finished commercial.",
+    "description": "The same product, two states: what arrives from the client, and what leaves the studio as a finished spot.",
+    "originalLabel": "Original",
+    "finalLabel": "Commercial",
+    "originalCaption": "Client-supplied reference",
+    "finalCaption": "Techiral production",
+    "items": []
+  },
+  "process": {
+    "eyebrow": "Production Process",
+    "heading": "A controlled pipeline, not a lucky prompt.",
+    "description": "Every commission runs through the same stages, so scope, revisions and delivery windows stay predictable.",
+    "ctaLabel": "",
+    "ctaHref": ""
+  },
+  "whyTechiral": {
+    "eyebrow": "Why Techiral",
+    "heading": "Commercial control. Production freedom.",
+    "description": "AI removes the logistics that slow a shoot down. Direction is what keeps the output on brand.",
+    "image": "",
+    "claim": "One studio accountable for direction, generation, edit and delivery.",
+    "points": [
+      {
+        "icon": "clapperboard",
+        "title": "Creative direction first",
+        "description": "Every commission starts with a written treatment and shot plan. Tooling never decides the creative."
+      },
+      {
+        "icon": "shield",
+        "title": "Controlled production",
+        "description": "No weather, permits, locations or reshoot schedules. Direction calls stay with the studio from first frame to final cut."
+      },
+      {
+        "icon": "layers",
+        "title": "Consistency across a campaign",
+        "description": "Characters, products and lighting stay identical across every cut, so a multi-asset campaign reads as one campaign."
+      },
+      {
+        "icon": "scissors",
+        "title": "Post-production in-house",
+        "description": "Edit, sound, colour and typography are finished inside the same pipeline — no handoffs, no mixed vendors."
+      },
+      {
+        "icon": "smartphone",
+        "title": "Multi-format delivery",
+        "description": "Each master is re-framed and re-cut for 9:16, 16:9, 1:1 and 4:5 rather than cropped from a single export."
+      },
+      {
+        "icon": "gauge",
+        "title": "Fast, predictable iterations",
+        "description": "Revisions happen inside the direction, not on a set. Notes turn around in a working day, not a shoot week."
+      }
+    ]
+  },
+  "pricing": {
+    "eyebrow": "Pricing",
+    "heading": "Scoped per campaign.",
+    "description": "Packages are configured around the commercial format, the number of masters and the revision rounds you need.",
+    "note": "",
+    "emptyCta": {
+      "label": "Request a Quote",
+      "href": "#inquiry"
+    },
+    "customCtaLabel": "Request a Quote",
+    "disclaimer": "Scope is confirmed in writing before production begins."
+  },
+  "founder": {
+    "eyebrow": "Founder",
+    "heading": "Directed by the person you brief.",
+    "name": "Lakshya Gupta",
+    "role": "Founder & Creative Director, Techiral",
+    "signatureQuote": "",
+    "links": [
+      {
+        "label": "Instagram — @ai_with_lakshya",
+        "url": "https://www.instagram.com/ai_with_lakshya"
+      }
+    ]
+  },
+  "testimonials": {
+    "eyebrow": "Client Words",
+    "heading": "What clients say.",
+    "description": "References are published only with permission from the client."
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "heading": "Before you brief.",
+    "description": "The questions brands ask before commissioning a first campaign.",
+    "contactPrompt": "Still deciding? Send the brief and we will answer directly."
+  },
+  "inquiry": {
+    "eyebrow": "Project Inquiry",
+    "heading": "Tell us what you are launching.",
+    "description": "Six fields, then straight to WhatsApp. The conversation starts with a real brief instead of a blank message."
+  },
+  "finalCta": {
+    "eyebrow": "Next Step",
+    "heading": "Brief the studio.",
+    "description": "Send the product, the audience and the launch window. The reply comes back with a direction, a format plan and a production timeline.",
+    "whatsappLabel": "Start on WhatsApp",
+    "emailLabel": "Send an email",
+    "note": "",
+    "backgroundImage": ""
+  }
+}

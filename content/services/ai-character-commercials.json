@@ -1,0 +1,19 @@
+{
+  "title": "AI Character Commercials",
+  "description": "A recurring on-brand character or presenter, kept visually identical across every commercial so the campaign reads as one body of work.",
+  "image": "/uploads/format-ai-character.webp",
+  "imageAlt": "Character commercial portrait lit with a single softbox",
+  "videoUrl": "",
+  "formats": [
+    "Recurring character",
+    "Lip-sync dialogue",
+    "Multi-scene continuity"
+  ],
+  "deliverables": [
+    "Character sheet and continuity bible",
+    "Dialogue-driven performance",
+    "Scene-to-scene consistency"
+  ],
+  "published": true,
+  "displayOrder": 40
+}

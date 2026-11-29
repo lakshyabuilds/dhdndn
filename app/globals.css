@@ -1,0 +1,230 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ tokens */
+@layer base {
+  :root {
+    --header-h: 4.25rem;
+    --rule: rgba(242, 240, 235, 0.12);
+    --rule-strong: rgba(242, 240, 235, 0.22);
+
+    /* Self-hosted via @fontsource — no Google Fonts request at runtime. */
+    --font-display: 'Bebas Neue', 'Oswald', 'Arial Narrow', sans-serif;
+    --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Anchor targets clear the sticky header on mobile. */
+    scroll-padding-top: calc(var(--header-h) + 0.5rem);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+
+  body {
+    @apply bg-ink text-bone font-sans antialiased;
+    background-color: #08080a;
+    font-feature-settings: 'ss01' 1, 'cv05' 1;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: rgba(242, 240, 235, 0.92);
+    color: #08080a;
+  }
+
+  /* Focus rings that stay visible on both dark and light panels. */
+  :focus-visible {
+    outline: 2px solid rgba(242, 240, 235, 0.85);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Media never overflows its container on small screens. */
+  img,
+  video,
+  iframe {
+    max-width: 100%;
+  }
+}
+
+/* -------------------------------------------------------------- utilities */
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-content px-5 sm:px-8 lg:px-12;
+  }
+
+  /* Condensed display type — the studio's voice. */
+  .display {
+    @apply font-display uppercase leading-[0.86] tracking-[0.005em];
+  }
+
+  .display-xl {
+    @apply display text-[clamp(2.65rem,11.5vw,9.5rem)];
+  }
+
+  .display-lg {
+    @apply display text-[clamp(2.1rem,7.5vw,5rem)];
+  }
+
+  .display-md {
+    @apply display text-[clamp(1.7rem,5vw,3.25rem)];
+  }
+
+  .display-sm {
+    @apply display text-[clamp(1.3rem,3.4vw,1.9rem)];
+  }
+
+  .eyebrow {
+    @apply font-sans text-[0.6875rem] font-medium uppercase tracking-wider3 text-bone-muted;
+  }
+
+  .body-copy {
+    @apply text-[0.975rem] leading-[1.7] text-bone-dim sm:text-base;
+  }
+
+  .rule {
+    @apply h-px w-full bg-[color:var(--rule)];
+  }
+
+  /* Buttons ------------------------------------------------------------- */
+  .btn {
+    @apply inline-flex min-h-[3rem] items-center justify-center gap-2.5 rounded-full px-6 text-[0.8125rem] font-semibold uppercase tracking-wider2 transition-colors duration-300 ease-editorial;
+  }
+
+  .btn-primary {
+    @apply btn bg-bone text-ink hover:bg-white;
+  }
+
+  .btn-ghost {
+    @apply btn border border-[color:var(--rule-strong)] text-bone hover:border-bone/60 hover:bg-white/[0.04];
+  }
+
+  .btn-sm {
+    @apply min-h-[2.5rem] px-4 text-[0.6875rem];
+  }
+
+  /* Cards --------------------------------------------------------------- */
+  .panel {
+    @apply relative overflow-hidden rounded-sm border border-[color:var(--rule)] bg-ink-850;
+  }
+
+  /* Image / video surfaces ---------------------------------------------- */
+  .media-frame {
+    @apply relative overflow-hidden rounded-sm bg-ink-800;
+  }
+
+  /* Cinematic film grain — pure CSS, no extra asset request. */
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.16;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  }
+
+  /* Thin top hairline marking a new section. */
+  .section {
+    @apply relative border-t border-[color:var(--rule)] py-16 sm:py-20 lg:py-28;
+  }
+
+  .section-head {
+    @apply mb-10 flex flex-col gap-4 sm:mb-14 sm:gap-5;
+  }
+
+  /* Numerals for step / index marks. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Hide scrollbar on horizontal filter rails while keeping keyboard scroll. */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Aspect helpers that also work for iframes */
+  .ratio-9-16 {
+    aspect-ratio: 9 / 16;
+  }
+  .ratio-16-9 {
+    aspect-ratio: 16 / 9;
+  }
+  .ratio-1-1 {
+    aspect-ratio: 1 / 1;
+  }
+  .ratio-4-5 {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+/* ------------------------------------------------------------ animation */
+
+/* Lightweight scroll reveal: CSS-only, driven by IntersectionObserver
+   adding a single class. No animation library, no layout thrash. */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+[data-reveal='in'] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Prevent the iOS zoom-on-focus for form fields. */
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Safe-area padding for the mobile sticky action bar. */
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
