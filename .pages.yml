@@ -21,6 +21,11 @@ media:
       delete: "media: remove {filename}"
 
 settings:
+  # CRITICAL: preserve keys the editor did not submit.
+  # Without this, Pages CMS rewrites the file from the schema only, which
+  # silently deletes empty fields (this already cost 12 keys in site.json).
+  content:
+    merge: true
   commit:
     templates:
       create: "content: add {filename}"
@@ -238,6 +243,10 @@ content:
             label: Pricing
             type: boolean
             default: true
+          - name: perceivedValue
+            label: What you are buying / perceived value
+            type: boolean
+            default: true
           - name: founder
             label: Founder
             type: boolean
@@ -282,6 +291,8 @@ content:
               label: Why Techiral
             - name: pricing
               label: Pricing
+            - name: perceivedValue
+              label: What you are buying
             - name: founder
               label: Founder
             - name: testimonials
@@ -343,6 +354,17 @@ content:
                 label: Show this button
                 type: boolean
                 default: true
+          - name: trustLine
+            label: Trust line (under the buttons)
+            type: text
+            description: The most valuable line on the page. State what happens when they click — reply time, what they receive, what it costs to ask.
+
+          - name: assurances
+            label: Assurance chips
+            type: string
+            list: true
+            description: Short promises shown as small chips, e.g. No retainer / Fixed quote / Directed personally. Leave empty to hide.
+
           - name: stats
             label: Hero statistics
             type: object
@@ -411,6 +433,22 @@ content:
             type: text
           - name: allLabel
             label: "Filter label for \"all projects\""
+            type: string
+          - name: shortFormLabel
+            label: Short-form rail heading
+            type: string
+            description: Vertical, square and portrait work scrolls horizontally under this heading.
+          - name: shortFormDescription
+            label: Short-form rail description
+            type: text
+          - name: longFormLabel
+            label: Long-form stack heading
+            type: string
+          - name: longFormDescription
+            label: Long-form stack description
+            type: text
+          - name: scrollHint
+            label: Swipe hint under the rail
             type: string
           - name: emptyTitle
             label: Empty state title
@@ -617,6 +655,43 @@ content:
               - name: href
                 label: Destination
                 type: string
+
+      # -- perceived value
+      - name: perceivedValue
+        label: What you are buying (perceived value)
+        type: object
+        description: The "what do I actually get" section. Keep every row concrete and checkable — turnaround, revision rounds, what ships.
+        fields:
+          - name: eyebrow
+            label: Eyebrow label
+            type: string
+          - name: heading
+            label: Heading
+            type: string
+          - name: description
+            label: Description
+            type: text
+          - name: proofs
+            label: Value proofs
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{label}"
+            fields:
+              - name: label
+                label: Label (the claim)
+                type: string
+              - name: value
+                label: Headline value
+                type: string
+                description: Short and concrete, e.g. "4 formats from 1 shoot" or "Notes in a day".
+              - name: detail
+                label: Detail
+                type: text
+          - name: closingLine
+            label: Closing line
+            type: text
 
       # -- founder
       - name: founder

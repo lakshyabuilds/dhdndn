@@ -48,6 +48,8 @@ export function sectionWillRender(key: SectionKey, site: Site): boolean {
       return home.whyTechiral.points.length > 0 || Boolean(home.whyTechiral.heading);
     case 'pricing':
       return true; // always renders: package grid or the quote CTA
+    case 'perceivedValue':
+      return home.perceivedValue.proofs.length > 0 || Boolean(home.perceivedValue.heading);
     case 'founder':
       return Boolean(
         home.founder.name || site.settings.founderName || site.settings.founderBiography

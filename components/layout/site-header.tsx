@@ -111,7 +111,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
               <a
                 key={`${link.label}-${link.href}`}
                 href={link.href}
-                className="relative text-[0.75rem] font-medium uppercase tracking-wider2 text-bone-dim transition-colors duration-300 hover:text-bone after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-0 after:bg-bone after:transition-all after:duration-300 hover:after:w-full"
+                className="link-accent text-[0.75rem] font-medium uppercase tracking-wider2 text-bone-dim"
               >
                 {link.label}
               </a>
@@ -119,7 +119,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
           </nav>
 
           <div className="flex items-center gap-3">
-            <a href={ctaHref} className="btn-primary btn-sm hidden lg:inline-flex">
+            <a href={ctaHref} className="btn btn-sm hidden bg-banana text-ink hover:bg-banana-light lg:inline-flex">
               {ctaLabel}
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
@@ -164,7 +164,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
           </nav>
 
           <div className="mt-10 flex flex-col gap-3">
-            <a href={ctaHref} onClick={close} className="btn-primary w-full">
+            <a href={ctaHref} onClick={close} className="btn w-full bg-banana text-ink hover:bg-banana-light">
               {ctaLabel}
               <ArrowUpRight className="h-4 w-4" />
             </a>

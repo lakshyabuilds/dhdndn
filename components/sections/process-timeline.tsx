@@ -57,10 +57,10 @@ export function ProcessTimeline({ steps }: { steps: ProcessStep[] }) {
               data-reveal-delay={Math.min(index * 70, 280)}
             >
               <div className="flex items-baseline justify-between">
-                <span className="display text-[2.4rem] leading-none text-bone/25 transition-colors duration-500 group-hover:text-bone/50">
+                <span className="display text-[2.4rem] leading-none text-bone/25 transition-colors duration-500 group-hover:text-banana">
                   {String(number).padStart(2, '0')}
                 </span>
-                <span className="h-px w-8 bg-bone/15" />
+                <span className="h-px w-8 bg-[color:var(--accent-rule)]" />
               </div>
 
               <h3 className="mt-4 text-lg font-semibold tracking-[-0.01em] text-bone">
@@ -97,7 +97,7 @@ export function ProcessTimeline({ steps }: { steps: ProcessStep[] }) {
       <div className="shell mt-5 flex items-center gap-4">
         <div className="h-px flex-1 bg-bone/10">
           <div
-            className="h-px origin-left bg-bone/50 transition-transform duration-150"
+            className="h-px origin-left bg-banana transition-transform duration-150"
             style={{ transform: `scaleX(${Math.max(progress, 0.04)})` }}
           />
         </div>

@@ -49,7 +49,12 @@ export function FinalCta({
       )}
 
       <div className="shell flex flex-col items-start py-20 sm:py-28 lg:py-32">
-        {content.eyebrow ? <span className="eyebrow mb-5">{content.eyebrow}</span> : null}
+        {content.eyebrow ? (
+          <span className="mb-5 flex items-center gap-3">
+            <span className="accent-rule" />
+            <span className="eyebrow">{content.eyebrow}</span>
+          </span>
+        ) : null}
 
         <h2 className="display-xl max-w-4xl text-bone">
           {content.heading || 'Brief the studio.'}
@@ -67,7 +72,7 @@ export function FinalCta({
               href={wa}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-primary w-full sm:w-auto"
+              className="btn w-full bg-banana text-ink hover:bg-banana-light sm:w-auto"
             >
               <WhatsAppIcon className="h-4 w-4" />
               {content.whatsappLabel || 'Start on WhatsApp'}

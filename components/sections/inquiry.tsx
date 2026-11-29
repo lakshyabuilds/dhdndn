@@ -151,7 +151,7 @@ export function Inquiry({
                   value={form.budget}
                   onChange={update('budget')}
                   placeholder="e.g. 50,000 or a range"
-                  className="w-full rounded-sm border border-[color:var(--rule-strong)] bg-ink-850 px-3.5 py-3 text-sm text-bone placeholder:text-bone-muted/45 transition-colors focus:border-bone/60 focus:outline-none"
+                  className="field border-[color:var(--rule-strong)]"
                 />
                 {options.budgetPresets.length > 0 ? (
                   <div className="mt-2 flex flex-wrap gap-1.5">
@@ -183,10 +183,8 @@ export function Inquiry({
                 value={form.description}
                 onChange={update('description')}
                 placeholder="What are you launching, who is it for, and when does it need to go live?"
-                className={`w-full resize-y rounded-sm border bg-ink-850 px-3.5 py-3 text-sm text-bone placeholder:text-bone-muted/45 transition-colors focus:outline-none ${
-                  touched && !descriptionValid
-                    ? 'border-red-400/60 focus:border-red-300'
-                    : 'border-[color:var(--rule-strong)] focus:border-bone/60'
+                className={`field resize-y ${
+                  touched && !descriptionValid ? 'field-invalid' : 'border-[color:var(--rule-strong)]'
                 }`}
                 aria-invalid={touched && !descriptionValid ? true : undefined}
               />
@@ -202,7 +200,7 @@ export function Inquiry({
                 <button
                   type="submit"
                   disabled={disabled}
-                  className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+                  className="btn w-full bg-banana text-ink hover:bg-banana-light disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
                 >
                   <MessageCircle className="h-4 w-4" />
                   Send on WhatsApp
@@ -285,7 +283,7 @@ export function Inquiry({
                   'Masters are delivered in every agreed aspect ratio.',
                 ].map((step, index) => (
                   <li key={step} className="flex gap-3 text-[0.8125rem] leading-relaxed text-bone-muted">
-                    <span className="tabular mt-px shrink-0 text-[0.625rem] text-bone-muted/50">
+                    <span className="tabular mt-px shrink-0 text-[0.625rem] font-semibold text-banana/80">
                       {String(index + 1).padStart(2, '0')}
                     </span>
                     {step}
@@ -336,11 +334,7 @@ function FieldText({
         required={required}
         autoComplete={autoComplete}
         aria-invalid={invalid || undefined}
-        className={`w-full rounded-sm border bg-ink-850 px-3.5 py-3 text-sm text-bone placeholder:text-bone-muted/45 transition-colors focus:outline-none ${
-          invalid
-            ? 'border-red-400/60 focus:border-red-300'
-            : 'border-[color:var(--rule-strong)] focus:border-bone/60'
-        }`}
+        className={`field ${invalid ? 'field-invalid' : 'border-[color:var(--rule-strong)]'}`}
       />
     </div>
   );
@@ -370,7 +364,7 @@ function FieldSelect({
           id={id}
           value={value}
           onChange={onChange}
-          className="w-full appearance-none rounded-sm border border-[color:var(--rule-strong)] bg-ink-850 px-3.5 py-3 pr-9 text-sm text-bone transition-colors focus:border-bone/60 focus:outline-none"
+          className="field appearance-none border-[color:var(--rule-strong)] pr-9"
         >
           <option value="">{placeholder}</option>
           {options.map((option) => (

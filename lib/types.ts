@@ -99,6 +99,10 @@ export interface Hero {
   autoplayPreview: boolean;
   primaryCta: { label: string; href: string; enabled: boolean };
   secondaryCta: { label: string; href: string; enabled: boolean };
+  /** Micro-copy under the buttons. Highest-leverage conversion copy on the page. */
+  trustLine: string;
+  /** Short risk-reversal / promise chips, e.g. "Fixed quote", "No retainer". */
+  assurances: string[];
   stats: Stat[];
 }
 
@@ -120,6 +124,32 @@ export interface WorkSection extends SectionMeta {
   emptyDescription: string;
   /** "All" filter label */
   allLabel: string;
+  /** Short-form rail heading */
+  shortFormLabel: string;
+  shortFormDescription: string;
+  /** Long-form stack heading */
+  longFormLabel: string;
+  longFormDescription: string;
+  /** Rail hint shown under the horizontal scroll */
+  scrollHint: string;
+}
+
+/**
+ * A single reason to choose the studio, shown in the perceived-value grid.
+ * Stored so the editor controls the proof, not the code.
+ */
+export interface ValueProof {
+  label: string;
+  value: string;
+  detail: string;
+}
+
+export interface PerceivedValue {
+  eyebrow: string;
+  heading: string;
+  description: string;
+  proofs: ValueProof[];
+  closingLine: string;
 }
 
 export interface ServicesSection extends SectionMeta {
@@ -203,6 +233,7 @@ export interface SectionVisibility {
   process: boolean;
   whyTechiral: boolean;
   pricing: boolean;
+  perceivedValue: boolean;
   founder: boolean;
   testimonials: boolean;
   faq: boolean;
@@ -223,6 +254,7 @@ export interface HomeContent {
   process: ProcessSection;
   whyTechiral: WhyTechiral;
   pricing: PricingSection;
+  perceivedValue: PerceivedValue;
   founder: Founder;
   testimonials: TestimonialsSection;
   faq: FaqSection;

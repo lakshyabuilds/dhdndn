@@ -53,7 +53,7 @@ export function Services({
                 </div>
               ) : (
                 <div className="mb-6 flex h-11 w-11 items-center justify-center rounded-full border border-[color:var(--rule-strong)] text-bone-muted transition-colors group-hover:border-bone/40 group-hover:text-bone">
-                  <span className="tabular text-xs">
+                  <span className="tabular text-xs text-banana">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                 </div>
@@ -61,7 +61,7 @@ export function Services({
 
               <div className="flex items-start justify-between gap-3">
                 <h3 className="display-sm max-w-[14ch] text-bone">{service.title}</h3>
-                <span className="tabular mt-1 text-[0.625rem] text-bone-muted/50">
+                <span className="tabular mt-1 text-[0.625rem] font-semibold text-banana/70">
                   {String(index + 1).padStart(2, '0')}
                 </span>
               </div>
@@ -87,7 +87,7 @@ export function Services({
                 <ul className="mt-5 space-y-1.5 border-t border-[color:var(--rule)] pt-4">
                   {service.deliverables.map((item) => (
                     <li key={item} className="flex items-start gap-2 text-[0.8125rem] text-bone-muted">
-                      <span className="mt-[0.45rem] h-px w-3 shrink-0 bg-bone/30" />
+                      <span className="mt-[0.45rem] h-px w-3 shrink-0 bg-banana/50" />
                       {item}
                     </li>
                   ))}

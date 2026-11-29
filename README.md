@@ -9,6 +9,15 @@ files in this repository; Pages CMS edits those files through your GitHub accoun
 
 ---
 
+## Documents
+
+| File | What it is |
+|---|---|
+| `README.md` | This file — how the site works and how to run it |
+| `SETUP-ANDROID.md` | Android-first setup and publishing guide |
+| `CONVERSION-STRATEGY.md` | Why the page is ordered this way, and what to do first |
+| `TECHIRAL-WEBSITE.zip` | Downloadable copy of everything |
+
 ## What's inside
 
 | Piece            | Choice                                        |
@@ -71,13 +80,47 @@ The CMS is **never linked from the public website**. Visitors cannot reach it.
 ### Section visibility and order
 
 `Homepage Sections → Section visibility` has a switch for each section:
-Hero, Showreel, Selected work, Services, Before and after, Production process,
-Why Techiral, Pricing, Founder, Testimonials, FAQ, Project inquiry, Final CTA.
+Hero, Selected work, Showreel, Services, Before and after, Production process,
+Why Techiral, What you are buying, Testimonials, Pricing, Founder, Project
+inquiry, FAQ, Final CTA.
 
 Turn one off and it disappears — the layout closes the gap, and the section
 numbers (01, 02, …) stay continuous automatically.
 
 `Section order` lets you reorder the page with the up/down arrows.
+
+### The conversion funnel
+
+The default order is not decorative — it is the order a stranger becomes a
+client:
+
+| # | Section | What it is doing |
+|---|---|---|
+| — | Hero | Hook plus micro-copy: what happens if they click, and what it costs to ask |
+| 1 | Selected work — short form | Authority. Vertical/square/portrait work in a horizontal swipe rail |
+| 2 | Showreel | The studio reel, click-to-load |
+| 3 | Services | What can be bought, and in which production formats |
+| 4 | Before and after | Proof of craft, client reference vs. finished spot |
+| 5 | Production process | Removes the "will this be chaos?" objection |
+| 6 | Why Techiral | Differentiation |
+| 7 | What you are buying | Perceived value: concrete, checkable promises |
+| 8 | Testimonials | Social proof, hidden entirely when empty |
+| 9 | Pricing | Anchor pricing, or the quote CTA when empty |
+| 10 | Founder | The person they will actually brief |
+| 11 | Project inquiry | The ask |
+| 12 | FAQ | Last objections |
+| 13 | Final CTA + footer | One more door, contact, socials |
+
+**Two work tracks, one filter.** A project's `Aspect ratio` decides where it
+appears — the editor never picks a track:
+
+- `9:16`, `1:1`, `4:5` → **short form**, a horizontal rail that snaps card by
+  card (66% of the screen on phones, four across on desktop).
+- `16:9` → **long form**, a vertical stack of full-width cards.
+
+The category chips above both tracks filter them together. A project with a
+ratio that is not in the list is treated as long form, so nothing can go
+missing.
 
 ### Video URLs
 
@@ -191,7 +234,8 @@ That value is used for canonical links, Open Graph previews and structured data.
 
 ## Design notes
 
-- Palette: black `#08080A`, charcoal/graphite, off-white `#F2F0EB`. No cyan, no gold.
+- Palette: black `#08080A`, charcoal/graphite, off-white `#F2F0EB`.
+  The single accent is **banana yellow `#F5E14A`**.
 - Type: **Bebas Neue** for display (condensed, all-caps) + **Inter** for body.
   Both self-hosted via `@fontsource` — no external font request.
 - Motion: CSS transitions triggered by a single `IntersectionObserver`.
@@ -200,6 +244,48 @@ That value is used for canonical links, Open Graph previews and structured data.
   brand-generated still shipped as a placeholder. **No stock footage, ever.**
 - Empty states: the portfolio, pricing, before/after and testimonials sections
   each have an explicit, designed empty state — never filler content.
+
+### The banana accent
+
+Banana yellow is a **system accent, not a theme colour**. It marks state and
+interaction; it never carries meaning on its own and never fills a large area.
+If you are extending the site, keep to this rule or the cinematic restraint breaks.
+
+| Where | Treatment |
+| --- | --- |
+| Section index numbers (`01`–`08`) | `text-banana` |
+| Hairline beside each eyebrow | `.accent-rule` (1px, 24px wide) |
+| Hero live status dot | filled dot + soft halo |
+| Primary CTAs (hero, header, mobile bar, form submit, final CTA) | `bg-banana` + `text-ink` |
+| Secondary play buttons (video player, gallery cards) | yellow ring + yellow glyph |
+| Active filter chip | `bg-banana` + `text-ink` |
+| Featured badge / highlighted pricing badge | `bg-banana` + `text-ink` |
+| Highlighted pricing card | `border-banana/55` |
+| Checkmarks on the highlighted package | `text-banana` |
+| FAQ open toggle | rotated `+` filled banana |
+| Form focus ring | `outline: 2px solid var(--accent)` + 3px soft halo |
+| Text selection | banana background, ink text |
+| Scroll progress rail (1px, top) | `bg-banana/80` |
+| Process step numbers on hover, service card indices | `text-banana` |
+
+Tokens live in two places:
+
+```css
+/* app/globals.css */
+--accent: #f5e14a;
+--accent-soft: rgba(245, 225, 74, 0.18);
+--accent-rule: rgba(245, 225, 74, 0.34);
+```
+
+```js
+// tailwind.config.js
+banana: { DEFAULT: '#F5E14A', light: '#FBF0A0', deep: '#D9C130', ink: '#2A2405' }
+```
+
+**Do not** use banana for body copy, headings, large panels, backgrounds or
+gradients. Eyebrows stay `text-bone-muted`; only the index number beside them is
+yellow. On the current homepage the accent appears ~70 times, and only ~10 of
+those are solid fills — all of them buttons or badges.
 
 ---
 

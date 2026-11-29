@@ -380,6 +380,16 @@ if (!Array.isArray(config.content) || config.content.length === 0) {
 }
 
 // settings
+// `settings.content.merge` must stay true: Pages CMS rewrites structured files
+// from the schema only when merge is off, which silently deletes any field the
+// editor left empty. This already removed 12 keys from content/site.json once.
+if (!isObject(config.settings) || !isObject(config.settings.content) || config.settings.content.merge !== true) {
+  fail(
+    'settings.content',
+    'merge: true is required — without it Pages CMS deletes empty fields on save'
+  );
+}
+
 if (config.settings !== undefined && isObject(config.settings)) {
   const allowed = new Set(['commit', 'content', 'hide', 'config', 'cache']);
   Object.keys(config.settings).forEach((key) => {

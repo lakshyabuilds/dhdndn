@@ -1,23 +1,27 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Play, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 
-import { SmartImage } from '@/components/ui/smart-image';
 import { SectionHeading } from '@/components/sections/section-heading';
+import { SmartImage } from '@/components/ui/smart-image';
 import { aspectClass, aspectLabel } from '@/components/ui/aspect';
-import { parseYouTubeId, resolveThumbnail, youTubeEmbedUrl, youTubeWatchUrl } from '@/lib/youtube';
+import { trackFor } from '@/lib/format';
+import { resolveThumbnail, youTubeEmbedUrl, youTubeWatchUrl } from '@/lib/youtube';
 import type { Project, WorkSection } from '@/lib/types';
 
 /**
- * Selected Work.
+ * Selected work — two tracks, one filter.
  *
- * Every card is generated from a JSON file in content/projects — publishing or
- * unpublishing in Pages CMS is the only step needed to change this grid.
+ * Short-form (9:16, 1:1, 4:5) scrolls horizontally as a rail of cards: the
+ * gesture mirrors how the work is consumed on a phone, and it keeps a large
+ * portfolio from turning into an endless vertical wall.
  *
- * Only the thumbnails load up front. Opening a card mounts exactly one iframe.
- * Vertical, landscape, square and portrait projects all share the same layout
- * language because the card takes its ratio from the CMS field.
+ * Long-form (16:9) stacks vertically, one wide frame at a time, because that
+ * is the only honest way to show a landscape film on a narrow screen.
+ *
+ * A single category filter drives both rails. Only thumbnails load up front;
+ * opening a card is what mounts a player.
  */
 export function WorkGallery({
   index,
@@ -41,25 +45,22 @@ export function WorkGallery({
   const [filter, setFilter] = useState(allLabel);
   const [openProject, setOpenProject] = useState<Project | null>(null);
 
-  const visible = useMemo(
-    () =>
-      filter === allLabel
-        ? projects
-        : projects.filter((project) => project.category === filter),
+  const filtered = useMemo(
+    () => (filter === allLabel ? projects : projects.filter((p) => p.category === filter)),
     [filter, projects, allLabel]
   );
 
-  // A deleted/unpublished project must not leave a stale modal open.
+  const shortForm = useMemo(() => filtered.filter((p) => trackFor(p.aspectRatio) === 'short'), [filtered]);
+  const longForm = useMemo(() => filtered.filter((p) => trackFor(p.aspectRatio) === 'long'), [filtered]);
+
   useEffect(() => {
-    if (openProject && !projects.some((project) => project.slug === openProject.slug)) {
-      setOpenProject(null);
-    }
+    if (openProject && !projects.some((p) => p.slug === openProject.slug)) setOpenProject(null);
   }, [projects, openProject]);
 
   useEffect(() => {
     if (!openProject) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpenProject(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenProject(null);
     };
     const original = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -90,7 +91,6 @@ export function WorkGallery({
           }
         />
 
-        {/* Empty state — no fabricated projects, no stock footage. */}
         {!hasProjects ? (
           <div
             data-reveal
@@ -105,16 +105,16 @@ export function WorkGallery({
                   'New work appears here as soon as a project is published in the manager.'}
               </p>
             </div>
-            <a href="#inquiry" className="btn-primary btn-sm shrink-0">
+            <a href="#inquiry" className="btn shrink-0 bg-banana text-ink hover:bg-banana-light">
               Start a Project
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </div>
         ) : (
           <>
-            {/* Filter rail — horizontally scrollable on phones. */}
+            {/* One filter for both tracks */}
             {categories.length > 2 ? (
-              <div className="no-scrollbar -mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+              <div className="no-scrollbar -mx-5 mb-10 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
                 {categories.map((category) => {
                   const active = category === filter;
                   return (
@@ -125,7 +125,7 @@ export function WorkGallery({
                       aria-pressed={active}
                       className={`shrink-0 rounded-full border px-4 py-2 text-[0.6875rem] font-medium uppercase tracking-wider2 transition-colors duration-300 ${
                         active
-                          ? 'border-bone bg-bone text-ink'
+                          ? 'border-banana bg-banana text-ink'
                           : 'border-[color:var(--rule-strong)] text-bone-dim hover:border-bone/50 hover:text-bone'
                       }`}
                     >
@@ -136,31 +136,187 @@ export function WorkGallery({
               </div>
             ) : null}
 
-            {/* Gallery grid */}
-            <div className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-6">
-              {visible.map((project, index) => (
-                <WorkCard
-                  key={project.slug}
-                  project={project}
-                  index={index}
-                  onOpen={() => setOpenProject(project)}
+            {/* ---- Track 1: short form, horizontal rail ---- */}
+            {shortForm.length > 0 ? (
+              <div className="mb-14 sm:mb-16">
+                <div className="mb-4 flex items-end justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <span className="accent-tick" />
+                    <h3 className="text-[0.8125rem] font-semibold uppercase tracking-wider2 text-bone">
+                      {content.shortFormLabel}
+                    </h3>
+                    <span className="tabular text-[0.625rem] text-bone-muted/60">
+                      {String(shortForm.length).padStart(2, '0')}
+                    </span>
+                  </div>
+                  <RailControls target="short" />
+                </div>
+
+                {content.shortFormDescription ? (
+                  <p className="mb-5 max-w-lg text-sm leading-relaxed text-bone-muted">
+                    {content.shortFormDescription}
+                  </p>
+                ) : null}
+
+                <ShortRail
+                  id="short"
+                  projects={shortForm}
+                  hint={content.scrollHint}
+                  onOpen={setOpenProject}
                 />
-              ))}
-            </div>
+              </div>
+            ) : null}
+
+            {/* ---- Track 2: long form, vertical stack ---- */}
+            {longForm.length > 0 ? (
+              <div>
+                <div className="mb-5 flex items-center gap-3">
+                  <span className="accent-tick" />
+                  <h3 className="text-[0.8125rem] font-semibold uppercase tracking-wider2 text-bone">
+                    {content.longFormLabel}
+                  </h3>
+                  <span className="tabular text-[0.625rem] text-bone-muted/60">
+                    {String(longForm.length).padStart(2, '0')}
+                  </span>
+                </div>
+
+                {content.longFormDescription ? (
+                  <p className="mb-6 max-w-lg text-sm leading-relaxed text-bone-muted">
+                    {content.longFormDescription}
+                  </p>
+                ) : null}
+
+                <div className="space-y-10 sm:space-y-12">
+                  {longForm.map((project, i) => (
+                    <LongCard key={project.slug} project={project} index={i} onOpen={() => setOpenProject(project)} />
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            {/* Filter returned nothing in a track */}
+            {shortForm.length === 0 && longForm.length === 0 ? (
+              <div className="panel border-dashed p-8 text-center">
+                <p className="text-sm text-bone-muted">
+                  No {filter} work published yet.{' '}
+                  <button
+                    type="button"
+                    onClick={() => setFilter(allLabel)}
+                    className="text-banana underline decoration-banana/40 underline-offset-4"
+                  >
+                    Show all work
+                  </button>
+                </p>
+              </div>
+            ) : null}
           </>
         )}
       </div>
 
-      {openProject ? (
-        <ProjectModal project={openProject} onClose={() => setOpenProject(null)} />
-      ) : null}
+      {openProject ? <ProjectModal project={openProject} onClose={() => setOpenProject(null)} /> : null}
     </section>
   );
 }
 
-/* --------------------------------------------------------------------- card */
+/* ------------------------------------------------------------ rail controls */
 
-function WorkCard({
+function RailControls({ target }: { target: string }) {
+  const scrollBy = (direction: 1 | -1) => {
+    const rail = document.getElementById(`rail-${target}`);
+    if (!rail) return;
+    const amount = Math.min(rail.clientWidth * 0.8, 640);
+    rail.scrollBy({ left: direction * amount, behavior: 'smooth' });
+  };
+
+  return (
+    <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
+      <button
+        type="button"
+        onClick={() => scrollBy(-1)}
+        className="flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--rule-strong)] text-bone-muted transition-colors hover:border-banana/60 hover:text-banana"
+        aria-label="Scroll work rail left"
+      >
+        <ChevronLeft className="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => scrollBy(1)}
+        className="flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--rule-strong)] text-bone-muted transition-colors hover:border-banana/60 hover:text-banana"
+        aria-label="Scroll work rail right"
+      >
+        <ChevronRight className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------- short rail */
+
+function ShortRail({
+  id,
+  projects,
+  hint,
+  onOpen,
+}: {
+  id: string;
+  projects: Project[];
+  hint: string;
+  onOpen: (project: Project) => void;
+}) {
+  const railRef = useRef<HTMLDivElement>(null);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const max = rail.scrollWidth - rail.clientWidth;
+      setProgress(max > 4 ? Math.min(1, Math.max(0, rail.scrollLeft / max)) : 1);
+    };
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(update);
+    };
+    update();
+    rail.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      rail.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [projects.length]);
+
+  return (
+    <div className="relative">
+      <div
+        ref={railRef}
+        id={`rail-${id}`}
+        className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:gap-5 sm:px-0"
+      >
+        {projects.map((project, i) => (
+          <ShortCard key={project.slug} project={project} index={i} onOpen={() => onOpen(project)} />
+        ))}
+        {/* trailing spacer so the last card can snap clear of the edge */}
+        <div className="w-1 shrink-0" aria-hidden />
+      </div>
+
+      <div className="mt-4 flex items-center gap-4">
+        <div className="h-px flex-1 bg-bone/10">
+          <div
+            className="h-px origin-left bg-banana transition-transform duration-150"
+            style={{ transform: `scaleX(${Math.max(progress, 0.06)})` }}
+          />
+        </div>
+        <span className="text-[0.5625rem] uppercase tracking-wider3 text-bone-muted/60">{hint}</span>
+      </div>
+    </div>
+  );
+}
+
+function ShortCard({
   project,
   index,
   onOpen,
@@ -169,121 +325,170 @@ function WorkCard({
   index: number;
   onOpen: () => void;
 }) {
-  const vertical = project.aspectRatio === '9:16' || project.aspectRatio === '4:5';
-
-  // A deliberate editorial rhythm: verticals take a narrower column, wide work
-  // spans more, and the first project always leads the page.
-  const span =
-    index === 0
-      ? vertical
-        ? 'lg:col-span-4'
-        : 'lg:col-span-8'
-      : vertical
-        ? 'lg:col-span-4'
-        : project.aspectRatio === '1:1'
-          ? 'lg:col-span-4'
-          : 'lg:col-span-8';
-
-  // The uploaded CMS thumbnail always wins; the derived YouTube still is the
-  // fallback. `maxres` is requested because a 9:16 card crops hard.
   const poster = resolveThumbnail({
     uploaded: project.thumbnail,
     videoUrl: project.youtubeUrl,
     quality: 'maxres',
   });
-  const playable = Boolean(parseYouTubeId(project.youtubeUrl));
 
   return (
-    <article className={`group ${span}`} data-reveal data-reveal-delay={index > 0 ? Math.min(index * 60, 240) : undefined}>
-      <button
-        type="button"
-        onClick={onOpen}
-        className="block w-full text-left"
-        aria-label={playable ? `Play ${project.title}` : project.title}
-      >
-        <div className={`media-frame grain ${aspectClass(project.aspectRatio)}`}>
+    <article
+      className="group w-[66vw] shrink-0 snap-start sm:w-[38vw] lg:w-[calc((100%-3.75rem)/4)]"
+      style={{ animationDelay: `${index * 50}ms` }}
+    >
+      <button type="button" onClick={onOpen} className="block w-full text-left" aria-label={`Play ${project.title}`}>
+        <div className="media-frame grain relative ratio-9-16">
           <SmartImage
             src={poster}
             alt={`${project.title}${project.category ? ` — ${project.category}` : ''}`}
             className="absolute inset-0 h-full w-full"
-            imgClassName="transition-transform duration-[900ms] ease-editorial group-hover:scale-[1.035]"
-            sizes={
-              vertical
-                ? '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'
-                : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 66vw'
-            }
+            imgClassName="transition-transform duration-[900ms] ease-editorial group-hover:scale-[1.04]"
+            sizes="(max-width: 640px) 66vw, (max-width: 1024px) 38vw, 25vw"
           />
+          <span className="absolute inset-0 bg-gradient-to-t from-ink-950/85 via-ink-950/5 to-transparent" />
 
-          <span className="absolute inset-0 bg-gradient-to-t from-ink-950/85 via-ink-950/5 to-transparent opacity-90 transition-opacity duration-500" />
-
-          {/* Play affordance */}
           <span className="absolute inset-0 flex items-center justify-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full border border-bone/30 bg-ink-950/35 opacity-0 backdrop-blur-[2px] transition-all duration-500 ease-editorial group-hover:scale-100 group-hover:opacity-100 scale-90">
-              <Play className="ml-0.5 h-5 w-5 fill-bone text-bone" strokeWidth={0} />
+            <span className="flex h-12 w-12 scale-90 items-center justify-center rounded-full border border-[color:var(--accent-rule)] bg-ink-950/45 text-banana opacity-0 backdrop-blur-[2px] transition-all duration-500 ease-editorial group-hover:scale-100 group-hover:border-banana group-hover:opacity-100">
+              <Play className="ml-0.5 h-4 w-4 fill-current" strokeWidth={0} />
             </span>
           </span>
 
-          {/* Corner meta */}
-          <span className="absolute left-3 top-3 flex items-center gap-1.5">
-            {project.category ? (
-              <span className="rounded-full border border-bone/20 bg-ink-950/60 px-2.5 py-1 text-[0.625rem] font-medium uppercase tracking-wider2 text-bone/85 backdrop-blur-sm">
-                {project.category}
-              </span>
-            ) : null}
-            {project.featured ? (
-              <span className="rounded-full bg-bone px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-wider2 text-ink">
-                Featured
-              </span>
-            ) : null}
-          </span>
+          {project.category ? (
+            <span className="absolute left-2.5 top-2.5 max-w-[85%] truncate rounded-full border border-bone/20 bg-ink-950/60 px-2 py-0.5 text-[0.5625rem] font-medium uppercase tracking-wider2 text-bone/85 backdrop-blur-sm">
+              {project.category}
+            </span>
+          ) : null}
+
+          {project.featured ? (
+            <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 bg-banana" aria-label="Featured" />
+          ) : null}
 
           {project.duration ? (
-            <span className="absolute bottom-3 right-3 tabular text-[0.625rem] text-bone/70">
+            <span className="absolute bottom-2.5 right-2.5 tabular text-[0.5625rem] text-bone/75">
               {project.duration}
             </span>
           ) : null}
 
-          {project.aspectRatio ? (
-            <span className="absolute bottom-3 left-3 text-[0.625rem] uppercase tracking-wider2 text-bone/60">
-              {project.aspectRatio} · {aspectLabel(project.aspectRatio)}
-            </span>
-          ) : null}
-        </div>
-
-        <div className="mt-4 flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h3 className="display-sm text-bone transition-colors group-hover:text-white">
-              {project.title}
-            </h3>
-            {project.description ? (
-              <p className="mt-1.5 line-clamp-2 max-w-md text-sm leading-relaxed text-bone-muted">
-                {project.description}
-              </p>
-            ) : null}
-          </div>
-          <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[color:var(--rule-strong)] text-bone-muted transition-colors group-hover:border-bone/50 group-hover:text-bone">
-            <ArrowUpRight className="h-3.5 w-3.5" />
+          <span className="absolute bottom-2.5 left-2.5 text-[0.5625rem] uppercase tracking-wider2 text-bone/55">
+            {aspectLabel(project.aspectRatio)}
           </span>
         </div>
-      </button>
 
-      {/* Campaign results are only rendered when the client confirmed them. */}
-      {project.campaignResults.length > 0 ? (
-        <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-[color:var(--rule)] bg-[color:var(--rule)]">
-          {project.campaignResults.map((result, resultIndex) => (
-            <div key={`${result.metric}-${resultIndex}`} className="bg-ink-850 px-3 py-2.5">
-              <dd className="text-sm font-medium tabular text-bone">
-                {result.value}
-                {result.metric ? (
-                  <span className="ml-1 text-[0.625rem] uppercase tracking-wider2 text-bone-muted">
-                    {result.metric}
-                  </span>
-                ) : null}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
+        <h4 className="mt-3 truncate text-[0.875rem] font-medium text-bone transition-colors group-hover:text-white">
+          {project.title}
+        </h4>
+        {project.projectType || project.year ? (
+          <p className="mt-0.5 truncate text-[0.625rem] uppercase tracking-wider2 text-bone-muted">
+            {[project.projectType, project.year].filter(Boolean).join(' · ')}
+          </p>
+        ) : null}
+      </button>
+    </article>
+  );
+}
+
+/* --------------------------------------------------------------- long stack */
+
+function LongCard({
+  project,
+  index,
+  onOpen,
+}: {
+  project: Project;
+  index: number;
+  onOpen: () => void;
+}) {
+  const poster = resolveThumbnail({
+    uploaded: project.thumbnail,
+    videoUrl: project.youtubeUrl,
+    quality: 'maxres',
+  });
+  const flip = index % 2 === 1;
+
+  return (
+    <article className="group" data-reveal>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-center lg:gap-8">
+        <button
+          type="button"
+          onClick={onOpen}
+          className="block w-full text-left lg:col-span-8"
+          aria-label={`Play ${project.title}`}
+          style={{ order: 1 }}
+        >
+          <div className="media-frame grain relative ratio-16-9">
+            <SmartImage
+              src={poster}
+              alt={`${project.title}${project.category ? ` — ${project.category}` : ''}`}
+              className="absolute inset-0 h-full w-full"
+              imgClassName="transition-transform duration-[900ms] ease-editorial group-hover:scale-[1.03]"
+              sizes="(max-width: 1024px) 100vw, 66vw"
+            />
+            <span className="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-ink-950/5 to-transparent" />
+
+            <span className="absolute inset-0 flex items-center justify-center">
+              <span className="flex h-16 w-16 scale-95 items-center justify-center rounded-full border border-[color:var(--accent-rule)] bg-ink-950/45 text-banana opacity-0 backdrop-blur-[2px] transition-all duration-500 ease-editorial group-hover:scale-100 group-hover:border-banana group-hover:opacity-100">
+                <Play className="ml-1 h-5 w-5 fill-current" strokeWidth={0} />
+              </span>
+            </span>
+
+            <span className="absolute left-3 top-3 flex items-center gap-1.5">
+              {project.category ? (
+                <span className="rounded-full border border-bone/20 bg-ink-950/60 px-2.5 py-1 text-[0.625rem] font-medium uppercase tracking-wider2 text-bone/85 backdrop-blur-sm">
+                  {project.category}
+                </span>
+              ) : null}
+              {project.featured ? (
+                <span className="rounded-full bg-banana px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-wider2 text-ink">
+                  Featured
+                </span>
+              ) : null}
+            </span>
+
+            {project.duration ? (
+              <span className="absolute bottom-3 right-3 tabular text-[0.625rem] text-bone/75">
+                {project.duration}
+              </span>
+            ) : null}
+          </div>
+        </button>
+
+        <div
+          className={`lg:col-span-4 ${flip ? 'lg:order-first' : ''}`}
+          style={{ order: 2 }}
+        >
+          <p className="eyebrow mb-2">
+            {[project.projectType, project.year].filter(Boolean).join(' · ') || 'Commercial'}
+          </p>
+          <h4 className="display-sm text-bone">{project.title}</h4>
+          {project.description ? (
+            <p className="mt-2.5 line-clamp-4 text-sm leading-relaxed text-bone-muted">
+              {project.description}
+            </p>
+          ) : null}
+
+          {project.campaignResults.length > 0 ? (
+            <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-[color:var(--rule)] pt-3">
+              {project.campaignResults.slice(0, 3).map((r, i) => (
+                <div key={`${r.metric}-${i}`}>
+                  <dd className="text-sm font-medium tabular text-bone">{r.value}</dd>
+                  <dt className="text-[0.5625rem] uppercase tracking-wider2 text-bone-muted">
+                    {r.metric}
+                  </dt>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+
+          <button
+            type="button"
+            onClick={onOpen}
+            className="mt-4 inline-flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider2 text-bone-dim transition-colors hover:text-banana"
+          >
+            Watch the film
+            <ArrowUpRight className="h-3 w-3" />
+          </button>
+        </div>
+      </div>
     </article>
   );
 }
@@ -293,7 +498,7 @@ function WorkCard({
 function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
   const embed = youTubeEmbedUrl(project.youtubeUrl, { autoplay: true });
   const watch = youTubeWatchUrl(project.youtubeUrl);
-  const vertical = project.aspectRatio === '9:16' || project.aspectRatio === '4:5';
+  const vertical = trackFor(project.aspectRatio) === 'short';
 
   return (
     <div
@@ -303,10 +508,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
       aria-labelledby="project-modal-title"
       onClick={onClose}
     >
-      <div
-        className="relative my-auto w-full max-w-5xl"
-        onClick={(event) => event.stopPropagation()}
-      >
+      <div className="relative my-auto w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
           onClick={onClose}
@@ -340,9 +542,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
           </div>
 
           <div className={`flex-1 ${vertical ? 'max-w-sm' : ''}`}>
-            <p className="eyebrow mb-2">
-              {[project.category, project.year].filter(Boolean).join(' · ')}
-            </p>
+            <p className="eyebrow mb-2">{[project.category, project.year].filter(Boolean).join(' · ')}</p>
             <h3 id="project-modal-title" className="display-md text-bone">
               {project.title}
             </h3>
@@ -352,28 +552,19 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             ) : null}
 
             <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-[color:var(--rule)] pt-4 text-xs">
-              {project.projectType ? (
-                <Field label="Project type" value={project.projectType} />
-              ) : null}
+              {project.projectType ? <Field label="Project type" value={project.projectType} /> : null}
               {project.client ? <Field label="Client" value={project.client} /> : null}
-              {project.aspectRatio ? (
-                <Field label="Aspect ratio" value={project.aspectRatio} />
-              ) : null}
+              {project.aspectRatio ? <Field label="Aspect ratio" value={project.aspectRatio} /> : null}
               {project.duration ? <Field label="Duration" value={project.duration} /> : null}
             </dl>
 
             {project.credits.length > 0 ? (
               <div className="mt-4 border-t border-[color:var(--rule)] pt-4">
-                <p className="mb-2 text-[0.5625rem] uppercase tracking-wider2 text-bone-muted">
-                  Production
-                </p>
+                <p className="mb-2 text-[0.5625rem] uppercase tracking-wider2 text-bone-muted">Production</p>
                 <ul className="flex flex-wrap gap-1.5">
-                  {project.credits.map((credit) => (
-                    <li
-                      key={credit}
-                      className="rounded-full border border-[color:var(--rule)] px-2.5 py-1 text-[0.6875rem] text-bone-dim"
-                    >
-                      {credit}
+                  {project.credits.map((c) => (
+                    <li key={c} className="rounded-full border border-[color:var(--rule)] px-2.5 py-1 text-[0.6875rem] text-bone-dim">
+                      {c}
                     </li>
                   ))}
                 </ul>
@@ -382,14 +573,12 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
 
             {project.campaignResults.length > 0 ? (
               <div className="mt-4 border-t border-[color:var(--rule)] pt-4">
-                <p className="mb-2 text-[0.5625rem] uppercase tracking-wider2 text-bone-muted">
-                  Campaign results
-                </p>
+                <p className="mb-2 text-[0.5625rem] uppercase tracking-wider2 text-bone-muted">Campaign results</p>
                 <dl className="space-y-1.5">
-                  {project.campaignResults.map((result, index) => (
-                    <div key={`${result.metric}-${index}`} className="flex items-baseline justify-between gap-4">
-                      <dt className="text-xs text-bone-muted">{result.metric}</dt>
-                      <dd className="text-sm tabular text-bone">{result.value}</dd>
+                  {project.campaignResults.map((r, i) => (
+                    <div key={`${r.metric}-${i}`} className="flex items-baseline justify-between gap-4">
+                      <dt className="text-xs text-bone-muted">{r.metric}</dt>
+                      <dd className="text-sm tabular text-bone">{r.value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -397,16 +586,11 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             ) : null}
 
             <div className="mt-6 flex flex-wrap gap-2">
-              <a href="#inquiry" onClick={onClose} className="btn-primary btn-sm">
+              <a href="#inquiry" onClick={onClose} className="btn btn-sm bg-banana text-ink hover:bg-banana-light">
                 Start a similar project
               </a>
               {watch ? (
-                <a
-                  href={watch}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-ghost btn-sm"
-                >
+                <a href={watch} target="_blank" rel="noopener noreferrer" className="btn-ghost btn-sm">
                   Open on YouTube
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>

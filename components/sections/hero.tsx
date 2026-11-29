@@ -66,10 +66,10 @@ export function Hero({
         {/* Eyebrow + availability */}
         <div className="mb-auto flex items-center gap-3">
           {content.eyebrow ? (
-            <span className="inline-flex items-center gap-2 rounded-full border border-bone/20 bg-ink-950/40 px-3 py-1.5 text-[0.625rem] font-medium uppercase tracking-wider2 text-bone/75 backdrop-blur-sm">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[color:var(--accent-rule)] bg-ink-950/40 px-3 py-1.5 text-[0.625rem] font-medium uppercase tracking-wider2 text-bone/80 backdrop-blur-sm">
               <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-bone/60" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-bone" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-banana/70" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-banana" />
               </span>
               {content.eyebrow}
             </span>
@@ -100,7 +100,7 @@ export function Hero({
           {content.primaryCta.enabled && primaryLabel ? (
             <a
               href={primaryHref}
-              className="btn-primary w-full sm:w-auto"
+              className="btn bg-banana text-ink hover:bg-banana-light w-full sm:w-auto"
               {...(isExternal(primaryHref)
                 ? { target: '_blank', rel: 'noopener noreferrer' }
                 : {})}
@@ -129,13 +129,38 @@ export function Hero({
               onClick={() => setPlaying(true)}
               className="group inline-flex items-center gap-3 self-start py-2 text-[0.6875rem] font-semibold uppercase tracking-wider2 text-bone-dim transition-colors hover:text-bone sm:ml-2"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-bone/25 transition-colors group-hover:border-bone/60">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[color:var(--accent-rule)] text-banana transition-colors group-hover:border-banana group-hover:bg-banana group-hover:text-ink">
                 <Play className="ml-0.5 h-3 w-3 fill-current" />
               </span>
               Watch the hero film
             </button>
           ) : null}
         </div>
+
+        {/* --------------------------------------------- conversion micro-copy */}
+        {/* The highest-leverage copy on the page: what happens if they click. */}
+        {content.trustLine || content.assurances.length > 0 ? (
+          <div className="mt-6 flex flex-col gap-3">
+            {content.trustLine ? (
+              <p className="max-w-xl text-[0.8125rem] leading-relaxed text-bone-soft/70">
+                {content.trustLine}
+              </p>
+            ) : null}
+            {content.assurances.length > 0 ? (
+              <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                {content.assurances.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-center gap-2 text-[0.625rem] uppercase tracking-wider2 text-bone-muted"
+                  >
+                    <span className="h-1 w-1 shrink-0 bg-banana" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
 
         {/* ------------------------------------------------------- stats strip */}
         {content.stats.length > 0 ? (
@@ -152,11 +177,11 @@ export function Hero({
         ) : (
           <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.5625rem] uppercase tracking-wider3 text-bone-muted/70 sm:mt-14">
             <span>Cinematic commercials</span>
-            <span className="h-1 w-1 rounded-full bg-bone-muted/40" />
+            <span className="h-1 w-1 bg-banana/60" />
             <span>AI UGC</span>
-            <span className="h-1 w-1 rounded-full bg-bone-muted/40" />
+            <span className="h-1 w-1 bg-banana/60" />
             <span>Product films</span>
-            <span className="h-1 w-1 rounded-full bg-bone-muted/40" />
+            <span className="h-1 w-1 bg-banana/60" />
             <span>Multi-format masters</span>
           </div>
         )}

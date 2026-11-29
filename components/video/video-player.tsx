@@ -170,8 +170,8 @@ export function VideoPlayer({
           <span className="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-ink-950/10 to-ink-950/30" />
 
           <span className="relative z-10 flex flex-col items-center gap-4 px-5 text-center">
-            <span className="flex h-16 w-16 items-center justify-center rounded-full border border-bone/35 bg-ink-950/35 backdrop-blur-[2px] transition-all duration-500 ease-editorial group-hover:scale-105 group-hover:border-bone/70 group-hover:bg-ink-950/55 sm:h-20 sm:w-20">
-              <Play className="ml-1 h-6 w-6 fill-bone text-bone sm:h-7 sm:w-7" strokeWidth={0} />
+            <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[color:var(--accent-rule)] bg-ink-950/40 text-banana backdrop-blur-[2px] transition-all duration-500 ease-editorial group-hover:scale-105 group-hover:border-banana group-hover:bg-banana group-hover:text-ink sm:h-20 sm:w-20">
+              <Play className="ml-1 h-6 w-6 fill-current sm:h-7 sm:w-7" strokeWidth={0} />
             </span>
             <span className="max-w-md">
               <span className="block text-sm font-medium text-bone/90">{title}</span>

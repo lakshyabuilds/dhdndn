@@ -44,7 +44,8 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
               {brand}
             </a>
             {settings.tagline ? (
-              <p className="mt-1.5 text-[0.625rem] uppercase tracking-wider3 text-bone-muted">
+              <p className="mt-1.5 flex items-center gap-2 text-[0.625rem] uppercase tracking-wider3 text-bone-muted">
+                <span className="h-1 w-1 bg-banana" />
                 {settings.tagline}
               </p>
             ) : null}
@@ -65,7 +66,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
                       href={wa}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-bone-dim transition-colors hover:text-bone"
+                      className="inline-flex items-center gap-2 text-bone-dim transition-colors hover:text-banana"
                     >
                       <span className="h-3.5 w-3.5 rounded-full border border-current" aria-hidden />
                       {formatPhone(settings.whatsappNumber)}
@@ -95,7 +96,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
                       href={social.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-bone-dim transition-colors hover:text-bone"
+                      className="inline-flex items-center gap-2 text-bone-dim transition-colors hover:text-banana"
                     >
                       <social.icon className="h-3.5 w-3.5" />
                       {social.label}

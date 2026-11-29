@@ -9,6 +9,11 @@
     --rule: rgba(242, 240, 235, 0.12);
     --rule-strong: rgba(242, 240, 235, 0.22);
 
+    /* Banana yellow accent. Kept to markers, state and focus only. */
+    --accent: #f5e14a;
+    --accent-soft: rgba(245, 225, 74, 0.18);
+    --accent-rule: rgba(245, 225, 74, 0.34);
+
     /* Self-hosted via @fontsource — no Google Fonts request at runtime. */
     --font-display: 'Bebas Neue', 'Oswald', 'Arial Narrow', sans-serif;
     --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -46,13 +51,13 @@
   }
 
   ::selection {
-    background: rgba(242, 240, 235, 0.92);
+    background: rgba(245, 225, 74, 0.9);
     color: #08080a;
   }
 
   /* Focus rings that stay visible on both dark and light panels. */
   :focus-visible {
-    outline: 2px solid rgba(242, 240, 235, 0.85);
+    outline: 2px solid var(--accent);
     outline-offset: 3px;
     border-radius: 2px;
   }
@@ -114,6 +119,40 @@
     @apply h-px w-full bg-[color:var(--rule)];
   }
 
+  /* Accent primitives ---------------------------------------------------- */
+  /* A short banana rule, used beside eyebrows and section indices. */
+  .accent-rule {
+    @apply block h-px w-6 bg-banana;
+  }
+
+  /* Small square tick — the studio's recurring mark. */
+  .accent-tick {
+    @apply inline-block h-1.5 w-1.5 shrink-0 bg-banana;
+  }
+
+  /* Live status dot with a soft halo. */
+  .accent-dot {
+    @apply relative inline-flex h-1.5 w-1.5 rounded-full bg-banana;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  /* Eyebrow text when it is acting as a label rather than a heading. */
+  .eyebrow-accent {
+    @apply font-sans text-[0.6875rem] font-medium uppercase tracking-wider3 text-banana;
+  }
+
+  /* Underline that sweeps in — used on nav and inline links. */
+  .link-accent {
+    @apply relative transition-colors duration-300 hover:text-bone;
+  }
+  .link-accent::after {
+    content: '';
+    @apply absolute -bottom-1.5 left-0 h-px w-0 bg-banana transition-all duration-300 ease-editorial;
+  }
+  .link-accent:hover::after {
+    @apply w-full;
+  }
+
   /* Buttons ------------------------------------------------------------- */
   .btn {
     @apply inline-flex min-h-[3rem] items-center justify-center gap-2.5 rounded-full px-6 text-[0.8125rem] font-semibold uppercase tracking-wider2 transition-colors duration-300 ease-editorial;
@@ -129,6 +168,22 @@
 
   .btn-sm {
     @apply min-h-[2.5rem] px-4 text-[0.6875rem];
+  }
+
+  /* Form controls: accent focus ring replaces the default outline. */
+  .field {
+    @apply w-full rounded-sm border bg-ink-850 px-3.5 py-3 text-sm text-bone placeholder:text-bone-muted/45 transition-colors duration-300;
+  }
+  .field:focus {
+    @apply border-banana/70 outline-none;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .field-invalid {
+    @apply border-red-400/60;
+  }
+  .field-invalid:focus {
+    @apply border-red-300;
+    box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.16);
   }
 
   /* Cards --------------------------------------------------------------- */
