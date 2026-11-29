@@ -334,7 +334,7 @@ function FieldText({
         onChange={onChange}
         placeholder={placeholder}
         required={required}
-        {...(autoComplete ? { autocomplete: autoComplete } : {})}
+        autoComplete={autoComplete}
         aria-invalid={invalid || undefined}
         className={`w-full rounded-sm border bg-ink-850 px-3.5 py-3 text-sm text-bone placeholder:text-bone-muted/45 transition-colors focus:outline-none ${
           invalid
