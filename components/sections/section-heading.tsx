@@ -34,11 +34,11 @@ export function SectionHeading({
             className={`mb-4 flex items-center gap-3 ${centered ? 'justify-center' : ''}`}
           >
             {index ? (
-              <span className="tabular text-[0.625rem] font-medium tracking-wider2 text-bone-muted/60">
+              <span className="tabular text-[0.625rem] font-semibold tracking-wider2 text-banana">
                 {index}
               </span>
             ) : null}
-            {index && eyebrow ? <span className="h-px w-6 bg-bone/20" /> : null}
+            {index && eyebrow ? <span className="accent-rule" /> : null}
             {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
           </div>
 

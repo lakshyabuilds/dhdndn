@@ -113,7 +113,7 @@ function PackageCard({
     <article
       className={`relative flex flex-col rounded-sm border p-6 transition-colors duration-500 sm:p-7 ${
         pkg.highlighted
-          ? 'border-bone/45 bg-ink-800'
+          ? 'border-banana/55 bg-ink-800'
           : 'border-[color:var(--rule)] bg-ink-900 hover:border-[color:var(--rule-strong)]'
       }`}
       data-reveal
@@ -122,7 +122,7 @@ function PackageCard({
       {pkg.highlighted || pkg.badge ? (
         <div className="absolute -top-px left-6 right-6 flex items-center justify-between">
           <span />
-          <span className="translate-y-[-50%] rounded-full bg-bone px-2.5 py-1 text-[0.5625rem] font-semibold uppercase tracking-wider2 text-ink">
+          <span className="translate-y-[-50%] rounded-full bg-banana px-2.5 py-1 text-[0.5625rem] font-semibold uppercase tracking-wider2 text-ink">
             {pkg.badge || 'Highlighted'}
           </span>
         </div>
@@ -167,9 +167,9 @@ function PackageCard({
             <li key={item} className="flex items-start gap-2.5 text-[0.8125rem] text-bone-dim">
               <Check
                 className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                  pkg.highlighted ? 'text-bone' : 'text-bone-muted'
+                  pkg.highlighted ? 'text-banana' : 'text-bone-muted'
                 }`}
-                strokeWidth={2}
+                strokeWidth={2.5}
               />
               {item}
             </li>
@@ -181,7 +181,9 @@ function PackageCard({
 
       <a
         href={ctaHref}
-        className={`mt-7 w-full ${pkg.highlighted ? 'btn-primary' : 'btn-ghost'}`}
+        className={`mt-7 w-full ${
+          pkg.highlighted ? 'btn bg-banana text-ink hover:bg-banana-light' : 'btn-ghost'
+        }`}
         {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       >
         {ctaLabel}

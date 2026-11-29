@@ -24,6 +24,15 @@ module.exports = {
           dim: '#B9B4AA',
           muted: '#8E8A81',
         },
+        // Banana yellow — the single accent.
+        // Used only for markers, state and focus. Never for large fills,
+        // never for body copy, never as a gradient partner.
+        banana: {
+          DEFAULT: '#F5E14A',
+          light: '#FBF0A0',
+          deep: '#D9C130',
+          ink: '#2A2405',
+        },
       },
       fontFamily: {
         display: ['var(--font-display)', 'Impact', 'Haettenschweiler', 'sans-serif'],

@@ -83,7 +83,7 @@ export function Founder({
 
           <div className="flex flex-col justify-center lg:col-span-7" data-reveal>
             {content.signatureQuote ? (
-              <blockquote className="mb-7 border-l-2 border-bone/25 pl-5">
+              <blockquote className="mb-7 border-l-2 border-banana/60 pl-5">
                 <p className="display-md leading-[0.98] text-bone">{content.signatureQuote}</p>
               </blockquote>
             ) : null}

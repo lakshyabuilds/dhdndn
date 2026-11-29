@@ -64,7 +64,7 @@ export function MobileCtaBar({ settings }: { settings: SiteSettings }) {
       <div className={`shell flex items-center gap-2.5 ${visible ? '' : 'pointer-events-none'}`}>
         <a
           href={ctaHref}
-          className="btn-primary btn-sm my-2.5 flex-1"
+          className="btn btn-sm my-2.5 flex-1 bg-banana text-ink hover:bg-banana-light"
           tabIndex={visible ? undefined : -1}
         >
           {settings.heroButtonText || 'Start a Project'}

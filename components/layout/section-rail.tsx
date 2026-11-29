@@ -44,7 +44,7 @@ export function SectionRail() {
   return (
     <>
       <div
-        className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-px origin-left bg-bone/45"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-px origin-left bg-banana/80"
         style={{ transform: `scaleX(${progress})` }}
         aria-hidden
       />

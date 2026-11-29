@@ -52,7 +52,7 @@ export function WhyTechiral({ index, content }: { index: string; content: WhyCon
             )}
 
             {content.image && content.claim ? (
-              <p className="mt-5 border-l border-bone/20 pl-4 text-sm leading-relaxed text-bone-dim">
+              <p className="mt-5 border-l border-banana/40 pl-4 text-sm leading-relaxed text-bone-dim">
                 {content.claim}
               </p>
             ) : null}
@@ -69,7 +69,7 @@ export function WhyTechiral({ index, content }: { index: string; content: WhyCon
                   data-reveal-delay={Math.min(index * 45, 220)}
                 >
                   <Icon
-                    className="h-5 w-5 text-bone-muted transition-colors duration-500 group-hover:text-bone"
+                    className="h-5 w-5 text-bone-muted transition-colors duration-500 group-hover:text-banana"
                     strokeWidth={1.5}
                   />
                   <h3 className="mt-4 text-[0.9375rem] font-semibold tracking-[-0.005em] text-bone">

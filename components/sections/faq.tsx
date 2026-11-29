@@ -56,7 +56,7 @@ export function Faq({ index, content, items }: { index: string; content: FaqSect
                         aria-expanded={isOpen}
                         aria-controls={`faq-panel-${item.slug}`}
                         id={`faq-button-${item.slug}`}
-                        className="flex w-full items-start justify-between gap-5 py-5 text-left transition-colors hover:text-white"
+                        className="group flex w-full items-start justify-between gap-5 py-5 text-left transition-colors hover:text-white"
                       >
                         <span className="text-[0.9375rem] font-medium leading-snug text-bone sm:text-base">
                           {item.question}
@@ -64,8 +64,8 @@ export function Faq({ index, content, items }: { index: string; content: FaqSect
                         <span
                           className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
                             isOpen
-                              ? 'rotate-45 border-bone/60 text-bone'
-                              : 'border-[color:var(--rule-strong)] text-bone-muted'
+                              ? 'rotate-45 border-banana bg-banana text-ink'
+                              : 'border-[color:var(--rule-strong)] text-bone-muted group-hover:border-bone/50'
                           }`}
                         >
                           <Plus className="h-3.5 w-3.5" />

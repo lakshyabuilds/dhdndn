@@ -191,7 +191,8 @@ That value is used for canonical links, Open Graph previews and structured data.
 
 ## Design notes
 
-- Palette: black `#08080A`, charcoal/graphite, off-white `#F2F0EB`. No cyan, no gold.
+- Palette: black `#08080A`, charcoal/graphite, off-white `#F2F0EB`.
+  The single accent is **banana yellow `#F5E14A`**.
 - Type: **Bebas Neue** for display (condensed, all-caps) + **Inter** for body.
   Both self-hosted via `@fontsource` — no external font request.
 - Motion: CSS transitions triggered by a single `IntersectionObserver`.
@@ -200,6 +201,48 @@ That value is used for canonical links, Open Graph previews and structured data.
   brand-generated still shipped as a placeholder. **No stock footage, ever.**
 - Empty states: the portfolio, pricing, before/after and testimonials sections
   each have an explicit, designed empty state — never filler content.
+
+### The banana accent
+
+Banana yellow is a **system accent, not a theme colour**. It marks state and
+interaction; it never carries meaning on its own and never fills a large area.
+If you are extending the site, keep to this rule or the cinematic restraint breaks.
+
+| Where | Treatment |
+| --- | --- |
+| Section index numbers (`01`–`08`) | `text-banana` |
+| Hairline beside each eyebrow | `.accent-rule` (1px, 24px wide) |
+| Hero live status dot | filled dot + soft halo |
+| Primary CTAs (hero, header, mobile bar, form submit, final CTA) | `bg-banana` + `text-ink` |
+| Secondary play buttons (video player, gallery cards) | yellow ring + yellow glyph |
+| Active filter chip | `bg-banana` + `text-ink` |
+| Featured badge / highlighted pricing badge | `bg-banana` + `text-ink` |
+| Highlighted pricing card | `border-banana/55` |
+| Checkmarks on the highlighted package | `text-banana` |
+| FAQ open toggle | rotated `+` filled banana |
+| Form focus ring | `outline: 2px solid var(--accent)` + 3px soft halo |
+| Text selection | banana background, ink text |
+| Scroll progress rail (1px, top) | `bg-banana/80` |
+| Process step numbers on hover, service card indices | `text-banana` |
+
+Tokens live in two places:
+
+```css
+/* app/globals.css */
+--accent: #f5e14a;
+--accent-soft: rgba(245, 225, 74, 0.18);
+--accent-rule: rgba(245, 225, 74, 0.34);
+```
+
+```js
+// tailwind.config.js
+banana: { DEFAULT: '#F5E14A', light: '#FBF0A0', deep: '#D9C130', ink: '#2A2405' }
+```
+
+**Do not** use banana for body copy, headings, large panels, backgrounds or
+gradients. Eyebrows stay `text-bone-muted`; only the index number beside them is
+yellow. On the current homepage the accent appears ~70 times, and only ~10 of
+those are solid fills — all of them buttons or badges.
 
 ---
 

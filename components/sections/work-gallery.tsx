@@ -125,7 +125,7 @@ export function WorkGallery({
                       aria-pressed={active}
                       className={`shrink-0 rounded-full border px-4 py-2 text-[0.6875rem] font-medium uppercase tracking-wider2 transition-colors duration-300 ${
                         active
-                          ? 'border-bone bg-bone text-ink'
+                          ? 'border-banana bg-banana text-ink'
                           : 'border-[color:var(--rule-strong)] text-bone-dim hover:border-bone/50 hover:text-bone'
                       }`}
                     >
@@ -218,8 +218,8 @@ function WorkCard({
 
           {/* Play affordance */}
           <span className="absolute inset-0 flex items-center justify-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full border border-bone/30 bg-ink-950/35 opacity-0 backdrop-blur-[2px] transition-all duration-500 ease-editorial group-hover:scale-100 group-hover:opacity-100 scale-90">
-              <Play className="ml-0.5 h-5 w-5 fill-bone text-bone" strokeWidth={0} />
+            <span className="flex h-14 w-14 scale-90 items-center justify-center rounded-full border border-[color:var(--accent-rule)] bg-ink-950/45 text-banana opacity-0 backdrop-blur-[2px] transition-all duration-500 ease-editorial group-hover:scale-100 group-hover:border-banana group-hover:opacity-100">
+              <Play className="ml-0.5 h-5 w-5 fill-current" strokeWidth={0} />
             </span>
           </span>
 
@@ -231,7 +231,7 @@ function WorkCard({
               </span>
             ) : null}
             {project.featured ? (
-              <span className="rounded-full bg-bone px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-wider2 text-ink">
+              <span className="rounded-full bg-banana px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-wider2 text-ink">
                 Featured
               </span>
             ) : null}
