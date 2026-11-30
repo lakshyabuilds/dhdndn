@@ -1,16 +1,20 @@
 # ============================================================================
-# Pages CMS configuration — Techiral
+# Pages CMS — Techiral
 # Docs: https://pagescms.org/docs/
 #
-# Edit this site at https://app.pagescms.org (GitHub sign-in).
-# Saving in Pages CMS commits JSON to GitHub, which triggers a Netlify deploy.
-# There is no separate admin panel, no database and no stored password.
+# Edit at https://app.pagescms.org (GitHub sign-in). Saving commits JSON to
+# GitHub, which triggers the Vercel and Netlify builds.
+#
+# Two rules this file depends on:
+#   1. settings.content.merge stays true, or Pages CMS rewrites each file from
+#      the schema and silently deletes every field left empty.
+#   2. Every key in content/*.json must appear below. `npm run check:cms` fails
+#      the build when the schema and the content drift apart.
 # ============================================================================
 
-# Uploaded media is committed to public/uploads and served from /uploads/…
 media:
-  input: public/uploads
-  output: /uploads
+  input: public/media
+  output: /media
   rename: safe
   extensions: [jpg, jpeg, png, webp, avif, svg, mp4, webm]
   categories: [image, video]
@@ -21,9 +25,6 @@ media:
       delete: "media: remove {filename}"
 
 settings:
-  # CRITICAL: preserve keys the editor did not submit.
-  # Without this, Pages CMS rewrites the file from the schema only, which
-  # silently deletes empty fields (this already cost 12 keys in site.json).
   content:
     merge: true
   commit:
@@ -33,960 +34,316 @@ settings:
       delete: "content: remove {filename}"
 
 content:
-  # ---------------------------------------------------------------- A. settings
+  # ------------------------------------------------------------ 01. settings
   - name: settings
-    label: Website Settings
+    label: 01. Website Settings
     type: file
-    path: content/site.json
-    format: json
+    path: content/settings/site.json
     fields:
-      - name: brandName
-        label: Brand name
+      - name: siteName
+        label: Website name
         type: string
-        required: true
-
-      - name: tagline
-        label: Brand tagline
+      - name: brandMark
+        label: Brand mark letter
         type: string
-
+        description: Single character shown if no logo file is set.
       - name: logo
-        label: Logo (upload SVG or PNG)
+        label: Header logo
         type: image
-        description: Replaces the wordmark in the header. Leave empty to use the text logo.
-
-      - name: logoMobile
-        label: Mobile logo (optional)
-        type: image
-        description: Shown on small screens when a wider logo would not fit.
-
       - name: logoAlt
         label: Logo alt text
         type: string
-
       - name: favicon
-        label: Favicon (ICO, PNG or SVG)
+        label: Favicon
         type: image
+      - name: description
+        label: Brand description
+        type: text
+      - name: siteUrl
+        label: Main website URL
+        type: string
+        description: Full https URL, no trailing slash. Leave empty until live.
+      - name: seoTitle
+        label: SEO title
+        type: string
+      - name: seoDescription
+        label: SEO description
+        type: text
+      - name: ogImage
+        label: Social share image
+        type: image
+        description: 1200x630. Used when the site is linked in WhatsApp, X or LinkedIn.
 
-      - name: heroHeadline
-        label: Hero headline
+      - name: heroHeading
+        label: Hero heading
+        type: text
+        description: Press Enter to force a line break — this is how the mobile four-line headline is built.
+      - name: heroParagraph
+        label: Hero supporting paragraph
+        type: text
+      - name: heroCtaLabel
+        label: Hero button label
+        type: string
+      - name: heroCtaHref
+        label: Hero button link
+        type: string
+      - name: heroCollage
+        label: Hero collage images
+        type: image
+        list: true
+        description: Nine images fill the first screen. Each is independently replaceable.
+      - name: heroOverlay
+        label: Collage overlay strength
+        type: number
+        description: 0.2 to 0.9. Higher is darker, so the headline reads.
+
+      - name: resultsEyebrow
+        label: Results eyebrow
+        type: string
+      - name: resultsHighlight
+        label: Results highlighted phrase
+        type: string
+        description: Rendered inside a banana-yellow block.
+      - name: mainStatValue
+        label: Main statistic value
+        type: string
+      - name: mainStatLabel
+        label: Main statistic label
+        type: string
+      - name: resultsCaption
+        label: Results caption
+        type: text
+      - name: resultsQuote
+        label: Results quote
+        type: text
+        description: Leave empty to hide the quote. Do not paste someone else's unverified review.
+      - name: resultsAttribution
+        label: Results quote attribution
         type: string
 
-      - name: heroSupportingText
-        label: Hero supporting text
+      - name: workflowVideoUrl
+        label: Process video URL
+        type: string
+        description: YouTube link or an uploaded .mp4 path. Empty shows the poster only.
+      - name: workflowPoster
+        label: Process video poster
+        type: image
+      - name: workflowSoundLabel
+        label: Sound control label
+        type: string
+
+      - name: contactHeading
+        label: Contact heading
+        type: text
+        description: Use Enter for a line break, e.g. "Let's" then "talk".
+      - name: contactParagraph
+        label: Contact paragraph
+        type: text
+      - name: contactNameLabel
+        label: Name field label
+        type: string
+      - name: contactNamePlaceholder
+        label: Name placeholder
+        type: string
+      - name: contactEmailLabel
+        label: Email field label
+        type: string
+      - name: contactEmailPlaceholder
+        label: Email placeholder
+        type: string
+      - name: contactMessageLabel
+        label: Message field label
+        type: string
+      - name: contactMessagePlaceholder
+        label: Message placeholder
+        type: string
+      - name: contactSubmitLabel
+        label: Submit button label
+        type: string
+      - name: contactSuccessMessage
+        label: Success message
+        type: text
+      - name: contactErrorMessage
+        label: Error message
         type: text
 
-      - name: heroBackgroundPoster
-        label: Hero background poster image
-        type: image
-        description: A still frame shown before any video plays. Use a compressed WebP or JPG.
-
-      - name: heroBackgroundPosterMobile
-        label: Hero poster for mobile (optional)
-        type: image
-        description: A narrower, lighter version of the poster loaded on phones. Leave empty to reuse the poster above.
-
-      - name: heroVideoUrl
-        label: Hero video URL (YouTube)
+      - name: email
+        label: Email address
         type: string
-        description: A YouTube watch, Shorts, youtu.be or embed link. Leave empty to show the poster image only.
-
-      - name: heroButtonText
-        label: Hero button text
+      - name: phone
+        label: Phone
         type: string
-
-      - name: heroButtonDestination
-        label: Hero button destination
+      - name: whatsapp
+        label: WhatsApp number
         type: string
-        description: Use #inquiry for the on-page form, or any full URL.
-
-      - name: showreelUrl
-        label: Showreel video URL (YouTube)
+      - name: location
+        label: Location
         type: string
-
-      - name: showreelThumbnail
-        label: Showreel thumbnail
-        type: image
-        description: Leave empty to use the standard YouTube thumbnail of the showreel video.
-
-      - name: aboutHeading
-        label: About section heading
-        type: string
-
-      - name: aboutDescription
-        label: About section description
-        type: text
-
-      - name: founderName
-        label: Founder name
-        type: string
-
-      - name: founderPhotograph
-        label: Founder photograph
-        type: image
-
-      - name: founderBiography
-        label: Founder biography
-        type: text
 
       - name: footerDescription
         label: Footer description
         type: text
-
-      - name: whatsappNumber
-        label: WhatsApp number
+      - name: copyright
+        label: Copyright line
         type: string
-        description: Include the country code, for example +91 7500743534.
-
-      - name: emailAddress
-        label: Email address
-        type: string
-
-      - name: instagramUrl
-        label: Instagram URL
-        type: string
-
-      - name: youtubeUrl
-        label: YouTube URL
-        type: string
-
-      - name: otherSocialLinks
-        label: Other social links
-        type: object
-        list:
-          collapsible:
-            collapsed: true
-            summary: "{label}"
-        fields:
-          - name: label
-            label: Label
-            type: string
-          - name: url
-            label: URL
-            type: string
-
       - name: navLinks
-        label: Navigation links
+        label: Menu links
         type: object
-        list:
-          collapsible:
-            collapsed: true
-            summary: "{label} → {href}"
-        description: Shown in the header. Use #work, #services, #process, #pricing, #faq for on-page sections.
+        list: true
         fields:
           - name: label
             label: Label
             type: string
           - name: href
-            label: Destination
+            label: Link
             type: string
-
-      - name: seoTitle
-        label: SEO title
-        type: string
-
-      - name: seoDescription
-        label: SEO description
-        type: text
-
-      - name: ogImage
-        label: Open Graph image
-        type: image
-        description: Used for link previews on WhatsApp, Instagram and social platforms. 1200×630 recommended.
-
-      - name: siteUrl
-        label: Website address (optional)
-        type: string
-        description: Your live domain, for example https://techiral.com — used to build absolute links for WhatsApp and social previews. Leave empty until Netlify gives you a domain.
-
-  # ------------------------------------------------------------ homepage + layout
-  - name: home
-    label: Homepage Sections
-    type: file
-    path: content/home.json
-    format: json
-    fields:
-      # -- visibility
-      - name: visibility
-        label: Section visibility
+      - name: socialLinks
+        label: Footer social links
         type: object
-        description: Switch a section off to remove it from the homepage. The layout closes the gap automatically.
-        fields:
-          - name: hero
-            label: Hero
-            type: boolean
-            default: true
-          - name: showreel
-            label: Showreel
-            type: boolean
-            default: true
-          - name: work
-            label: Selected work
-            type: boolean
-            default: true
-          - name: services
-            label: Services / production formats
-            type: boolean
-            default: true
-          - name: beforeAfter
-            label: Before and after
-            type: boolean
-            default: true
-          - name: process
-            label: Production process
-            type: boolean
-            default: true
-          - name: whyTechiral
-            label: Why Techiral
-            type: boolean
-            default: true
-          - name: pricing
-            label: Pricing
-            type: boolean
-            default: true
-          - name: perceivedValue
-            label: What you are buying / perceived value
-            type: boolean
-            default: true
-          - name: founder
-            label: Founder
-            type: boolean
-            default: true
-          - name: testimonials
-            label: Testimonials
-            type: boolean
-            default: true
-          - name: faq
-            label: FAQ
-            type: boolean
-            default: true
-          - name: inquiry
-            label: Project inquiry form
-            type: boolean
-            default: true
-          - name: finalCta
-            label: Final CTA
-            type: boolean
-            default: true
-
-      - name: order
-        label: Section order
-        type: select
         list: true
-        description: Use the arrows to reorder the homepage. Sections that are switched off above stay hidden.
-        options:
-          values:
-            - name: hero
-              label: Hero
-            - name: showreel
-              label: Showreel
-            - name: work
-              label: Selected work
-            - name: results
-              label: Results
-            - name: problem
-              label: The problem
-            - name: audience
-              label: Who we help
-            - name: services
-              label: Services / production formats
-            - name: beforeAfter
-              label: Before and after
-            - name: process
-              label: Production process
-            - name: whyTechiral
-              label: Why Techiral
-            - name: pricing
-              label: Pricing
-            - name: perceivedValue
-              label: What you are buying
-            - name: founder
-              label: Founder
-            - name: testimonials
-              label: Testimonials
-            - name: inquiry
-              label: Project inquiry
-            - name: faq
-              label: FAQ
-            - name: finalCta
-              label: Final CTA
+        fields:
+          - name: label
+            label: Label
+            type: string
+          - name: href
+            label: URL
+            type: string
 
-      # -- hero
-      - name: hero
-        label: Hero
+      - name: design
+        label: Design tokens
         type: object
         fields:
-          - name: eyebrow
-            label: Eyebrow label
+          - name: accent
+            label: Accent colour
             type: string
-          - name: supportLine
-            label: Supporting line
-            type: text
-          - name: mediaMode
-            label: Background media
-            type: select
-            options:
-              values:
-                - name: video
-                  label: Video (click to play)
-                - name: image
-                  label: Image only
-          - name: autoplayPreview
-            label: Autoplay a muted preview
+            description: Hex. The banana yellow.
+          - name: accentBright
+            label: Accent bright
+            type: string
+          - name: accentDeep
+            label: Accent deep
+            type: string
+          - name: onAccent
+            label: Text on accent
+            type: string
+          - name: background
+            label: Page background
+            type: string
+          - name: surface
+            label: Card surface
+            type: string
+          - name: surfaceRaised
+            label: Raised surface
+            type: string
+          - name: border
+            label: Border colour
+            type: string
+          - name: radiusCard
+            label: Card radius
+            type: string
+          - name: radiusPanel
+            label: Panel radius
+            type: string
+          - name: radiusButton
+            label: Button radius
+            type: string
+
+  # ------------------------------------------------------------- 02. results
+  - name: results
+    label: 05. Results statistics
+    type: file
+    path: content/settings/results.json
+    fields:
+      - name: stats
+        label: Statistic cards
+        type: object
+        list: true
+        description: Two-column grid. The first card with "accent" on renders in banana yellow.
+        fields:
+          - name: value
+            label: Value
+            type: string
+          - name: label
+            label: Description
+            type: string
+          - name: accent
+            label: Highlight in banana
             type: boolean
-            description: Off by default. Keeping this off is faster on mobile data.
-          - name: primaryCta
-            label: Primary button
-            type: object
-            fields:
-              - name: label
-                label: Label
-                type: string
-                description: Leave empty to use the Hero button text from Website Settings.
-              - name: enabled
-                label: Show this button
-                type: boolean
-                default: true
-          - name: secondaryCta
-            label: Secondary button
-            type: object
-            fields:
-              - name: label
-                label: Label
-                type: string
-              - name: href
-                label: Destination
-                type: string
-              - name: enabled
-                label: Show this button
-                type: boolean
-                default: true
-          - name: hook
-            label: Hero hook (the big line)
-            type: string
-            description: The line that stops the scroll. Keep it under ten words. This replaces the headline when filled.
 
-          - name: backgroundMotion
-            label: Hero background motion
-            type: select
-            default: auto
-            options:
-              values:
-                - name: auto
-                  label: Auto — play the loop only on fast connections
-                - name: loop
-                  label: Always play the loop (once it has buffered)
-                - name: still
-                  label: Still image only — the slowest, safest option
-
-          - name: backgroundLoop
-            label: Hero background loop (MP4 or WebM, under 2 MB)
-            type: file
-            options:
-              accept: video/mp4,video/webm
-            description: Optional. Never blocks the page from loading — it fades in only after it is ready, never plays sound, and never plays on phones in data-saver mode.
-
-          - name: strip
-            label: Work strip (stills shown in the hero)
-            type: object
-            list:
-              collapsible:
-                collapsed: true
-                summary: "{label}"
-            description: Real stills of finished work. Leave empty and the strip disappears — do not add stock images.
-            fields:
-              - name: image
-                label: Still
-                type: image
-              - name: label
-                label: Caption
-                type: string
-              - name: href
-                label: Link
-                type: string
-                description: Leave empty to send people to the work section.
-
-          - name: trustLine
-            label: Trust line (under the buttons)
-            type: text
-            description: The most valuable line on the page. State what happens when they click — reply time, what they receive, what it costs to ask.
-
-          - name: assurances
-            label: Assurance chips
-            type: string
-            list: true
-            description: Short promises shown as small chips, e.g. No retainer / Fixed quote / Directed personally. Leave empty to hide.
-
-          - name: stats
-            label: Hero statistics
-            type: object
-            list:
-              collapsible:
-                collapsed: true
-                summary: "{value} — {label}"
-            description: Leave empty unless the numbers are verifiable. Nothing is generated automatically.
-            fields:
-              - name: value
-                label: Value
-                type: string
-              - name: label
-                label: Label
-                type: string
-
-      # -- showreel
-      - name: showreel
-        label: Showreel section
-        type: object
-        fields:
-          - name: eyebrow
-            label: Eyebrow label
-            type: string
-          - name: heading
-            label: Heading
-            type: string
-          - name: description
-            label: Description
-            type: text
-          - name: thumbnailMobile
-            label: Thumbnail for mobile (optional)
-            type: image
-            description: A narrower crop shown on phones. Leave empty to reuse the thumbnail above.
-          - name: caption
-            label: Caption under the player
-            type: string
-          - name: meta
-            label: Player details
-            type: object
-            list:
-              collapsible:
-                collapsed: true
-                summary: "{label}: {value}"
-            fields:
-              - name: label
-                label: Label
-                type: string
-              - name: value
-                label: Value
-                type: string
-
-      # -- work
-      - name: work
-        label: Selected work section
-        type: object
-        fields:
-          - name: eyebrow
-            label: Eyebrow label
-            type: string
-          - name: heading
-            label: Heading
-            type: string
-          - name: description
-            label: Description
-            type: text
-          - name: allLabel
-            label: "Filter label for \"all projects\""
-            type: string
-          - name: shortFormLabel
-            label: Short-form rail heading
-            type: string
-            description: Vertical, square and portrait work scrolls horizontally under this heading.
-          - name: shortFormDescription
-            label: Short-form rail description
-            type: text
-          - name: longFormLabel
-            label: Long-form stack heading
-            type: string
-          - name: longFormDescription
-            label: Long-form stack description
-            type: text
-          - name: scrollHint
-            label: Swipe hint under the rail
-            type: string
-          - name: emptyTitle
-            label: Empty state title
-            type: string
-            description: Shown when no published project exists.
-          - name: emptyDescription
-            label: Empty state description
-            type: text
-          - name: ctaLabel
-            label: Footer button label (optional)
-            type: string
-          - name: ctaHref
-            label: Footer button destination (optional)
-            type: string
-
-      # -- services heading
-      - name: services
-        label: Services section
-        type: object
-        fields:
-          - name: eyebrow
-            label: Eyebrow label
-            type: string
-          - name: heading
-            label: Heading
-            type: string
-          - name: description
-            label: Description
-            type: text
-          - name: itemCtaLabel
-            label: Card button label
-            type: string
-
-      # -- before / after
-      - name: beforeAfter
-        label: Before and after section
-        type: object
-        fields:
-          - name: eyebrow
-            label: Eyebrow label
-            type: string
-          - name: heading
-            label: Heading
-            type: string
-          - name: description
-            label: Description
-            type: text
-          - name: originalLabel
-            label: Left label
-            type: string
-          - name: finalLabel
-            label: Right label
-            type: string
-          - name: originalCaption
-            label: Left caption
-            type: string
-          - name: finalCaption
-            label: Right caption
-            type: string
-          - name: items
-            label: Comparisons
-            type: object
-            list:
-              collapsible:
-                collapsed: true
-                summary: "{label} ({index})"
-            description: The whole section hides itself when this list is empty.
-            fields:
-              - name: label
-                label: Comparison label
-                type: string
-              - name: image
-                label: Original image or thumbnail
-                type: image
-              - name: imageAlt
-                label: Original image alt text
-                type: string
-              - name: videoUrl
-                label: Final commercial video URL (YouTube)
-                type: string
-              - name: thumbnail
-                label: Final commercial thumbnail
-                type: image
-              - name: description
-                label: Description
-                type: text
-              - name: aspectRatio
-                label: Aspect ratio
-                type: select
-                options:
-                  values: ["16:9", "9:16", "1:1", "4:5"]
-
-      # -- process heading
-      - name: process
-        label: Production process section
-        type: object
-        fields:
-          - name: eyebrow
-            label: Eyebrow label
-            type: string
-          - name: heading
-            label: Heading
-            type: string
-          - name: description
-            label: Description
-            type: text
-          - name: ctaLabel
-            label: Footer button label (optional)
-            type: string
-          - name: ctaHref
-            label: Footer button destination (optional)
-            type: string
-
-      # -- why techiral
-      - name: whyTechiral
-        label: Why Techiral section
-        type: object
-        fields:
-          - name: eyebrow
-            label: Eyebrow label
-            type: string
-          - name: heading
-            label: Heading
-            type: string
-          - name: description
-            label: Description
-            type: text
-          - name: image
-            label: Side image (optional)
-            type: image
-          - name: claim
-            label: Closing statement
-            type: text
-          - name: points
-            label: Advantages
-            type: object
-            list:
-              collapsible:
-                collapsed: true
-                summary: "{title}"
-            fields:
-              - name: icon
-                label: Icon
-                type: select
-                options:
-                  values:
-                    - name: clapperboard
-                      label: Clapperboard
-                    - name: shield
-                      label: Shield
-                    - name: layers
-                      label: Layers
-                    - name: scissors
-                      label: Scissors
-                    - name: smartphone
-                      label: Smartphone
-                    - name: gauge
-                      label: Gauge
-                    - name: sparkles
-                      label: Sparkles
-                    - name: camera
-                      label: Camera
-                    - name: target
-                      label: Target
-                    - name: zap
-                      label: Lightning
-              - name: title
-                label: Title
-                type: string
-              - name: description
-                label: Description
-                type: text
-
-      # -- pricing heading
-      - name: pricing
-        label: Pricing section
-        type: object
-        fields:
-          - name: eyebrow
-            label: Eyebrow label
-            type: string
-          - name: heading
-            label: Heading
-            type: string
-          - name: description
-            label: Description
-            type: text
-          - name: note
-            label: Note above the packages
-            type: text
-          - name: customCtaLabel
-            label: Button label when a price is missing
-            type: string
-          - name: disclaimer
-            label: Disclaimer under the packages
-            type: text
-          - name: emptyCta
-            label: Button shown when no package exists
-            type: object
-            fields:
-              - name: label
-                label: Label
-                type: string
-              - name: href
-                label: Destination
-                type: string
-
-      # -- audience (who we help)
-      - name: audience
-        label: Who we help (industries)
-        type: object
-        fields:
-          - name: eyebrow
-            label: Eyebrow label
-            type: string
-          - name: heading
-            label: Heading
-            type: string
-          - name: description
-            label: Description
-            type: text
-          - name: items
-            label: Industries
-            type: object
-            list:
-              collapsible:
-                collapsed: true
-                summary: "{title}"
-            fields:
-              - name: title
-                label: Industry
-                type: string
-              - name: detail
-                label: One-line qualifier
-                type: string
-                description: What you do for them, in a few words. Example "Fit and durability, no shoot".
-              - name: icon
-                label: Icon
-                type: select
-                default: sparkles
-                options:
-                  values:
-                    - name: shirt
-                      label: Apparel
-                    - name: shoppingbag
-                      label: eCommerce
-                    - name: sparkles
-                      label: Beauty
-                    - name: home
-                      label: Home
-                    - name: briefcase
-                      label: B2B
-                    - name: building
-                      label: Property
-                    - name: stethoscope
-                      label: Health
-                    - name: car
-                      label: Automotive
-                    - name: utensils
-                      label: Food
-                    - name: dumbbell
-                      label: Fitness
-                    - name: package
-                      label: FMCG
-
-      # -- results
-      - name: results
-        label: Results (ROAS / reach / hook rate)
-        type: object
-        description: Appears only when a published project has real result figures. Never estimate — an invented number costs more than a missing one.
-        fields:
-          - name: eyebrow
-            label: Eyebrow label
-            type: string
-          - name: heading
-            label: Heading
-            type: string
-          - name: description
-            label: Description
-            type: text
-
-      # -- the problem
-      - name: problem
-        label: The problem (what it costs them)
-        type: object
-        description: Name the leak without insulting the reader. No countdowns, no urgency timers.
-        fields:
-          - name: eyebrow
-            label: Eyebrow label
-            type: string
-          - name: heading
-            label: Heading
-            type: string
-          - name: body
-            label: Body
-            type: text
-          - name: closingLine
-            label: Closing line (highlighted)
-            type: text
-          - name: costs
-            label: What it costs
-            type: object
-            list:
-              collapsible:
-                collapsed: true
-                summary: "{label}"
-            fields:
-              - name: label
-                label: Label
-                type: string
-              - name: detail
-                label: Detail
-                type: text
-              - name: figure
-                label: Figure (optional)
-                type: string
-                description: A short number or phrase, e.g. "3-6 weeks". Leave empty to hide.
-          - name: footnote
-            label: Footnote (disclaimer)
-            type: text
-          - name: ctaLabel
-            label: Link label
-            type: string
-          - name: ctaHref
-            label: Link destination
-            type: string
-
-      # -- perceived value
-      - name: perceivedValue
-        label: What you are buying (perceived value)
-        type: object
-        description: The "what do I actually get" section. Keep every row concrete and checkable — turnaround, revision rounds, what ships.
-        fields:
-          - name: eyebrow
-            label: Eyebrow label
-            type: string
-          - name: heading
-            label: Heading
-            type: string
-          - name: description
-            label: Description
-            type: text
-          - name: proofs
-            label: Value proofs
-            type: object
-            list:
-              collapsible:
-                collapsed: true
-                summary: "{label}"
-            fields:
-              - name: label
-                label: Label (the claim)
-                type: string
-              - name: value
-                label: Headline value
-                type: string
-                description: Short and concrete, e.g. "4 formats from 1 shoot" or "Notes in a day".
-              - name: detail
-                label: Detail
-                type: text
-          - name: closingLine
-            label: Closing line
-            type: text
-
-      # -- founder
-      - name: founder
-        label: Founder section
-        type: object
-        fields:
-          - name: eyebrow
-            label: Eyebrow label
-            type: string
-          - name: heading
-            label: Heading
-            type: string
-          - name: name
-            label: Name
-            type: string
-            description: Also used in the footer signature.
-          - name: role
-            label: Role
-            type: string
-          - name: signatureQuote
-            label: Pull quote (optional)
-            type: text
-          - name: links
-            label: Links
-            type: object
-            list:
-              collapsible:
-                collapsed: true
-                summary: "{label}"
-            fields:
-              - name: label
-                label: Label
-                type: string
-              - name: url
-                label: URL
-                type: string
-
-      # -- testimonials heading
-      - name: testimonials
-        label: Testimonials section
-        type: object
-        fields:
-          - name: eyebrow
-            label: Eyebrow label
-            type: string
-          - name: heading
-            label: Heading
-            type: string
-          - name: description
-            label: Description
-            type: text
-
-      # -- inquiry heading
-      - name: inquiry
-        label: Project inquiry section
-        type: object
-        fields:
-          - name: eyebrow
-            label: Eyebrow label
-            type: string
-          - name: heading
-            label: Heading
-            type: string
-          - name: description
-            label: Description
-            type: text
-
-      # -- faq heading
-      - name: faq
-        label: FAQ section
-        type: object
-        fields:
-          - name: eyebrow
-            label: Eyebrow label
-            type: string
-          - name: heading
-            label: Heading
-            type: string
-          - name: description
-            label: Description
-            type: text
-          - name: contactPrompt
-            label: Closing line
-            type: text
-
-      # -- final cta
-      - name: finalCta
-        label: Final CTA section
-        type: object
-        fields:
-          - name: eyebrow
-            label: Eyebrow label
-            type: string
-          - name: heading
-            label: Heading
-            type: string
-          - name: description
-            label: Description
-            type: text
-          - name: whatsappLabel
-            label: WhatsApp button label
-            type: string
-          - name: emailLabel
-            label: Email button label
-            type: string
-          - name: note
-            label: Small note under the buttons
-            type: string
-          - name: backgroundImage
-            label: Background image (optional)
-            type: image
-
-  # ------------------------------------------------------------------- B. work
-  - name: projects
-    label: Portfolio Manager
+  # ------------------------------------------------------------ 03. sections
+  - name: sections
+    label: 18. Page Sections
     type: collection
-    path: content/projects
-    format: json
-    filename:
-      template: "{primary}.json"
-      field: create
+    path: content/sections
+    filename: '{fields.label}.json'
     view:
+      fields: [label, enabled, order, eyebrow]
+      primary: label
+      sort: [order]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: label
+        label: Section name
+        type: string
+      - name: enabled
+        label: Visible
+        type: boolean
+      - name: order
+        label: Display order
+        type: number
+        description: Lower numbers appear first. This is the real page order.
+      - name: eyebrow
+        label: Eyebrow label
+        type: string
+      - name: heading
+        label: Heading
+        type: text
+        description: Use {highlight} where the banana block should sit.
+      - name: description
+        label: Description
+        type: text
+      - name: spacing
+        label: Section spacing
+        type: select
+        options:
+          values: [tight, normal, loose]
+
+  # ---------------------------------------------------------- 04. categories
+  - name: categories
+    label: 03. Portfolio Categories
+    type: collection
+    path: content/categories
+    filename: '{fields.name}.json'
+    view:
+      fields: [name, published, displayOrder]
+      primary: name
+      sort: [displayOrder]
+    fields:
+      - name: name
+        label: Category name
+        type: string
+        description: Becomes a filter chip. The file slug is what portfolio items reference.
+      - name: description
+        label: Description
+        type: string
+      - name: published
+        label: Visible
+        type: boolean
+      - name: displayOrder
+        label: Order
+        type: number
+
+  # ----------------------------------------------------------- 05. portfolio
+  - name: portfolio
+    label: 04. Portfolio / Our Work
+    type: collection
+    path: content/portfolio
+    filename: '{fields.title}.json'
+    view:
+      fields: [thumbnail, title, category, featured, published, displayOrder]
       primary: title
-      fields: [title, category, aspectRatio, featured, published, displayOrder]
       sort: [displayOrder, title]
       default:
         sort: displayOrder
@@ -995,411 +352,425 @@ content:
       - name: title
         label: Project title
         type: string
-        required: true
-
-      - name: description
+      - name: client
+        label: Client
+        type: string
+        description: Only name a client you have permission to name.
+      - name: category
+        label: Category
+        type: string
+        description: Must match a category file slug, e.g. ads, avatars, product, cinematic, motion-design.
+      - name: summary
         label: Short description
         type: text
-
-      - name: category
-        label: Commercial category
-        type: select
-        options:
-          values:
-            - AI UGC
-            - Cinematic Commercials
-            - Product Films
-            - AI Character Commercials
-            - 3D and Animation
-            - Motion Design
-            - Story-Based Commercials
-
-      - name: youtubeUrl
-        label: YouTube video URL
-        type: string
-        description: "Watch, Shorts, youtu.be and embed links all work — the video ID is extracted automatically."
-
       - name: thumbnail
-        label: Thumbnail image
+        label: Thumbnail
         type: image
-        description: Leave empty to fall back to the standard YouTube thumbnail.
-
-      - name: aspectRatio
-        label: Aspect ratio
+        description: 9:16 or 4:5 reads best in the rail.
+      - name: poster
+        label: Video poster (optional)
+        type: image
+      - name: videoUrl
+        label: Video URL
+        type: string
+        description: YouTube link or an uploaded .mp4. Leave empty and the card shows no Play button — never a dead one.
+      - name: duration
+        label: Duration
+        type: string
+        description: e.g. 2:06
+      - name: aspect
+        label: Video aspect ratio
         type: select
         options:
-          values: ["9:16", "16:9", "1:1", "4:5"]
-
-      - name: duration
-        label: Video duration
+          values: ['9:16', '16:9', '1:1', '4:5']
+      - name: badges
+        label: Campaign badges
         type: string
-        description: "Display only, e.g. 0:32 or 1:15."
-
-      - name: projectType
-        label: Project type
+        list: true
+        description: Real numbers only. The first badge renders in banana yellow.
+      - name: focusX
+        label: Focal point X (%)
+        type: number
+      - name: focusY
+        label: Focal point Y (%)
+        type: number
+      - name: alt
+        label: Image alt text
         type: string
-        description: "e.g. Product launch, Performance campaign, Brand film."
-
       - name: featured
-        label: Featured project
+        label: Featured
         type: boolean
-        default: false
-
       - name: published
         label: Published
         type: boolean
-        default: true
-        description: Unpublished projects never appear on the website.
-
       - name: displayOrder
-        label: Display order
+        label: Order
         type: number
-        default: 100
-        description: Lower numbers appear first.
 
+  # --------------------------------------------------------- 06. case study
+  - name: case-studies
+    label: 06. Case Studies
+    type: collection
+    path: content/case-studies
+    filename: '{fields.title}.json'
+    view:
+      fields: [title, client, category, published]
+      primary: title
+      sort: [displayOrder]
+    fields:
+      - name: title
+        label: Title
+        type: string
       - name: client
-        label: Client / brand (optional)
+        label: Client
         type: string
-
-      - name: year
-        label: Year (optional)
+      - name: category
+        label: Category label
         type: string
-
-      - name: credits
-        label: Project details (optional)
+      - name: description
+        label: Description
+        type: text
+      - name: poster
+        label: Poster image
+        type: image
+      - name: videoUrl
+        label: Video URL
         type: string
-        list: true
-        description: Short production credits shown in the project player.
+      - name: duration
+        label: Duration
+        type: string
+      - name: brief
+        label: Brief
+        type: text
+      - name: challenge
+        label: Challenge
+        type: text
+      - name: made
+        label: What we made
+        type: text
+      - name: result
+        label: Result
+        type: text
+        description: Leave empty unless the outcome is confirmed.
+      - name: conclusion
+        label: Conclusion
+        type: text
+      - name: published
+        label: Published
+        type: boolean
+      - name: displayOrder
+        label: Order
+        type: number
 
-      - name: campaignResults
-        label: Campaign results (optional)
+  # ----------------------------------------------------------- 07. founders
+  - name: founders
+    label: 07. Founders / Team
+    type: collection
+    path: content/founders
+    filename: '{fields.name}.json'
+    view:
+      fields: [portrait, name, role, published, displayOrder]
+      primary: name
+      sort: [displayOrder]
+    fields:
+      - name: name
+        label: Name
+        type: string
+      - name: role
+        label: Role
+        type: string
+      - name: portrait
+        label: Portrait
+        type: image
+        description: A real photograph. A generated face next to a real name is misleading.
+      - name: portraitMobile
+        label: Portrait (mobile)
+        type: image
+      - name: focusX
+        label: Focal point X (%)
+        type: number
+      - name: focusY
+        label: Focal point Y (%)
+        type: number
+      - name: alt
+        label: Image alt text
+        type: string
+      - name: quote
+        label: Quote
+        type: text
+      - name: instagram
+        label: Instagram URL
+        type: string
+      - name: linkedin
+        label: LinkedIn URL
+        type: string
+      - name: stats
+        label: Statistics
         type: object
-        list:
-          collapsible:
-            collapsed: true
-            summary: "{value} {metric}"
-        description: Only enter results the client has confirmed. Leave empty when unknown.
+        list: true
         fields:
           - name: value
             label: Value
             type: string
-          - name: metric
-            label: Metric
+          - name: label
+            label: Label
             type: string
-          - name: tone
-            label: Emphasis
-            type: select
-            options:
-              values:
-                - name: neutral
-                  label: Neutral
-                - name: positive
-                  label: Highlight
+          - name: accent
+            label: Highlight in banana
+            type: boolean
+      - name: published
+        label: Published
+        type: boolean
+      - name: displayOrder
+        label: Order
+        type: number
 
-  # --------------------------------------------------------------- C. services
+  # ----------------------------------------------------------- 08. services
   - name: services
-    label: Services Manager
+    label: 08. Services
     type: collection
     path: content/services
-    format: json
-    filename:
-      template: "{primary}.json"
-      field: create
+    filename: '{fields.title}.json'
     view:
+      fields: [title, icon, published, displayOrder]
       primary: title
-      fields: [title, published, displayOrder]
-      sort: [displayOrder, title]
-      default:
-        sort: displayOrder
-        order: asc
+      sort: [displayOrder]
     fields:
       - name: title
-        label: Service title
+        label: Service name
         type: string
-        required: true
-
       - name: description
         label: Description
         type: text
-
-      - name: outcome
-        label: What it is for (business outcome)
-        type: text
-        description: One line on the problem this format solves. Example "Keeps paid social fed with fresh hooks every week." Leave empty to hide the line.
-
-      - name: image
-        label: Thumbnail or image
-        type: image
-
-      - name: imageAlt
-        label: Image alt text
-        type: string
-
-      - name: videoUrl
-        label: Example video URL (optional)
-        type: string
-
-      - name: formats
-        label: Formats included
+      - name: bullets
+        label: Bullet points
         type: string
         list: true
-        description: "Short tags, e.g. 9:16 vertical, 3 variations."
-
-      - name: deliverables
-        label: Deliverables
+      - name: icon
+        label: Icon
         type: string
-        list: true
-
-      - name: published
-        label: Published
-        type: boolean
-        default: true
-
-      - name: displayOrder
-        label: Display order
-        type: number
-        default: 100
-
-  # ---------------------------------------------------------------- D. pricing
-  - name: pricing
-    label: Pricing Manager
-    type: collection
-    path: content/pricing
-    format: json
-    filename:
-      template: "{primary}.json"
-      field: create
-    view:
-      primary: name
-      fields: [name, price, highlighted, published, displayOrder]
-      sort: [displayOrder, name]
-      default:
-        sort: displayOrder
-        order: asc
-    fields:
-      - name: name
-        label: Package name
-        type: string
-        required: true
-
-      - name: description
-        label: Description
-        type: text
-
-      - name: price
-        label: Price
-        type: object
-        description: Leave the amount empty to show "Request a Quote" instead of a price.
-        fields:
-          - name: amount
-            label: Amount in minor units
-            type: number
-            options:
-              min: 0
-            description: "Enter paise or cents: 2500000 = ₹25,000 / $25,000.00. Leave empty for a quoted package."
-          - name: currency
-            label: Currency code
-            type: string
-            description: INR, USD, EUR, GBP or any custom code.
-
-      - name: additionalPrices
-        label: Additional currencies (optional)
-        type: object
-        list:
-          collapsible:
-            collapsed: true
-            summary: "{currency}"
-        fields:
-          - name: currency
-            label: Currency code
-            type: string
-          - name: amount
-            label: Amount in minor units
-            type: number
-            options:
-              min: 0
-
-      - name: unit
-        label: Price unit
-        type: string
-        description: "e.g. per film, per campaign, per month."
-
-      - name: requestQuote
-        label: Always request a quote
-        type: boolean
-        default: false
-        description: Hides the price even when an amount is entered.
-
-      - name: deliverables
-        label: Deliverables
-        type: string
-        list: true
-
-      - name: ctaLabel
-        label: CTA label
-        type: string
-        description: Leave empty to use the section default.
-
-      - name: ctaHref
-        label: CTA destination
-        type: string
-        description: Leave empty to scroll to the inquiry form.
-
-      - name: highlighted
-        label: Highlight this package
-        type: boolean
-        default: false
-
-      - name: badge
-        label: Badge label
-        type: string
-        description: "Optional, e.g. Most commissioned."
-
-      - name: published
-        label: Published
-        type: boolean
-        default: true
-
-      - name: displayOrder
-        label: Display order
-        type: number
-        default: 100
-
-  # ---------------------------------------------------------------- E. process
-  - name: process
-    label: Production Process Manager
-    type: collection
-    path: content/process
-    format: json
-    filename:
-      template: "{primary}.json"
-      field: create
-    view:
-      primary: title
-      fields: [stepNumber, title, published, displayOrder]
-      sort: [stepNumber, displayOrder]
-      default:
-        sort: stepNumber
-        order: asc
-    fields:
-      - name: title
-        label: Step title
-        type: string
-        required: true
-
-      - name: description
-        label: Description
-        type: text
-
-      - name: stepNumber
-        label: Step number
-        type: number
-        default: 1
-
+        description: clapperboard, camera, sparkles
       - name: image
         label: Image (optional)
         type: image
-
-      - name: detail
-        label: Extra detail line (optional)
-        type: string
-
-      - name: displayOrder
-        label: Display order
-        type: number
-        default: 100
-
-      - name: published
-        label: Visible
-        type: boolean
-        default: true
-
-  # ----------------------------------------------------------- F. testimonials
-  - name: testimonials
-    label: Testimonials Manager
-    type: collection
-    path: content/testimonials
-    format: json
-    filename:
-      template: "{primary}.json"
-      field: create
-    view:
-      primary: name
-      fields: [name, company, published, displayOrder]
-      sort: [displayOrder, name]
-      default:
-        sort: displayOrder
-        order: asc
-    fields:
-      - name: name
-        label: Customer name
-        type: string
-        required: true
-
-      - name: designation
-        label: Designation
-        type: string
-
-      - name: company
-        label: Company
-        type: string
-
-      - name: quote
-        label: Testimonial
-        type: text
-        required: true
-
-      - name: photo
-        label: Photograph (optional)
-        type: image
-
-      - name: project
-        label: Related project (optional)
-        type: string
-
       - name: published
         label: Published
         type: boolean
-        default: true
-
       - name: displayOrder
-        label: Display order
+        label: Order
         type: number
-        default: 100
 
-  # -------------------------------------------------------------------- G. FAQ
-  - name: faq
-    label: FAQ Manager
+  # ------------------------------------------------- 09. additional services
+  - name: additional-services
+    label: 09. Additional Services
     type: collection
-    path: content/faq
-    format: json
-    filename:
-      template: "{primary}.json"
-      field: create
+    path: content/additional-services
+    filename: '{fields.label}.json'
     view:
-      primary: question
+      fields: [label, published, displayOrder]
+      primary: label
+      sort: [displayOrder]
+    fields:
+      - name: label
+        label: Label
+        type: string
+      - name: published
+        label: Visible
+        type: boolean
+      - name: displayOrder
+        label: Order
+        type: number
+
+  # ----------------------------------------------------------- 10. workflow
+  - name: workflow
+    label: 10. How We Work
+    type: collection
+    path: content/workflow
+    filename: '{fields.title}.json'
+    view:
+      fields: [number, title, published, displayOrder]
+      primary: title
+      sort: [displayOrder]
+    fields:
+      - name: number
+        label: Step number
+        type: string
+        description: Shown large and yellow, e.g. 01
+      - name: title
+        label: Heading
+        type: string
+      - name: description
+        label: Description
+        type: text
+      - name: published
+        label: Published
+        type: boolean
+      - name: displayOrder
+        label: Order
+        type: number
+
+  # ------------------------------------------------------------ 11. pricing
+  - name: pricing
+    label: 11. Pricing
+    type: collection
+    path: content/pricing
+    filename: '{fields.name}.json'
+    view:
+      fields: [name, price, featured, published, displayOrder]
+      primary: name
+      sort: [displayOrder]
+    fields:
+      - name: tag
+        label: Small pill label
+        type: string
+        description: e.g. Single, Custom, Content Pack
+      - name: name
+        label: Package name
+        type: string
+      - name: price
+        label: Price
+        type: string
+        description: Free text, e.g. "$450". Leave empty for "contact for price".
+      - name: previousPrice
+        label: Previous price
+        type: string
+        description: Optional. Only for a genuine discount — it renders struck through.
+      - name: currency
+        label: Currency note
+        type: string
+      - name: note
+        label: Price note
+        type: string
+        description: e.g. per video, per pack
+      - name: features
+        label: Included features
+        type: string
+        list: true
+      - name: ctaLabel
+        label: Button label
+        type: string
+      - name: ctaHref
+        label: Button link
+        type: string
+      - name: featured
+        label: Highlight this package
+        type: boolean
+      - name: published
+        label: Visible
+        type: boolean
+      - name: displayOrder
+        label: Order
+        type: number
+
+  # --------------------------------------------------------- 12. industries
+  - name: industries
+    label: 12. Industries
+    type: collection
+    path: content/industries
+    filename: '{fields.title}.json'
+    view:
+      fields: [title, icon, published, displayOrder]
+      primary: title
+      sort: [displayOrder]
+    fields:
+      - name: title
+        label: Industry name
+        type: string
+      - name: description
+        label: Description
+        type: string
+      - name: icon
+        label: Icon
+        type: string
+        description: shoe, bag, bottle, home
+      - name: published
+        label: Visible
+        type: boolean
+      - name: displayOrder
+        label: Order
+        type: number
+
+  # ----------------------------------------------------------- 13. pipeline
+  - name: pipeline
+    label: 13. Pipeline / AI Tools
+    type: collection
+    path: content/pipeline
+    filename: '{fields.name}.json'
+    view:
+      fields: [name, published, displayOrder]
+      primary: name
+      sort: [displayOrder]
+    fields:
+      - name: name
+        label: Tool name
+        type: string
+      - name: published
+        label: Visible
+        type: boolean
+      - name: displayOrder
+        label: Order
+        type: number
+
+  # -------------------------------------------------------- 14. testimonials
+  - name: testimonials
+    label: 14. Client Reviews
+    type: collection
+    path: content/testimonials
+    filename: '{fields.name}.json'
+    view:
+      fields: [name, platform, published, displayOrder]
+      primary: name
+      sort: [displayOrder]
+    fields:
+      - name: quote
+        label: Review text
+        type: text
+      - name: name
+        label: Reviewer name
+        type: string
+      - name: company
+        label: Company
+        type: string
+      - name: platform
+        label: Platform
+        type: string
+        description: e.g. Upwork
+      - name: category
+        label: Project category
+        type: string
+      - name: logo
+        label: Review logo
+        type: image
+      - name: published
+        label: Visible
+        type: boolean
+      - name: displayOrder
+        label: Order
+        type: number
+
+  # --------------------------------------------------------------- 15. FAQ
+  - name: faqs
+    label: 15. FAQs
+    type: collection
+    path: content/faqs
+    filename: '{fields.question}.json'
+    view:
       fields: [question, published, displayOrder]
-      sort: [displayOrder, question]
-      default:
-        sort: displayOrder
-        order: asc
+      primary: question
+      sort: [displayOrder]
     fields:
       - name: question
         label: Question
         type: string
-        required: true
-
       - name: answer
         label: Answer
         type: text
-        required: true
-
+      - name: category
+        label: Category
+        type: string
       - name: published
-        label: Published
+        label: Visible
         type: boolean
-        default: true
-
       - name: displayOrder
-        label: Display order
+        label: Order
         type: number
-        default: 100

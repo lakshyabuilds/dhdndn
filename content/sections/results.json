@@ -1,0 +1,9 @@
+{
+  "label": "Results",
+  "enabled": true,
+  "order": 30,
+  "eyebrow": "Results",
+  "heading": "Not just AI videos. {highlight}",
+  "description": "",
+  "spacing": "loose"
+}

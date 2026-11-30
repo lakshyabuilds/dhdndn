@@ -1,13 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Static HTML export — the whole site is generated at build time.
+  // Static export — the whole site is generated at build time.
   output: 'export',
 
-  // Emits /work/index.html instead of /work.html, which is what Netlify serves best.
+  // Emits /work/index.html rather than /work.html.
   trailingSlash: true,
 
-  // No image optimisation server exists on static hosting. Images uploaded through
-  // the CMS are stored as compressed WebP, so they are served as-is.
+  // No image server on static hosting. The CMS stores compressed WebP, so
+  // images are served as uploaded.
   images: {
     unoptimized: true,
   },

@@ -1,0 +1,9 @@
+{
+  "label": "FAQ",
+  "enabled": true,
+  "order": 120,
+  "eyebrow": "FAQ",
+  "heading": "FAQ",
+  "description": "",
+  "spacing": "loose"
+}

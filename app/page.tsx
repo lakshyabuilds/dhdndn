@@ -1,87 +1,153 @@
-import type { Metadata } from 'next';
-
-import { RevealObserver } from '@/components/ui/reveal-observer';
-import { StructuredData } from '@/components/seo/structured-data';
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
 import { Hero } from '@/components/sections/hero';
-import { Showreel } from '@/components/sections/showreel';
-import { WorkGallery } from '@/components/sections/work-gallery';
-import { ResultMetrics } from '@/components/sections/result-metrics';
-import { ProblemSection } from '@/components/sections/problem';
-import { Audience } from '@/components/sections/audience';
+import { Portfolio } from '@/components/sections/portfolio';
+import { Results } from '@/components/sections/results';
+import { CaseStudySection } from '@/components/sections/case-study';
+import { Founders } from '@/components/sections/founders';
 import { Services } from '@/components/sections/services';
-import { BeforeAfter } from '@/components/sections/before-after';
-import { Process } from '@/components/sections/process';
-import { WhyTechiral } from '@/components/sections/why-techiral';
+import { Workflow } from '@/components/sections/workflow';
 import { Pricing } from '@/components/sections/pricing';
-import { PerceivedValue } from '@/components/sections/perceived-value';
-import { Founder } from '@/components/sections/founder';
+import { Industries } from '@/components/sections/industries';
+import { Pipeline } from '@/components/sections/pipeline';
 import { Testimonials } from '@/components/sections/testimonials';
-import { Faq } from '@/components/sections/faq';
-import { Inquiry } from '@/components/sections/inquiry';
-import { FinalCta } from '@/components/sections/final-cta';
-import { buildInquiryOptions } from '@/lib/inquiry';
+import { Faqs } from '@/components/sections/faq';
+import { Contact } from '@/components/sections/contact';
 import { getSiteData } from '@/lib/content';
-import { planSections } from '@/lib/sections';
-
-export const metadata: Metadata = {
-  alternates: { canonical: '/' },
-};
 
 /**
- * Homepage.
+ * The page.
  *
- * The order comes from content/home.json. Which sections actually render is
- * resolved first (planSections), so the numbered index marks the visitor sees
- * always run continuously from 01 even when a section is hidden or empty.
+ * Section order comes from content/sections/*.json (`order`), not from the
+ * order of the code below. That is what makes "reorder sections" a real CMS
+ * setting rather than an aspiration — the map is fixed, the order is data.
+ *
+ * Every entry self-removes when its content is missing or when the editor has
+ * disabled it, so a half-filled CMS produces a shorter honest page.
  */
+
+const SPACING: Record<string, string> = {
+  tight: 'py-10 sm:py-14',
+  normal: 'py-16 sm:py-24',
+  loose: 'py-20 sm:py-32',
+};
+
 export default function HomePage() {
-  const site = getSiteData();
-  const { home, settings } = site;
+  const data = getSiteData();
+  const { settings } = data;
 
-  const inquiryOptions = buildInquiryOptions(site.services, site.pricing, site.projects);
-  const plan = planSections(site);
-
-  const map: Record<string, (index: string) => React.ReactNode> = {
-    hero: () => <Hero content={home.hero} settings={settings} />,
-    showreel: (index) => (
-      <Showreel index={index} content={home.showreel} settings={settings} />
-    ),
-    work: (index) => <WorkGallery index={index} content={home.work} projects={site.projects} />,
-    results: (index) => (
-      <ResultMetrics index={index} content={home.results} projects={site.projects} />
-    ),
-    problem: (index) => <ProblemSection index={index} content={home.problem} />,
-    audience: () => <Audience content={home.audience} />,
-    services: (index) => (
-      <Services index={index} content={home.services} services={site.services} />
-    ),
-    beforeAfter: (index) => (
-      <BeforeAfter index={index} content={home.beforeAfter} items={home.beforeAfter.items} />
-    ),
-    process: (index) => <Process index={index} content={home.process} steps={site.process} />,
-    whyTechiral: (index) => <WhyTechiral index={index} content={home.whyTechiral} />,
-    pricing: (index) => <Pricing index={index} content={home.pricing} packages={site.pricing} />,
-    perceivedValue: (index) => <PerceivedValue index={index} content={home.perceivedValue} />,
-    founder: (index) => <Founder index={index} content={home.founder} settings={settings} />,
-    testimonials: (index) => (
-      <Testimonials index={index} content={home.testimonials} testimonials={site.testimonials} />
-    ),
-    inquiry: (index) => (
-      <Inquiry index={index} content={home.inquiry} settings={settings} options={inquiryOptions} />
-    ),
-    faq: (index) => <Faq index={index} content={home.faq} items={site.faq} />,
-    finalCta: () => <FinalCta content={home.finalCta} settings={settings} />,
+  const sectionFor = (key: string) => data.sections.find((section) => section.key === key);
+  const enabled = (key: string) => {
+    const section = sectionFor(key);
+    return section ? section.enabled : true;
   };
+
+  const blocks: { key: string; node: React.ReactNode }[] = [
+    {
+      key: 'hero',
+      node: <Hero settings={settings} />,
+    },
+    {
+      key: 'work',
+      node: enabled('work') ? (
+        <Portfolio section={sectionFor('work')} items={data.portfolio} categories={data.categories} />
+      ) : null,
+    },
+    {
+      key: 'results',
+      node: enabled('results') ? (
+        <Results section={sectionFor('results')} settings={settings} stats={data.resultsStats} />
+      ) : null,
+    },
+    {
+      key: 'case-study',
+      node: enabled('case-study') ? <CaseStudySection study={data.caseStudies[0]} /> : null,
+    },
+    {
+      key: 'founders',
+      node: enabled('founders') ? (
+        <Founders section={sectionFor('founders')} founders={data.founders} />
+      ) : null,
+    },
+    {
+      key: 'services',
+      node: enabled('services') ? (
+        <Services
+          section={sectionFor('services')}
+          services={data.services}
+          additional={data.additionalServices}
+        />
+      ) : null,
+    },
+    {
+      key: 'workflow',
+      node: enabled('workflow') ? (
+        <Workflow section={sectionFor('workflow')} settings={settings} steps={data.workflow} />
+      ) : null,
+    },
+    {
+      key: 'pricing',
+      node: enabled('pricing') ? (
+        <Pricing section={sectionFor('pricing')} plans={data.pricing} />
+      ) : null,
+    },
+    {
+      key: 'industries',
+      node: enabled('industries') ? (
+        <Industries section={sectionFor('industries')} industries={data.industries} />
+      ) : null,
+    },
+    {
+      key: 'pipeline',
+      node: enabled('pipeline') ? (
+        <Pipeline section={sectionFor('pipeline')} tools={data.pipeline} />
+      ) : null,
+    },
+    {
+      key: 'testimonials',
+      node: enabled('testimonials') ? (
+        <Testimonials section={sectionFor('testimonials')} testimonials={data.testimonials} />
+      ) : null,
+    },
+    {
+      key: 'faq',
+      node: enabled('faq') ? <Faqs section={sectionFor('faq')} faqs={data.faqs} /> : null,
+    },
+    {
+      key: 'contact',
+      node: enabled('contact') ? <Contact section={sectionFor('contact')} settings={settings} /> : null,
+    },
+  ];
+
+  /* Order by the CMS value. Unknown keys keep their code order and sit after
+     the known ones, so a new section file appears without needing a code edit. */
+  const ordered = [...blocks]
+    .map((block, index) => {
+      const section = sectionFor(block.key);
+      return { ...block, order: section?.order ?? 1000 + index };
+    })
+    .sort((a, b) => a.order - b.order);
 
   return (
     <>
-      <StructuredData />
-      <RevealObserver />
-      <main id="main">
-        {plan.map(({ key, index }) => (
-          <div key={key}>{map[key]?.(index) ?? null}</div>
-        ))}
+      <Header settings={settings} />
+
+      <main>
+        {ordered.map((block) => {
+          const section = sectionFor(block.key);
+          const spacing = SPACING[section?.spacing ?? 'normal'] ?? SPACING.normal;
+          const isFullBleed = block.key === 'hero';
+          if (!block.node) return null;
+          if (isFullBleed) return <div key={block.key}>{block.node}</div>;
+          return (
+            <div key={block.key} className={spacing}>
+              {block.node}
+            </div>
+          );
+        })}
       </main>
+
+      {enabled('footer') ? <Footer settings={settings} /> : null}
     </>
   );
 }

@@ -1,0 +1,21 @@
+{
+  "tag": "Custom",
+  "name": "Ongoing work",
+  "price": "",
+  "previousPrice": "",
+  "currency": "Contact for price",
+  "note": "",
+  "features": [
+    "Monthly creative volume, agreed per cycle",
+    "Multi-market and multilingual avatar campaigns",
+    "Product-visual sets for full catalogues",
+    "Priority turnaround and a named contact",
+    "Iteration driven by your performance data",
+    "White-label option for agencies"
+  ],
+  "ctaLabel": "Get a quote",
+  "ctaHref": "#contact",
+  "featured": false,
+  "published": true,
+  "displayOrder": 30
+}

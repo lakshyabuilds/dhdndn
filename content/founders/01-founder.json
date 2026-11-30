@@ -1,0 +1,36 @@
+{
+  "name": "Lakshya Gupta",
+  "role": "Founder & Creative Director · AI Video Content",
+  "portrait": "/media/founders/founder-1.webp",
+  "portraitMobile": "",
+  "focusX": 50,
+  "focusY": 35,
+  "alt": "Founder portrait",
+  "quote": "I don't start with prompts — I start with the buyer.",
+  "instagram": "",
+  "linkedin": "",
+  "stats": [
+    {
+      "value": "150+",
+      "label": "projects",
+      "accent": false
+    },
+    {
+      "value": "10M+",
+      "label": "organic views",
+      "accent": true
+    },
+    {
+      "value": "20+",
+      "label": "languages",
+      "accent": false
+    },
+    {
+      "value": "5 days",
+      "label": "to first cut",
+      "accent": false
+    }
+  ],
+  "published": true,
+  "displayOrder": 10
+}

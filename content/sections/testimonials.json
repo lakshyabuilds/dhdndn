@@ -1,0 +1,9 @@
+{
+  "label": "Client reviews",
+  "enabled": true,
+  "order": 110,
+  "eyebrow": "Client reviews",
+  "heading": "Trusted by the teams we work with.",
+  "description": "",
+  "spacing": "loose"
+}

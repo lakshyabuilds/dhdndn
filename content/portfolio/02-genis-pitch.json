@@ -1,0 +1,20 @@
+{
+  "title": "Genis",
+  "client": "Geneiros",
+  "category": "ads",
+  "summary": "A two-minute film explaining a platform, built for a pitch.",
+  "thumbnail": "/media/portfolio/p2.webp",
+  "poster": "",
+  "videoUrl": "",
+  "duration": "",
+  "aspect": "16:9",
+  "badges": [
+    "2-min film"
+  ],
+  "focusX": 50,
+  "focusY": 50,
+  "alt": "Genis",
+  "featured": true,
+  "published": true,
+  "displayOrder": 20
+}

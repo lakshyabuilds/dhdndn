@@ -1,0 +1,58 @@
+/**
+ * The standard section heading: small muted eyebrow, large centred heading,
+ * optional muted description, optional banana glow behind it.
+ *
+ * The heading may contain a `{highlight}` placeholder, which is rendered in a
+ * banana-yellow inline mark. That is how "Not just AI videos. Real results."
+ * gets its yellow block without splitting the copy into two CMS fields.
+ */
+export function SectionHead({
+  eyebrow,
+  heading,
+  description,
+  glow = false,
+  glowStrong = false,
+  align = 'center',
+  highlight,
+}: {
+  eyebrow?: string;
+  heading?: string;
+  description?: string;
+  glow?: boolean;
+  glowStrong?: boolean;
+  align?: 'center' | 'left';
+  /** The phrase that replaces {highlight}, e.g. "Real results." */
+  highlight?: string;
+}) {
+  if (!heading && !eyebrow) return null;
+
+  const parts = (heading ?? '').split('{highlight}');
+  const centred = align === 'center';
+
+  return (
+    <div className={`relative ${glow ? (glowStrong ? 'glow glow-strong' : 'glow') : ''} ${centred ? 'text-center' : ''}`}>
+      <div className={`relative z-10 mx-auto max-w-2xl px-5 sm:px-0 ${centred ? '' : 'mx-0'}`}>
+        {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+
+        {heading ? (
+          <h2 className={`${eyebrow ? 'mt-3' : ''} display-lg text-white`}>
+            {parts.map((part, index) => (
+              <span key={index}>
+                {part}
+                {index < parts.length - 1 && highlight ? (
+                  <mark className="rounded-md bg-banana px-1.5 py-0.5 text-banana-ink">
+                    {highlight}
+                  </mark>
+                ) : null}
+              </span>
+            ))}
+          </h2>
+        ) : null}
+
+        {description ? (
+          <p className={`lede mt-4 ${centred ? 'mx-auto' : ''} max-w-md`}>{description}</p>
+        ) : null}
+      </div>
+    </div>
+  );
+}

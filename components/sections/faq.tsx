@@ -1,95 +1,79 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 
-import { SectionHeading } from '@/components/sections/section-heading';
-import type { FaqItem, FaqSection } from '@/lib/types';
+import { SectionHead } from '@/components/sections/section-head';
+import type { Faq, SectionSetting } from '@/lib/types';
 
 /**
- * FAQ.
+ * FAQ accordion.
  *
- * Native <details>-style accordion built as buttons + regions so the open/close
- * animation is controlled and the markup stays accessible. Everything is
- * CMS-driven; the section hides when no question is published.
+ * Each item holds its own state, so several answers can stay open at once —
+ * which is what the reference does. The trigger is a real button with
+ * aria-expanded and aria-controls; the panel is hidden rather than
+ * unmounted so in-page search still finds the text.
  */
-export function Faq({ index, content, items }: { index: string; content: FaqSection; items: FaqItem[] }) {
-  const [open, setOpen] = useState<string | null>(items[0]?.slug ?? null);
+export function Faqs({ section, faqs }: { section?: SectionSetting; faqs: Faq[] }) {
+  const [open, setOpen] = useState<Set<string>>(new Set());
 
-  if (items.length === 0) return null;
+  if (faqs.length === 0) return null;
+
+  const toggle = (slug: string) =>
+    setOpen((current) => {
+      const next = new Set(current);
+      if (next.has(slug)) next.delete(slug);
+      else next.add(slug);
+      return next;
+    });
 
   return (
-    <section id="faq" className="section">
-      <div className="shell">
-        <SectionHeading
-          align="center"
-          index={index}
-          eyebrow={content.eyebrow || 'FAQ'}
-          heading={content.heading || 'FAQ'}
-          description={content.description}
-        />
+    <section id="faq" className="">
+      <SectionHead
+        eyebrow={section?.eyebrow || 'FAQ'}
+        heading={section?.heading || 'FAQ'}
+        description={section?.description}
+        glow
+        glowStrong
+      />
 
-        <div className="mx-auto max-w-2xl">
-          <ul className="border-t border-white/[0.09]">
-              {items.map((item, index) => {
-                const isOpen = open === item.slug;
-                return (
-                  <li key={item.slug} className="border-b border-[color:var(--rule)]" data-reveal data-reveal-delay={Math.min(index * 40, 200)}>
-                    <h3>
-                      <button
-                        type="button"
-                        onClick={() => setOpen(isOpen ? null : item.slug)}
-                        aria-expanded={isOpen}
-                        aria-controls={`faq-panel-${item.slug}`}
-                        id={`faq-button-${item.slug}`}
-                        className="group flex w-full items-start justify-between gap-5 py-5 text-left transition-colors hover:text-white"
-                      >
-                        <span className="text-[0.9375rem] font-medium leading-snug text-bone sm:text-base">
-                          {item.question}
-                        </span>
-                        <span
-                          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
-                            isOpen
-                              ? 'rotate-45 border-banana bg-banana text-ink'
-                              : 'border-[color:var(--rule-strong)] text-bone-muted group-hover:border-bone/50'
-                          }`}
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                        </span>
-                      </button>
-                    </h3>
-
-                    <div
-                      id={`faq-panel-${item.slug}`}
-                      role="region"
-                      aria-labelledby={`faq-button-${item.slug}`}
-                      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-editorial ${
-                        isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-                      }`}
-                    >
-                      <div className="overflow-hidden">
-                        <p className="max-w-2xl pb-5 pr-10 text-[0.875rem] leading-relaxed text-bone-muted">
-                          {item.answer}
-                        </p>
-                      </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-
-            {content.contactPrompt ? (
-              <p className="mt-8 text-center text-sm leading-relaxed text-bone-muted">
-                {content.contactPrompt}{' '}
-                <a
-                  href="#inquiry"
-                  className="text-bone underline decoration-bone/30 underline-offset-4 transition-colors hover:decoration-bone"
+      <div className="mx-auto mt-8 max-w-md px-5 sm:px-0">
+        {faqs.map((item) => {
+          const isOpen = open.has(item.slug);
+          return (
+            <div key={item.slug} className="border-b border-white/[0.09]">
+              <button
+                type="button"
+                onClick={() => toggle(item.slug)}
+                aria-expanded={isOpen}
+                aria-controls={`faq-${item.slug}`}
+                className="flex w-full items-start justify-between gap-4 py-5 text-left"
+              >
+                <span className="text-[0.9375rem] font-bold leading-snug text-white">
+                  {item.question}
+                </span>
+                <span
+                  className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${
+                    isOpen
+                      ? 'bg-banana text-banana-ink'
+                      : 'border border-white/[0.16] text-white'
+                  }`}
+                  aria-hidden
                 >
-                  Send a brief
-                </a>
-              </p>
-            ) : null}
-        </div>
+                  {isOpen ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                </span>
+              </button>
+
+              <div
+                id={`faq-${item.slug}`}
+                hidden={!isOpen}
+                className="pb-5 pr-10 text-[0.875rem] leading-relaxed text-text-muted"
+              >
+                {item.answer}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </section>
   );

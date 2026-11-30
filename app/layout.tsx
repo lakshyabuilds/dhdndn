@@ -1,25 +1,17 @@
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 
-import '@fontsource/bebas-neue/latin-400.css';
-import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/manrope';
 import './globals.css';
 
-import { SiteFooter } from '@/components/layout/site-footer';
-import { SiteHeader } from '@/components/layout/site-header';
-import { SectionRail } from '@/components/layout/section-rail';
-import { MobileCtaBar } from '@/components/layout/mobile-cta-bar';
-import { getSettings, getSiteData } from '@/lib/content';
-import { visibleNavLinks } from '@/lib/sections';
+import { RevealObserver } from '@/components/ui/reveal-observer';
+import { getSettings } from '@/lib/content';
 
-/**
- * Used only to make OG image paths absolute during a local build. In
- * production the owner sets the real domain in Pages CMS → Website Settings →
- * Website address, and that value always wins.
- */
+/** Only to make image paths absolute during a local build. */
 const FALLBACK_ORIGIN = 'http://localhost:3000';
 
 export const viewport: Viewport = {
-  themeColor: '#08080a',
+  themeColor: '#000000',
   colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
@@ -28,104 +20,72 @@ export const viewport: Viewport = {
 
 export function generateMetadata(): Metadata {
   const settings = getSettings();
-
-  const siteName = settings.brandName || 'Techiral';
-  const title = settings.seoTitle || `${siteName} — AI Commercial Production Studio`;
-  const description =
-    settings.seoDescription ||
-    'Professionally directed AI video advertisements, produced by Techiral.';
-  const ogImage = settings.ogImage || settings.heroBackgroundPoster || undefined;
-
-  /**
-   * Next resolves relative image paths against `metadataBase`. Setting it from
-   * the CMS keeps preview URLs absolute (WhatsApp and Instagram reject relative
-   * og:image values), while staying harmless during local builds.
-   */
-  const siteUrl =
+  const origin =
     settings.siteUrl && /^https?:\/\//i.test(settings.siteUrl)
       ? settings.siteUrl.replace(/\/$/, '')
       : FALLBACK_ORIGIN;
 
   return {
-    metadataBase: new URL(siteUrl),
-    title: {
-      default: title,
-      template: `%s — ${siteName}`,
-    },
-    description,
-    applicationName: siteName,
-    authors: settings.founderName ? [{ name: settings.founderName }] : undefined,
-    creator: siteName,
-    generator: 'Next.js',
-    keywords: [
-      'AI commercial production',
-      'AI video advertising',
-      'AI UGC ads',
-      'product films',
-      'cinematic commercials',
-      siteName,
-    ],
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: { index: true, follow: true },
-    },
-    icons: settings.favicon
-      ? { icon: [{ url: settings.favicon }], shortcut: settings.favicon }
-      : { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }] },
+    metadataBase: new URL(origin),
+    title: settings.seoTitle,
+    description: settings.seoDescription,
+    applicationName: settings.siteName,
+    alternates: { canonical: '/' },
     openGraph: {
       type: 'website',
-      siteName,
-      title,
-      description,
-      images: ogImage ? [{ url: ogImage, alt: settings.brandName }] : undefined,
+      siteName: settings.siteName,
+      title: settings.seoTitle,
+      description: settings.seoDescription,
       url: '/',
+      images: settings.ogImage ? [{ url: settings.ogImage, alt: settings.siteName }] : undefined,
     },
     twitter: {
-      card: ogImage ? 'summary_large_image' : 'summary',
-      title,
-      description,
-      images: ogImage ? [ogImage] : undefined,
+      card: 'summary_large_image',
+      title: settings.seoTitle,
+      description: settings.seoDescription,
+      images: settings.ogImage ? [settings.ogImage] : undefined,
     },
+    robots: { index: true, follow: true },
+    icons: settings.favicon ? { icon: [{ url: settings.favicon }] } : undefined,
   };
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const settings = getSettings();
 
-  /*
-   * Drop nav links that point at a section that will not render — a link to
-   * #results would otherwise dangle as soon as no project has metrics, and a
-   * dead anchor reads as a broken site. Computed here, on the server, because
-   * the header is a client component.
-   */
-  const navSite = getSiteData();
-  const navLinks = visibleNavLinks(navSite);
-
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className="min-h-dvh bg-ink text-bone">
-        {/*
-          Scroll progress: one banana hairline, pure CSS scroll timeline,
-          zero JavaScript. Gives the visitor a sense of distance, which
-          measurably reduces mid-page abandonment on long pages.
-        */}
-        <div className="pointer-events-none fixed inset-x-0 top-0 z-[95] h-px bg-transparent" aria-hidden>
-          <div className="scroll-progress h-px origin-left bg-banana/80" />
-        </div>
-
+    <html lang="en" dir="ltr">
+      <body>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-bone focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[200] focus:rounded-pill focus:bg-banana focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-banana-ink"
         >
           Skip to content
         </a>
 
-        <SiteHeader settings={settings} navLinks={navLinks} />
-        {children}
-        <SiteFooter settings={settings} />
-        <SectionRail />
-        <MobileCtaBar settings={settings} />
+        <style
+          // Design tokens are CMS values. Emitted as custom properties so a
+          // colour or radius change in the CMS takes effect everywhere at once.
+          dangerouslySetInnerHTML={{
+            __html: `:root{--accent:${settings.design.accent};--accent-bright:${settings.design.accentBright};--accent-deep:${settings.design.accentDeep};--on-accent:${settings.design.onAccent};--radius-card:${settings.design.radiusCard};--radius-panel:${settings.design.radiusPanel};--radius-pill:${settings.design.radiusButton};}`,
+          }}
+        />
+
+        <div id="main">{children}</div>
+
+        <RevealObserver />
+
+        <Script id="org-schema" type="application/ld+json" strategy="afterInteractive">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'ProfessionalService',
+            name: settings.siteName,
+            description: settings.seoDescription,
+            url: settings.siteUrl || undefined,
+            areaServed: 'Worldwide',
+            knowsAbout: ['AI video advertising', 'UGC advertising', 'Product video'],
+          })}
+        </Script>
       </body>
     </html>
   );

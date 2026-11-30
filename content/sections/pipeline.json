@@ -1,0 +1,9 @@
+{
+  "label": "Our pipeline",
+  "enabled": true,
+  "order": 100,
+  "eyebrow": "Our pipeline",
+  "heading": "AI tools, human craft.",
+  "description": "",
+  "spacing": "tight"
+}
