@@ -79,8 +79,8 @@ export function Contact({
   };
 
   return (
-    <section id="contact" className="">
-      <div className="relative mx-auto max-w-md px-5 sm:px-0">
+    <section id="contact" className="py-[var(--section-y)]">
+      <div className="shell relative">
         <span
           className="pointer-events-none absolute inset-x-0 -top-16 h-72"
           style={{
@@ -90,23 +90,37 @@ export function Contact({
           aria-hidden
         />
 
-        <div className="relative">
-          {heading.split('\n').map((line, index) => (
-            <span key={index} className="block display-lg text-white">
-              {line}
-            </span>
-          ))}
+        <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-start lg:gap-16">
+          <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+            <h2 className="display-lg text-balance text-white">
+              {heading.split('\n').map((line, index) => (
+                <span key={index} className="block">
+                  {line}
+                </span>
+              ))}
+            </h2>
 
-          {settings.contactParagraph ? (
-            <p className="mt-4 max-w-xs text-[0.95rem] leading-relaxed text-white/75">
-              {settings.contactParagraph}
-            </p>
-          ) : null}
+            {settings.contactParagraph ? (
+              <p className="mt-5 max-w-sm text-[0.95rem] leading-relaxed text-white/70 lg:text-base">
+                {settings.contactParagraph}
+              </p>
+            ) : null}
 
-          <form onSubmit={submit} className="mt-7 rounded-panel border border-white/[0.1] bg-base-card p-4" noValidate>
-            <div className="space-y-3">
+            {settings.email ? (
+              <a
+                href={`mailto:${settings.email}`}
+                className="mt-6 inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-banana underline-offset-4 hover:underline"
+              >
+                {settings.email}
+                <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </a>
+            ) : null}
+          </div>
+
+          <form onSubmit={submit} className="rounded-panel border border-white/[0.1] bg-base-card p-5 sm:p-7" noValidate>
+            <div className="space-y-4">
               <label className="block">
-                <span className="mb-1.5 block text-[0.6875rem] font-medium text-text-muted">
+                <span className="mb-2 block text-[0.75rem] font-medium text-white/70">
                   {settings.contactNameLabel}
                 </span>
                 <input
@@ -120,7 +134,7 @@ export function Contact({
               </label>
 
               <label className="block">
-                <span className="mb-1.5 block text-[0.6875rem] font-medium text-text-muted">
+                <span className="mb-2 block text-[0.75rem] font-medium text-white/70">
                   {settings.contactEmailLabel}
                 </span>
                 <input
@@ -135,7 +149,7 @@ export function Contact({
               </label>
 
               <label className="block">
-                <span className="mb-1.5 block text-[0.6875rem] font-medium text-text-muted">
+                <span className="mb-2 block text-[0.75rem] font-medium text-white/70">
                   {settings.contactMessageLabel}
                 </span>
                 <textarea
@@ -151,7 +165,7 @@ export function Contact({
             <button
               type="submit"
               disabled={status === 'sending' || status === 'sent'}
-              className="btn-cta mt-4 w-full disabled:opacity-70"
+              className="btn-cta mt-5 w-full disabled:opacity-70 sm:w-auto sm:px-10"
             >
               {status === 'sending' ? (
                 <>

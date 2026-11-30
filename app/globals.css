@@ -6,6 +6,9 @@
 @layer base {
   :root {
     --header-h: 4.5rem;
+    /* Vertical rhythm. One number drives every section, so the page breathes
+       evenly instead of each component inventing its own padding. */
+    --section-y: 3.5rem;
 
     /* Banana yellow accent system. Every value the reference used magenta for
        resolves through these, so the identity stays consistent in one place. */
@@ -34,6 +37,14 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  @media (min-width: 768px) {
+    :root { --section-y: 5rem; }
+  }
+
+  @media (min-width: 1024px) {
+    :root { --section-y: 6.5rem; }
+  }
+
   html {
     scroll-behavior: smooth;
     scroll-padding-top: calc(var(--header-h) + 0.75rem);
@@ -44,6 +55,14 @@
     @apply bg-base font-sans text-white antialiased;
     font-feature-settings: 'ss02' 1;
     overflow-x: hidden;
+  }
+
+  /* Visible focus everywhere. Keyboard users get a banana ring on every
+     interactive element, including inside dark cards. */
+  :where(a, button, [role='button'], input, textarea, select, summary):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
   }
 
   ::selection {
@@ -85,8 +104,41 @@
 
 /* -------------------------------------------------------------- components */
 @layer components {
+  /* ------------------------------------------------------------ layout
+   * Three distinct compositions, not one scaled down. The page is a narrow
+   * phone column up to 768px, a two-column layout to 1200px, and a full
+   * agency layout above it. Every section reads this container, so desktop
+   * width is fixed in one place rather than per component.
+   */
   .shell {
-    @apply mx-auto w-full max-w-shell px-5 sm:px-8;
+    @apply mx-auto w-full;
+    max-width: 74rem; /* 1184px */
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .shell { padding-left: 1.75rem; padding-right: 1.75rem; }
+  }
+
+  @media (min-width: 1024px) {
+    .shell {
+      max-width: 82.5rem; /* 1320px */
+      padding-left: 2.5rem;
+      padding-right: 2.5rem;
+    }
+  }
+
+  /* Narrow reading column, for FAQ answers and long copy. */
+  .measure {
+    @apply mx-auto w-full;
+    max-width: 44rem;
+  }
+
+  /* Content that should stay readable regardless of viewport. */
+  .measure-wide {
+    @apply mx-auto w-full;
+    max-width: 56rem;
   }
 
   /* Section rhythm. The reference is generous — this is most of the premium feel. */
@@ -102,19 +154,31 @@
 
   /* Hero: four lines on a phone, one or two on desktop. */
   .display-hero {
-    @apply display text-[clamp(2.85rem,13vw,4.6rem)];
+    @apply display text-[clamp(2.5rem,10.5vw,3.75rem)];
+  }
+
+  @media (min-width: 1024px) {
+    .display-hero { font-size: clamp(3.5rem, 5.2vw, 5.25rem); }
   }
 
   .display-lg {
-    @apply display text-[clamp(2rem,8.5vw,3.25rem)];
+    @apply display text-[clamp(1.9rem,7.5vw,2.75rem)];
+  }
+
+  @media (min-width: 1024px) {
+    .display-lg { font-size: clamp(2.5rem, 3.4vw, 3.5rem); }
   }
 
   .display-md {
-    @apply display text-[clamp(1.6rem,6.5vw,2.4rem)];
+    @apply display text-[clamp(1.5rem,6vw,2.15rem)];
+  }
+
+  @media (min-width: 1024px) {
+    .display-md { font-size: clamp(1.9rem, 2.5vw, 2.6rem); }
   }
 
   .display-sm {
-    @apply display text-[clamp(1.25rem,5vw,1.6rem)] font-medium;
+    @apply display text-[clamp(1.2rem,4.6vw,1.5rem)] font-medium;
   }
 
   .eyebrow {
@@ -162,6 +226,17 @@
     z-index: 0;
   }
 
+  /* The brief's canonical glow, standalone (no ::before) so it can sit inside
+     an absolutely positioned layer as well as behind a heading. */
+  .glow-center {
+    background: radial-gradient(
+      ellipse at center,
+      rgba(255, 225, 53, 0.18) 0%,
+      rgba(255, 225, 53, 0.07) 35%,
+      transparent 70%
+    );
+  }
+
   .glow-strong::before {
     background: radial-gradient(
       ellipse at center,
@@ -175,7 +250,7 @@
 
   .chip {
     @apply inline-flex shrink-0 items-center justify-center rounded-pill border px-4 py-2 text-[0.8125rem] font-medium transition-colors duration-300;
-    min-height: 2.5rem;
+    min-height: 2.75rem;
   }
 
   .chip-idle {
@@ -226,6 +301,16 @@
     @apply bg-white/[0.07];
   }
 
+  /* Secondary CTA in the hero: outline, same height as the primary so the
+     pair reads as one control group on a phone. */
+  .btn-ghost {
+    @apply btn border border-white/[0.2] bg-white/[0.04] text-white backdrop-blur-sm;
+  }
+
+  .btn-ghost:hover {
+    @apply bg-white/[0.09];
+  }
+
   .btn-banana-outline {
     @apply btn border border-banana/45 bg-transparent font-semibold text-banana;
   }
@@ -272,6 +357,16 @@
     scroll-snap-stop: always;
   }
 
+  /* Mobile-only width for rail cards.
+     The width is a CMS number, so it arrives as an inline custom property
+     rather than an inline `width` — an inline width would beat `lg:w-auto`
+     and break the desktop grid. Above 1024 the grid decides the width. */
+  @media (max-width: 1023.98px) {
+    .rail-card {
+      width: var(--rail-card-w, 80vw);
+    }
+  }
+
   /* Fade the rail edges on phones so the next card reads as reachable. */
   .rail-fade {
     mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
@@ -284,6 +379,106 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+}
+
+
+/* ------------------------------------------------------------ media boxes */
+
+/*
+ * A media component, not a black rectangle.
+ *
+ * The container takes its height from the CMS ratio. Portrait ratios get a
+ * height cap so they stay card-sized; when a cap applies, the image switches
+ * to `contain` over a dark blurred fill rather than being cropped or
+ * stretched. Landscape never caps — a 16:9 spot stays wide.
+ */
+.media-box {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background-color: #0b0b0d;
+  border-radius: 1rem;
+}
+
+.media-box > img,
+.media-box > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Cover: fills the frame, may crop edges. Default for landscape and square. */
+.media-fit-cover > img,
+.media-fit-cover > video {
+  object-fit: cover;
+}
+
+/* Contain: whole image visible, dark fill around it. Used when a portrait
+   composition is capped, so the ad is never cropped. */
+.media-fit-contain > img,
+.media-fit-contain > video {
+  object-fit: contain;
+}
+
+/* The softened backdrop behind a contained image, so the empty area is not a
+   flat black slab. Scaled and blurred, aria-hidden in markup. */
+.media-backdrop {
+  position: absolute;
+  inset: -10%;
+  filter: blur(28px) saturate(1.1);
+  opacity: 0.45;
+  transform: scale(1.08);
+  pointer-events: none;
+}
+
+.media-backdrop > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Placeholder state: structurally correct, clearly pending. */
+/*
+ * Height caps for portrait creatives.
+ *
+ * A 9:16 ad at 360px wide is 640px tall — a whole phone screen for one card.
+ * The cap keeps it card-sized. Because the cap is on the container and the
+ * image is `contain`, the creative is never cropped or stretched; the
+ * letterbox is filled by .media-backdrop instead of sitting empty.
+ *
+ * CSS only, no viewport measuring in JavaScript: that avoids a layout shift
+ * after hydration and keeps the server HTML correct on first paint.
+ */
+.media-capped {
+  max-height: 440px;
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .media-capped {
+    max-height: 540px;
+  }
+}
+
+.media-pending {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.5rem;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 225, 53, 0.05), transparent 70%),
+    #0b0b0d;
+}
+
+.media-pending-label {
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
 }
 
 /* -------------------------------------------------------------- motion */
@@ -340,6 +535,13 @@
   animation-play-state: paused;
 }
 
+/* Pause on hover and on keyboard focus, so the tool names can be read and a
+   keyboard user is not chasing a moving target. Pure CSS, no JS listener. */
+.ticker-wrap:hover .ticker-track,
+.ticker-wrap:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+
 @keyframes ticker {
   from {
     transform: translate3d(0, 0, 0);
@@ -381,4 +583,20 @@
   .rail {
     scroll-behavior: auto;
   }
+}
+
+/* ------------------------------------------------------- glow CMS switch */
+
+.glow-off .glow::before,
+.glow-off .glow-strong::before {
+  display: none;
+}
+
+.glow-strong-all .glow::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 225, 53, 0.26) 0%,
+    rgba(255, 225, 53, 0.1) 38%,
+    transparent 72%
+  );
 }

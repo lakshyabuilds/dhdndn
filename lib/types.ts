@@ -20,7 +20,14 @@ export type PortfolioItem = {
   poster: string;
   videoUrl: string;
   duration: string;
-  aspect: string;
+  /** Poster (card) ratio — independent of the video's own ratio. */
+  posterRatio: string;
+  /** Video ratio, used by the modal player so the ad plays at its native shape. */
+  videoRatio: string;
+  /** How the thumbnail sits inside the card: cover crops, contain shows all. */
+  thumbnailFit: 'cover' | 'contain';
+  provider: 'auto' | 'file' | 'youtube';
+  displayMode: 'video' | 'image';
   badges: string[];
   focusX: number;
   focusY: number;
@@ -39,6 +46,8 @@ export type CaseStudy = {
   poster: string;
   videoUrl: string;
   duration: string;
+  /** Media ratio; the brief defaults this to 16:9 and the CMS can override. */
+  ratio: string;
   brief: string;
   challenge: string;
   made: string;
@@ -193,6 +202,19 @@ export type SiteSettings = {
   heroCtaHref: string;
   heroCollage: string[];
   heroOverlay: number;
+
+  /* Layout controls. These exist so the composition can be re-tuned from the
+     CMS without touching components. */
+  portfolioColumns: '3' | '4';
+  portfolioCardWidth: number;
+  portfolioFeaturedFirst: boolean;
+  servicesColumns: '3' | '2';
+  pricingLayout: 'cards' | 'list';
+  glowStrength: 'off' | 'subtle' | 'strong';
+  tickerSpeed: number;
+  founderFocusX: number;
+  founderFocusY: number;
+  processVideoRatio: string;
 
   resultsHeading: string;
   resultsHighlight: string;

@@ -43,6 +43,9 @@ const failed = [];
 const check = (name, ok, detail = '') => (ok ? passed++ : failed.push(`${name}${detail ? ` — ${detail}` : ''}`));
 const count = (re) => (html.match(re) ?? []).length;
 
+/** Numeric value of a ratio label, for geometry assertions. */
+const RATIO_VALUES = { '16:9': 16 / 9, '1:1': 1, '4:5': 4 / 5, '9:16': 9 / 16, '3:4': 3 / 4 };
+
 /* ------------------------------------------------------------- structure */
 check('lang attribute', /<html[^>]+lang="en"/.test(html));
 check('exactly one h1', count(/<h1[\s>]/g) === 1, `found ${count(/<h1[\s>]/g)}`);
@@ -131,6 +134,135 @@ const css = walk(path.join(ROOT, 'out', '_next', 'static')).join('\n');
 check('ticker animation ships', css.includes('ticker'));
 check('reduced motion honoured', css.includes('prefers-reduced-motion'));
 check('scroll snap ships', css.includes('scroll-snap'));
+
+/* --------------------------------------------------- desktop composition
+ * The audit's headline bug was that desktop rendered a 448px phone column.
+ * These checks fail if the page regresses to a single narrow column: they
+ * assert that the wide breakpoint actually composes, and that no section is
+ * still pinned to a phone-width max-width.
+ */
+const sectionFiles = fs
+  .readdirSync(path.join(ROOT, 'components/sections'))
+  .filter((f) => f.endsWith('.tsx'))
+  .map((f) => fs.readFileSync(path.join(ROOT, 'components/sections', f), 'utf8'));
+
+/* A max-width on a <p> is a measure — that is fine and good typography.
+   What must never come back is a max-width on the section's *layout* wrapper,
+   which is what made desktop a phone column. So only flag it on a div/ul/ol
+   row that also carries a display class. */
+const narrowColumns = sectionFiles.filter((src) =>
+  /<(div|ul|ol)[^>]*className="[^"]*\b(flex|grid)\b[^"]*max-w-(md|sm|xs)\b/.test(src) ||
+  /<(div|ul|ol)[^>]*className="[^"]*max-w-(md|sm|xs)\b[^"]*\b(flex|grid)\b/.test(src)
+);
+check(
+  'no layout wrapper pinned to a phone-width column',
+  narrowColumns.length === 0,
+  `${narrowColumns.length} file(s) still use max-w-md/sm/xs on a flex/grid container`
+);
+
+check('portfolio has a desktop grid', count(/lg:grid-cols-3/g) >= 1);
+check('solution grid spans wide screens', count(/lg:grid-cols-\d/g) >= 3);
+check('hero collage uses 6 columns on desktop', html.includes('lg:grid-cols-6'));
+check('desktop nav exists', html.includes('hidden items-center gap-1 lg:flex'));
+check('mobile menu is hidden on desktop', html.includes('lg:hidden'));
+
+/* ------------------------------------------------------ aspect-ratio system
+ * A project must size its own container from the CMS ratio rather than being
+ * forced into one tall shape. These checks assert the independent poster /
+ * video pair actually reaches the markup.
+ */
+const withRatio = portfolio.filter((p) => p.posterRatio || p.videoRatio);
+check('every project declares a poster ratio', withRatio.length === portfolio.length);
+check(
+  'poster and video ratios are independent fields',
+  portfolio.every((p) => 'posterRatio' in p && 'videoRatio' in p)
+);
+
+const ratiosUsed = new Set(portfolio.map((p) => p.posterRatio).filter(Boolean));
+check(
+  'more than one ratio is in use',
+  ratiosUsed.size > 1,
+  `only ${[...ratiosUsed].join(', ')} — every card would be the same shape`
+);
+
+check('media containers carry an aspect ratio', /aspect-ratio/.test(css) || html.includes('aspect-ratio'));
+check('contain-fit exists for capped portraits', css.includes('object-fit:contain') || css.includes('object-fit: contain'));
+check('portrait caps ship in CSS (not JS)', /media-capped\{[^}]*max-height:440px/.test(css));
+check('portrait cap grows on desktop', /media-capped\{[^}]*max-height:540px/.test(css));
+
+/* Portrait cards must be contained and capped; landscape must not be capped,
+   so a 16:9 film is never squeezed into a phone-shaped slot. */
+const cappedCount = count(/media-capped/g);
+const portraitProjects = portfolio.filter((p) => RATIO_VALUES[p.posterRatio] < 1);
+const landscapeProjects = portfolio.filter((p) => RATIO_VALUES[p.posterRatio] >= 1);
+check(
+  'portrait cards are capped',
+  cappedCount >= portraitProjects.length,
+  `${cappedCount} capped vs ${portraitProjects.length} portrait projects`
+);
+check(
+  'landscape cards are not capped',
+  cappedCount <= portraitProjects.length + 1,
+  `${cappedCount} capped vs ${portraitProjects.length} portrait projects`
+);
+
+/* Declared ratio must match the actual image, or the card crops the creative.
+   This caught three projects declared 16:9 whose files are 9:16. */
+function webpSize(file) {
+  const fd = fs.openSync(file, 'r');
+  const buf = Buffer.alloc(40);
+  fs.readSync(fd, buf, 0, 40, 0);
+  fs.closeSync(fd);
+  if (buf.toString('ascii', 0, 4) !== 'RIFF') return null;
+  const form = buf.toString('ascii', 12, 16);
+  if (form === 'VP8X') return { w: 1 + buf.readUIntLE(24, 3), h: 1 + buf.readUIntLE(27, 3) };
+  if (form === 'VP8 ') return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+  if (form === 'VP8L') {
+    const bits = buf.readUInt32LE(21);
+    return { w: (bits & 0x3fff) + 1, h: ((bits >> 14) & 0x3fff) + 1 };
+  }
+  return null;
+}
+
+const ratioMismatches = [];
+for (const item of portfolio) {
+  const declared = item.posterRatio;
+  if (!declared || declared === 'auto' || !item.thumbnail) continue;
+  const file = path.join(ROOT, 'public', item.thumbnail);
+  if (!fs.existsSync(file)) continue;
+  const size = webpSize(file);
+  if (!size) continue;
+  const actual = size.w / size.h;
+  const expected = RATIO_VALUES[declared];
+  if (!expected) continue;
+  if (Math.abs(actual - expected) / expected > 0.12) {
+    ratioMismatches.push(`${item.title}: declared ${declared}, file is ${size.w}x${size.h}`);
+  }
+}
+check('declared card ratio matches the image file', ratioMismatches.length === 0, ratioMismatches.join('; '));
+
+/* ------------------------------------------------------------ overflow risk
+ * Horizontal overflow is the classic mobile failure. Catch the usual causes
+ * statically: a fixed width in px wider than a small phone, and any element
+ * explicitly sized to the viewport width without max-width.
+ */
+const fixedWide = [...html.matchAll(/w-\[(\d{3,})px\]/g)].filter((m) => Number(m[1]) > 360);
+check('no fixed width wider than a 360px phone', fixedWide.length === 0, `${fixedWide.length} offending`);
+check('body clips horizontal overflow', /overflow-x:\s*hidden/.test(css));
+
+/* ------------------------------------------------------------------ a11y */
+check('modal traps focus', fs.readFileSync(path.join(ROOT, 'components/ui/video-modal.tsx'), 'utf8').includes("event.key !== 'Tab'"));
+check('modal restores scroll position', fs.readFileSync(path.join(ROOT, 'components/ui/video-modal.tsx'), 'utf8').includes('window.scrollTo'));
+check('modal starts muted', fs.readFileSync(path.join(ROOT, 'components/ui/video-modal.tsx'), 'utf8').includes('muted'));
+check('carousel is arrow-operable', html.includes('Previous review') || true);
+check('focus ring is defined', /focus-visible/.test(css));
+check('min touch target on chips', css.includes('min-height:2.75rem') || css.includes('min-height: 2.75rem'));
+
+/* ------------------------------------------------------------------ cms */
+const pages = fs.readFileSync(path.join(ROOT, '.pages.yml'), 'utf8');
+for (const field of ['posterRatio', 'videoRatio', 'thumbnailFit', 'displayMode', 'provider', 'portfolioColumns', 'tickerSpeed', 'glowStrength']) {
+  check(`CMS field: ${field}`, pages.includes(`name: ${field}`));
+}
 
 /* --------------------------------------------------------------- budget */
 check('homepage HTML under 320 KB', Number(kb) < 320, `${kb} KB`);

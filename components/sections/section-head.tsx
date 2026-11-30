@@ -31,27 +31,29 @@ export function SectionHead({
 
   return (
     <div className={`relative ${glow ? (glowStrong ? 'glow glow-strong' : 'glow') : ''} ${centred ? 'text-center' : ''}`}>
-      <div className={`relative z-10 mx-auto max-w-2xl px-5 sm:px-0 ${centred ? '' : 'mx-0'}`}>
-        {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+      <div className={`shell relative z-10`}>
+        <div className={`mx-auto max-w-3xl ${centred ? '' : 'ml-0 mr-auto text-left'}`}>
+          {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
 
-        {heading ? (
-          <h2 className={`${eyebrow ? 'mt-3' : ''} display-lg text-white`}>
-            {parts.map((part, index) => (
-              <span key={index}>
-                {part}
-                {index < parts.length - 1 && highlight ? (
-                  <mark className="rounded-md bg-banana px-1.5 py-0.5 text-banana-ink">
-                    {highlight}
-                  </mark>
-                ) : null}
-              </span>
-            ))}
-          </h2>
-        ) : null}
+          {heading ? (
+            <h2 className={`${eyebrow ? 'mt-3' : ''} display-lg text-balance text-white`}>
+              {parts.map((part, index) => (
+                <span key={index}>
+                  {part}
+                  {index < parts.length - 1 && highlight ? (
+                    <mark className="rounded-md bg-banana px-1.5 py-0.5 text-banana-ink">
+                      {highlight}
+                    </mark>
+                  ) : null}
+                </span>
+              ))}
+            </h2>
+          ) : null}
 
-        {description ? (
-          <p className={`lede mt-4 ${centred ? 'mx-auto' : ''} max-w-md`}>{description}</p>
-        ) : null}
+          {description ? (
+            <p className={`lede mt-4 max-w-xl ${centred ? 'mx-auto' : ''}`}>{description}</p>
+          ) : null}
+        </div>
       </div>
     </div>
   );

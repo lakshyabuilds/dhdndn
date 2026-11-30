@@ -21,6 +21,7 @@ export function SmartImage({
   priority = false,
   sizes,
   fallback,
+  onError,
 }: {
   src?: string | null;
   srcMobile?: string | null;
@@ -32,6 +33,7 @@ export function SmartImage({
   priority?: boolean;
   sizes?: string;
   fallback?: React.ReactNode;
+  onError?: () => void;
 }) {
   const clean = typeof src === 'string' ? src.trim() : '';
   const cleanMobile = typeof srcMobile === 'string' ? srcMobile.trim() : '';
@@ -71,7 +73,10 @@ export function SmartImage({
           decoding={priority ? 'sync' : 'async'}
           fetchPriority={priority ? 'high' : 'auto'}
           sizes={sizes}
-          onError={() => setFailed(true)}
+          onError={() => {
+            setFailed(true);
+            onError?.();
+          }}
           onLoad={() => setLoaded(true)}
           className={`h-full w-full ${imgClassName}`}
           style={{ objectPosition: `${focusX}% ${focusY}%` }}

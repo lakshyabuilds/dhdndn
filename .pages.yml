@@ -97,6 +97,59 @@ content:
         type: number
         description: 0.2 to 0.9. Higher is darker, so the headline reads.
 
+      # ---------------------------------------------------------- layout
+      - name: portfolioColumns
+        label: Portfolio columns (desktop)
+        type: select
+        options:
+          values: ['3', '4']
+          defaultValue: '3'
+        description: 3 is the balanced grid. 4 is a denser wall for a large catalogue.
+      - name: portfolioCardWidth
+        label: Portfolio card width (mobile)
+        type: number
+        description: Percent of the phone screen one card takes. 78-84 shows a sliver of the next card. Leave empty for 80.
+      - name: portfolioFeaturedFirst
+        label: Featured projects first
+        type: boolean
+        description: Put featured work at the front of the grid regardless of order number.
+      - name: servicesColumns
+        label: Services columns (desktop)
+        type: select
+        options:
+          values: ['3', '2']
+          defaultValue: '3'
+      - name: pricingLayout
+        label: Pricing layout
+        type: select
+        options:
+          values: [cards, list]
+          defaultValue: cards
+        description: Cards is a three-up comparison. List is a single stacked column, better for long inclusions.
+      - name: glowStrength
+        label: Glow strength
+        type: select
+        options:
+          values: [off, subtle, strong]
+          defaultValue: subtle
+        description: The banana radial behind section headings. Off removes it entirely.
+      - name: tickerSpeed
+        label: Tool ticker speed (seconds)
+        type: number
+        description: Seconds for one full loop. Lower is faster. 42 is the default.
+      - name: founderFocusX
+        label: Founder portrait focal X (%)
+        type: number
+        description: Covers the case where the uploaded portrait crops awkwardly.
+      - name: founderFocusY
+        label: Founder portrait focal Y (%)
+        type: number
+      - name: processVideoRatio
+        label: Process video ratio
+        type: select
+        options:
+          values: ['16:9', '1:1', '4:5', '9:16']
+          defaultValue: '16:9'
       - name: resultsEyebrow
         label: Results eyebrow
         type: string
@@ -378,11 +431,39 @@ content:
         label: Duration
         type: string
         description: e.g. 2:06
-      - name: aspect
-        label: Video aspect ratio
+      - name: posterRatio
+        label: Card ratio (poster)
         type: select
         options:
-          values: ['9:16', '16:9', '1:1', '4:5']
+          values: ['16:9', '1:1', '4:5', '9:16', '3:4', 'auto']
+        description: Shapes the portfolio card. Independent of the video's own ratio — a 16:9 thumbnail can hold a 9:16 ad.
+      - name: videoRatio
+        label: Video ratio (player)
+        type: select
+        options:
+          values: ['16:9', '1:1', '4:5', '9:16', '3:4']
+        description: The shape the film plays in. Match the exported file, or it will letterbox.
+      - name: thumbnailFit
+        label: Thumbnail fit
+        type: select
+        options:
+          values: [cover, contain]
+          defaultValue: cover
+        description: Cover fills the card and may crop edges. Contain shows the whole frame with dark surround.
+      - name: provider
+        label: Video provider
+        type: select
+        options:
+          values: [auto, file, youtube]
+          defaultValue: auto
+        description: Auto detects from the URL. Force it only if detection guesses wrong.
+      - name: displayMode
+        label: Card type
+        type: select
+        options:
+          values: [video, image]
+          defaultValue: video
+        description: Video shows a Play button when a source exists. Image is a still-only card with no player.
       - name: badges
         label: Campaign badges
         type: string
@@ -433,6 +514,13 @@ content:
       - name: poster
         label: Poster image
         type: image
+      - name: ratio
+        label: Media ratio
+        type: select
+        options:
+          values: ['16:9', '1:1', '4:5', '9:16', '3:4']
+          defaultValue: '16:9'
+        description: 16:9 by default. Override only if the film was exported in another shape.
       - name: videoUrl
         label: Video URL
         type: string
