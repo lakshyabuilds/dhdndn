@@ -94,7 +94,7 @@ export function Inquiry({
           <form
             onSubmit={onSubmit}
             noValidate
-            className="rounded-sm border border-[color:var(--rule)] bg-ink-900 p-5 sm:p-8 lg:col-span-8"
+            className="card p-5 sm:p-8 lg:col-span-8"
             data-reveal
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
@@ -225,7 +225,7 @@ export function Inquiry({
             </div>
 
             {disabled ? (
-              <p className="mt-4 rounded-sm border border-amber-300/25 bg-amber-300/[0.06] px-3 py-2 text-[0.6875rem] text-amber-200/90">
+              <p className="mt-4 rounded-2xl border border-amber-300/25 bg-amber-300/[0.06] px-3.5 py-2.5 text-[0.6875rem] text-amber-200/90">
                 WhatsApp is not configured yet. Add the number in Pages CMS → Website Settings, or
                 use the email button.
               </p>
@@ -234,7 +234,7 @@ export function Inquiry({
 
           {/* ------------------------------------------------------ side card */}
           <aside className="flex flex-col gap-4 lg:col-span-4" data-reveal data-reveal-delay="120">
-            <div className="rounded-sm border border-[color:var(--rule)] bg-ink-850 p-5 sm:p-6">
+            <div className="card p-5 sm:p-6">
               <p className="eyebrow mb-3">Direct lines</p>
               {whatsappLink(settings.whatsappNumber) ? (
                 <a
@@ -273,7 +273,7 @@ export function Inquiry({
               ) : null}
             </div>
 
-            <div className="rounded-sm border border-[color:var(--rule)] bg-ink-900 p-5 sm:p-6">
+            <div className="card p-5 sm:p-6">
               <p className="eyebrow mb-3">What happens next</p>
               <ol className="space-y-3">
                 {[

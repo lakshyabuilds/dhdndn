@@ -162,7 +162,11 @@
 
   /* Buttons ------------------------------------------------------------- */
   .btn {
-    @apply inline-flex min-h-[3rem] items-center justify-center gap-2.5 rounded-full px-6 text-[0.8125rem] font-semibold uppercase tracking-wider2 transition-colors duration-300 ease-editorial;
+    @apply inline-flex min-h-[3.25rem] items-center justify-center gap-2.5 rounded-pill px-7 text-[0.8125rem] font-semibold tracking-wide transition-all duration-300 ease-editorial;
+  }
+
+  .btn:active {
+    transform: scale(0.985);
   }
 
   .btn-primary {
@@ -170,7 +174,7 @@
   }
 
   .btn-ghost {
-    @apply btn border border-[color:var(--rule-strong)] text-bone hover:border-bone/60 hover:bg-white/[0.04];
+    @apply btn border border-white/15 bg-white/[0.03] text-bone backdrop-blur-sm hover:border-white/30 hover:bg-white/[0.07];
   }
 
   .btn-sm {
@@ -179,7 +183,7 @@
 
   /* Form controls: accent focus ring replaces the default outline. */
   .field {
-    @apply w-full rounded-sm border bg-ink-850 px-3.5 py-3 text-sm text-bone placeholder:text-bone-muted/45 transition-colors duration-300;
+    @apply w-full rounded-2xl border border-white/[0.09] bg-ink-850/80 px-4 py-3.5 text-sm text-bone placeholder:text-bone-muted/45 transition-all duration-300;
   }
   .field:focus {
     @apply border-banana/70 outline-none;
@@ -194,14 +198,60 @@
   }
 
   /* Cards --------------------------------------------------------------- */
-  .panel {
-    @apply relative overflow-hidden border border-[color:var(--rule)] bg-ink-850/70;
+  /*
+   * The soft-card language: a large radius, a tonal fill that sits just above
+   * the page, and a hairline that catches light. This is what separates a
+   * product surface from a flat template panel.
+   */
+
+  .card {
+    @apply relative overflow-hidden rounded-card border border-white/[0.07] bg-ink-850;
+    box-shadow: 0 24px 60px -32px rgba(0, 0, 0, 0.95);
   }
 
-  /* A quieter panel for large editorial blocks: no border, just a tonal step.
-     Borders everywhere is what makes a page read as "template". */
+  /* Card that lifts slightly on hover — used for interactive surfaces. */
+  .card-lift {
+    @apply card transition-all duration-500 ease-editorial;
+  }
+  .card-lift:hover {
+    @apply border-white/[0.12] bg-ink-800;
+    transform: translate3d(0, -3px, 0);
+    box-shadow: 0 32px 80px -40px rgba(0, 0, 0, 1);
+  }
+
+  /* The legacy alias so existing markup keeps working. */
+  .panel {
+    @apply card;
+  }
+
   .slab {
-    @apply relative overflow-hidden bg-ink-850/55;
+    @apply relative overflow-hidden rounded-panel bg-ink-850/60;
+  }
+
+  /* A pill: the site's recurring shape for tags, filters and states. */
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-[0.625rem] font-medium tracking-wide;
+  }
+
+  .pill-quiet {
+    @apply pill border border-white/10 bg-white/[0.03] text-bone-muted;
+  }
+
+  .pill-accent {
+    @apply pill bg-banana text-ink;
+  }
+
+  .pill-glass {
+    @apply pill border border-white/10 bg-ink-950/70 text-bone backdrop-blur-md;
+  }
+
+  /* Metric badge that rides on a thumbnail — the proof travels with the work. */
+  .badge-metric {
+    @apply inline-flex items-center rounded-pill bg-banana px-2.5 py-1 text-[0.6875rem] font-semibold tracking-tight text-ink;
+  }
+
+  .badge-metric-quiet {
+    @apply inline-flex items-center rounded-pill border border-white/15 bg-ink-950/80 px-2.5 py-1 text-[0.6875rem] font-medium tracking-tight text-bone backdrop-blur-md;
   }
 
   /* Editorial spotlight: a very soft radial pool behind a section, which
@@ -214,7 +264,7 @@
     pointer-events: none;
     background: radial-gradient(
       ellipse 60% 100% at 50% 0%,
-      rgba(245, 225, 74, 0.05),
+      rgba(245, 225, 74, 0.055),
       transparent 70%
     );
     opacity: 0.9;
@@ -232,9 +282,14 @@
     );
   }
 
+  /* Section shell that sits on the page rather than in it. */
+  .shell-card {
+    @apply rounded-panel border border-white/[0.06] bg-gradient-to-b from-white/[0.035] to-transparent;
+  }
+
   /* Image / video surfaces ---------------------------------------------- */
   .media-frame {
-    @apply relative overflow-hidden rounded-sm bg-ink-800;
+    @apply relative overflow-hidden rounded-card bg-ink-800;
   }
 
   /* Cinematic film grain — pure CSS, no extra asset request. */
@@ -250,7 +305,7 @@
 
   /* Thin top hairline marking a new section. */
   .section {
-    @apply relative border-t border-[color:var(--rule)] py-16 sm:py-20 lg:py-28;
+    @apply relative py-20 sm:py-24 lg:py-32;
   }
 
   .section-head {

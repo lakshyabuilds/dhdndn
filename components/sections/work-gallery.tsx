@@ -3,9 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 
-import { SectionHeading } from '@/components/sections/section-heading';
 import { SmartImage } from '@/components/ui/smart-image';
-import { aspectClass, aspectLabel } from '@/components/ui/aspect';
+import { SectionHeading } from '@/components/sections/section-heading';
 import { trackFor } from '@/lib/format';
 import { resolveThumbnail, youTubeEmbedUrl, youTubeWatchUrl } from '@/lib/youtube';
 import type { Project, WorkSection } from '@/lib/types';
@@ -13,15 +12,17 @@ import type { Project, WorkSection } from '@/lib/types';
 /**
  * Selected work — two tracks, one filter.
  *
- * Short-form (9:16, 1:1, 4:5) scrolls horizontally as a rail of cards: the
- * gesture mirrors how the work is consumed on a phone, and it keeps a large
- * portfolio from turning into an endless vertical wall.
+ * Design language (rebuilt to the competitor's card grammar, our palette):
+ *   soft rounded card -> client name + project name in a header row
+ *   -> edge-to-edge thumbnail -> metric pills riding ON the image
+ *   -> play affordance. The proof travels with the work instead of being
+ *   quarantined in a separate section.
  *
- * Long-form (16:9) stacks vertically, one wide frame at a time, because that
- * is the only honest way to show a landscape film on a narrow screen.
- *
- * A single category filter drives both rails. Only thumbnails load up front;
- * opening a card is what mounts a player.
+ * Interaction:
+ *   - short form (9:16, 1:1, 4:5): horizontal snap rail, 66vw cards on mobile
+ *   - long form (16:9): vertical stack of wide cards
+ *   - one category filter drives both tracks
+ *   - click any card for the full case study
  */
 export function WorkGallery({
   index,
@@ -32,6 +33,9 @@ export function WorkGallery({
   content: WorkSection;
   projects: Project[];
 }) {
+  const [filter, setFilter] = useState<string>('all');
+  const [openProject, setOpenProject] = useState<Project | null>(null);
+
   const allLabel = content.allLabel || 'All';
 
   const categories = useMemo(() => {
@@ -39,28 +43,22 @@ export function WorkGallery({
     projects.forEach((project) => {
       if (project.category) seen.add(project.category);
     });
-    return [allLabel, ...Array.from(seen)];
+    return [allLabel, ...Array.from(seen).sort()];
   }, [projects, allLabel]);
 
-  const [filter, setFilter] = useState(allLabel);
-  const [openProject, setOpenProject] = useState<Project | null>(null);
-
-  const filtered = useMemo(
-    () => (filter === allLabel ? projects : projects.filter((p) => p.category === filter)),
-    [filter, projects, allLabel]
-  );
+  const filtered = useMemo(() => {
+    if (filter === 'all' || filter === allLabel) return projects;
+    return projects.filter((project) => project.category === filter);
+  }, [projects, filter, allLabel]);
 
   const shortForm = useMemo(() => filtered.filter((p) => trackFor(p.aspectRatio) === 'short'), [filtered]);
   const longForm = useMemo(() => filtered.filter((p) => trackFor(p.aspectRatio) === 'long'), [filtered]);
 
-  useEffect(() => {
-    if (openProject && !projects.some((p) => p.slug === openProject.slug)) setOpenProject(null);
-  }, [projects, openProject]);
-
+  // Close the case study on Escape and lock page scroll behind it.
   useEffect(() => {
     if (!openProject) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpenProject(null);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenProject(null);
     };
     const original = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -78,7 +76,7 @@ export function WorkGallery({
       <div className="shell">
         <SectionHeading
           index={index}
-          eyebrow={content.eyebrow || 'Selected Work'}
+          eyebrow={content.eyebrow || 'Our work'}
           heading={content.heading || 'Work'}
           description={content.description}
           action={
@@ -94,7 +92,7 @@ export function WorkGallery({
         {!hasProjects ? (
           <div
             data-reveal
-            className="panel flex flex-col items-start justify-between gap-8 border-dashed p-8 sm:flex-row sm:items-center sm:p-12"
+            className="card flex flex-col items-start justify-between gap-8 border-dashed p-8 sm:flex-row sm:items-center sm:p-12"
           >
             <div className="max-w-md">
               <p className="display-md text-bone/90">
@@ -112,9 +110,9 @@ export function WorkGallery({
           </div>
         ) : (
           <>
-            {/* One filter for both tracks */}
+            {/* ---------------------------------------------- filter chips */}
             {categories.length > 2 ? (
-              <div className="no-scrollbar -mx-5 mb-10 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+              <div className="no-scrollbar -mx-5 mb-9 flex gap-2.5 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
                 {categories.map((category) => {
                   const active = category === filter;
                   return (
@@ -123,10 +121,10 @@ export function WorkGallery({
                       type="button"
                       onClick={() => setFilter(category)}
                       aria-pressed={active}
-                      className={`shrink-0 rounded-full border px-4 py-2 text-[0.6875rem] font-medium uppercase tracking-wider2 transition-colors duration-300 ${
+                      className={`shrink-0 rounded-pill border px-4 py-2 text-[0.75rem] font-medium transition-all duration-300 ease-editorial ${
                         active
-                          ? 'border-banana bg-banana text-ink'
-                          : 'border-[color:var(--rule-strong)] text-bone-dim hover:border-bone/50 hover:text-bone'
+                          ? 'border-transparent bg-banana text-ink'
+                          : 'border-white/[0.12] bg-white/[0.02] text-bone-dim hover:border-white/25 hover:text-bone'
                       }`}
                     >
                       {category}
@@ -136,16 +134,15 @@ export function WorkGallery({
               </div>
             ) : null}
 
-            {/* ---- Track 1: short form, horizontal rail ---- */}
+            {/* ------------------------------------- Track 1: short form rail */}
             {shortForm.length > 0 ? (
-              <div className="mb-14 sm:mb-16">
-                <div className="mb-4 flex items-end justify-between gap-4">
+              <div className="mb-14">
+                <div className="mb-5 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <span className="accent-tick" />
                     <h3 className="text-[0.8125rem] font-semibold uppercase tracking-wider2 text-bone">
-                      {content.shortFormLabel}
+                      {content.shortFormLabel || 'Short form'}
                     </h3>
-                    <span className="tabular text-[0.625rem] text-bone-muted/60">
+                    <span className="pill-quiet tabular">
                       {String(shortForm.length).padStart(2, '0')}
                     </span>
                   </div>
@@ -167,15 +164,14 @@ export function WorkGallery({
               </div>
             ) : null}
 
-            {/* ---- Track 2: long form, vertical stack ---- */}
+            {/* ---------------------------------- Track 2: long form, stacked */}
             {longForm.length > 0 ? (
               <div>
                 <div className="mb-5 flex items-center gap-3">
-                  <span className="accent-tick" />
                   <h3 className="text-[0.8125rem] font-semibold uppercase tracking-wider2 text-bone">
-                    {content.longFormLabel}
+                    {content.longFormLabel || 'Long form'}
                   </h3>
-                  <span className="tabular text-[0.625rem] text-bone-muted/60">
+                  <span className="pill-quiet tabular">
                     {String(longForm.length).padStart(2, '0')}
                   </span>
                 </div>
@@ -186,17 +182,22 @@ export function WorkGallery({
                   </p>
                 ) : null}
 
-                <div className="space-y-10 sm:space-y-12">
+                <div className="space-y-6">
                   {longForm.map((project, i) => (
-                    <LongCard key={project.slug} project={project} index={i} onOpen={() => setOpenProject(project)} />
+                    <LongCard
+                      key={project.slug}
+                      project={project}
+                      index={i}
+                      onOpen={() => setOpenProject(project)}
+                    />
                   ))}
                 </div>
               </div>
             ) : null}
 
-            {/* Filter returned nothing in a track */}
+            {/* Filter returned nothing in either track */}
             {shortForm.length === 0 && longForm.length === 0 ? (
-              <div className="panel border-dashed p-8 text-center">
+              <div className="card border-dashed p-10 text-center">
                 <p className="text-sm text-bone-muted">
                   No {filter} work published yet.{' '}
                   <button
@@ -229,11 +230,11 @@ function RailControls({ target }: { target: string }) {
   };
 
   return (
-    <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
+    <div className="hidden shrink-0 items-center gap-2 sm:flex">
       <button
         type="button"
         onClick={() => scrollBy(-1)}
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--rule-strong)] text-bone-muted transition-colors hover:border-banana/60 hover:text-banana"
+        className="flex h-10 w-10 items-center justify-center rounded-pill border border-white/[0.12] text-bone-muted transition-all duration-300 hover:border-white/30 hover:text-bone active:scale-95"
         aria-label="Scroll work rail left"
       >
         <ChevronLeft className="h-4 w-4" />
@@ -241,7 +242,7 @@ function RailControls({ target }: { target: string }) {
       <button
         type="button"
         onClick={() => scrollBy(1)}
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-[color:var(--rule-strong)] text-bone-muted transition-colors hover:border-banana/60 hover:text-banana"
+        className="flex h-10 w-10 items-center justify-center rounded-pill border border-white/[0.12] text-bone-muted transition-all duration-300 hover:border-white/30 hover:text-bone active:scale-95"
         aria-label="Scroll work rail right"
       >
         <ChevronRight className="h-4 w-4" />
@@ -299,12 +300,11 @@ function ShortRail({
         {projects.map((project, i) => (
           <ShortCard key={project.slug} project={project} index={i} onOpen={() => onOpen(project)} />
         ))}
-        {/* trailing spacer so the last card can snap clear of the edge */}
         <div className="w-1 shrink-0" aria-hidden />
       </div>
 
       <div className="mt-4 flex items-center gap-4">
-        <div className="h-px flex-1 bg-bone/10">
+        <div className="h-px flex-1 bg-white/10">
           <div
             className="h-px origin-left bg-banana transition-transform duration-150"
             style={{ transform: `scaleX(${Math.max(progress, 0.06)})` }}
@@ -315,6 +315,52 @@ function ShortRail({
     </div>
   );
 }
+
+/* ---------------------------------------------------------------- card base */
+
+/**
+ * The card header both tracks share: client name, then the project name in a
+ * dimmer weight — the competitor's most useful structural idea. It reads as
+ * "this was made for someone", which is the whole point of a portfolio.
+ */
+function CardHeader({ project }: { project: Project }) {
+  const client = project.client || project.category;
+  return (
+    <div className="flex min-w-0 items-baseline gap-1.5">
+      <span className="truncate text-[0.9375rem] font-semibold tracking-tight text-bone">
+        {project.title}
+      </span>
+      {client ? (
+        <span className="shrink-0 truncate text-[0.75rem] text-bone-muted/70">/ {client}</span>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Metric pills that ride on the thumbnail. Only the first two are shown here —
+ * the rest are in the case study. This is the single highest-value thing on
+ * the card: a buyer sees the outcome before deciding to watch.
+ */
+function MetricBadges({ project, limit = 2 }: { project: Project; limit?: number }) {
+  const metrics = project.campaignResults.filter((m) => m.value.trim() !== '').slice(0, limit);
+  if (metrics.length === 0) return null;
+
+  return (
+    <div className="flex flex-wrap items-start gap-1.5">
+      {metrics.map((metric, i) => (
+        <span
+          key={`${metric.metric}-${i}`}
+          className={i === 0 ? 'badge-metric' : 'badge-metric-quiet'}
+        >
+          {metric.value} {metric.metric}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------- short card */
 
 function ShortCard({
   project,
@@ -333,61 +379,57 @@ function ShortCard({
 
   return (
     <article
-      className="group w-[66vw] shrink-0 snap-start sm:w-[38vw] lg:w-[calc((100%-3.75rem)/4)]"
+      className="group w-[72vw] shrink-0 snap-start sm:w-[42vw] lg:w-[calc((100%-3.75rem)/3)]"
       style={{ animationDelay: `${index * 50}ms` }}
     >
-      <button type="button" onClick={onOpen} className="block w-full text-left" aria-label={`Play ${project.title}`}>
-        <div className="media-frame grain relative ratio-9-16">
-          <SmartImage
-            src={poster}
-            alt={`${project.title}${project.category ? ` — ${project.category}` : ''}`}
-            className="absolute inset-0 h-full w-full"
-            imgClassName="transition-transform duration-[900ms] ease-editorial group-hover:scale-[1.04]"
-            sizes="(max-width: 640px) 66vw, (max-width: 1024px) 38vw, 25vw"
-          />
-          <span className="absolute inset-0 bg-gradient-to-t from-ink-950/85 via-ink-950/5 to-transparent" />
+      <button
+        type="button"
+        onClick={onOpen}
+        className="block w-full text-left"
+        aria-label={`Open case study: ${project.title}`}
+      >
+        <div className="card card-lift p-2.5">
+          <div className="mb-2.5 flex items-center justify-between gap-2 px-1.5 pt-1">
+            <CardHeader project={project} />
+          </div>
 
-          <span className="absolute inset-0 flex items-center justify-center">
-            <span className="flex h-12 w-12 scale-90 items-center justify-center rounded-full border border-[color:var(--accent-rule)] bg-ink-950/45 text-banana opacity-0 backdrop-blur-[2px] transition-all duration-500 ease-editorial group-hover:scale-100 group-hover:border-banana group-hover:opacity-100">
-              <Play className="ml-0.5 h-4 w-4 fill-current" strokeWidth={0} />
+          <div className="media-frame grain relative ratio-9-16 overflow-hidden">
+            <SmartImage
+              src={poster}
+              alt={`${project.title}${project.category ? ` — ${project.category}` : ''}`}
+              className="absolute inset-0 h-full w-full"
+              imgClassName="transition-transform duration-[900ms] ease-editorial group-hover:scale-[1.05]"
+              sizes="(max-width: 640px) 72vw, (max-width: 1024px) 42vw, 33vw"
+            />
+
+            {/* The outcome rides on the work. */}
+            <div className="absolute left-2.5 top-2.5 max-w-[90%]">
+              <MetricBadges project={project} />
+            </div>
+
+            {project.featured ? (
+              <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-banana" aria-label="Featured" />
+            ) : null}
+
+            {/* Play affordance: a solid light pill, readable on any frame. */}
+            <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-pill bg-bone/95 px-2.5 py-1 text-[0.625rem] font-semibold text-ink backdrop-blur-sm transition-transform duration-500 ease-editorial group-hover:scale-105">
+              <Play className="h-2.5 w-2.5 fill-current" strokeWidth={0} />
+              Play
             </span>
-          </span>
 
-          {project.category ? (
-            <span className="absolute left-2.5 top-2.5 max-w-[85%] truncate rounded-full border border-bone/20 bg-ink-950/60 px-2 py-0.5 text-[0.5625rem] font-medium uppercase tracking-wider2 text-bone/85 backdrop-blur-sm">
-              {project.category}
-            </span>
-          ) : null}
-
-          {project.featured ? (
-            <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 bg-banana" aria-label="Featured" />
-          ) : null}
-
-          {project.duration ? (
-            <span className="absolute bottom-2.5 right-2.5 tabular text-[0.5625rem] text-bone/75">
-              {project.duration}
-            </span>
-          ) : null}
-
-          <span className="absolute bottom-2.5 left-2.5 text-[0.5625rem] uppercase tracking-wider2 text-bone/55">
-            {aspectLabel(project.aspectRatio)}
-          </span>
+            {project.duration ? (
+              <span className="absolute bottom-3 right-2.5 tabular text-[0.5625rem] text-bone/80">
+                {project.duration}
+              </span>
+            ) : null}
+          </div>
         </div>
-
-        <h4 className="mt-3 truncate text-[0.875rem] font-medium text-bone transition-colors group-hover:text-white">
-          {project.title}
-        </h4>
-        {project.projectType || project.year ? (
-          <p className="mt-0.5 truncate text-[0.625rem] uppercase tracking-wider2 text-bone-muted">
-            {[project.projectType, project.year].filter(Boolean).join(' · ')}
-          </p>
-        ) : null}
       </button>
     </article>
   );
 }
 
-/* --------------------------------------------------------------- long stack */
+/* --------------------------------------------------------------- long card */
 
 function LongCard({
   project,
@@ -403,125 +445,115 @@ function LongCard({
     videoUrl: project.youtubeUrl,
     quality: 'maxres',
   });
-  const flip = index % 2 === 1;
 
   return (
-    <article className="group" data-reveal>
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-center lg:gap-8">
-        <button
-          type="button"
-          onClick={onOpen}
-          className="block w-full text-left lg:col-span-8"
-          aria-label={`Play ${project.title}`}
-          style={{ order: 1 }}
-        >
-          <div className="media-frame grain relative ratio-16-9">
-            <SmartImage
-              src={poster}
-              alt={`${project.title}${project.category ? ` — ${project.category}` : ''}`}
-              className="absolute inset-0 h-full w-full"
-              imgClassName="transition-transform duration-[900ms] ease-editorial group-hover:scale-[1.03]"
-              sizes="(max-width: 1024px) 100vw, 66vw"
-            />
-            <span className="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-ink-950/5 to-transparent" />
-
-            <span className="absolute inset-0 flex items-center justify-center">
-              <span className="flex h-16 w-16 scale-95 items-center justify-center rounded-full border border-[color:var(--accent-rule)] bg-ink-950/45 text-banana opacity-0 backdrop-blur-[2px] transition-all duration-500 ease-editorial group-hover:scale-100 group-hover:border-banana group-hover:opacity-100">
-                <Play className="ml-1 h-5 w-5 fill-current" strokeWidth={0} />
-              </span>
-            </span>
-
-            <span className="absolute left-3 top-3 flex items-center gap-1.5">
-              {project.category ? (
-                <span className="rounded-full border border-bone/20 bg-ink-950/60 px-2.5 py-1 text-[0.625rem] font-medium uppercase tracking-wider2 text-bone/85 backdrop-blur-sm">
-                  {project.category}
-                </span>
-              ) : null}
-              {project.featured ? (
-                <span className="rounded-full bg-banana px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-wider2 text-ink">
-                  Featured
-                </span>
-              ) : null}
-            </span>
-
-            {project.duration ? (
-              <span className="absolute bottom-3 right-3 tabular text-[0.625rem] text-bone/75">
-                {project.duration}
-              </span>
-            ) : null}
-          </div>
-        </button>
-
-        <div
-          className={`lg:col-span-4 ${flip ? 'lg:order-first' : ''}`}
-          style={{ order: 2 }}
-        >
-          <p className="eyebrow mb-2">
-            {[project.projectType, project.year].filter(Boolean).join(' · ') || 'Commercial'}
-          </p>
-          <h4 className="display-sm text-bone">{project.title}</h4>
-          {project.description ? (
-            <p className="mt-2.5 line-clamp-4 text-sm leading-relaxed text-bone-muted">
-              {project.description}
-            </p>
-          ) : null}
-
-          {project.campaignResults.length > 0 ? (
-            <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-[color:var(--rule)] pt-3">
-              {project.campaignResults.slice(0, 3).map((r, i) => (
-                <div key={`${r.metric}-${i}`}>
-                  <dd className="text-sm font-medium tabular text-bone">{r.value}</dd>
-                  <dt className="text-[0.5625rem] uppercase tracking-wider2 text-bone-muted">
-                    {r.metric}
-                  </dt>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-
-          <button
-            type="button"
-            onClick={onOpen}
-            className="mt-4 inline-flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider2 text-bone-dim transition-colors hover:text-banana"
-          >
-            Watch the film
-            <ArrowUpRight className="h-3 w-3" />
-          </button>
+    <article
+      className="group"
+      data-reveal
+      data-reveal-delay={Math.min(index * 60, 240)}
+    >
+      <button
+        type="button"
+        onClick={onOpen}
+        className="card card-lift block w-full p-2.5 text-left sm:p-3"
+        aria-label={`Open case study: ${project.title}`}
+      >
+        <div className="mb-2.5 flex items-center justify-between gap-3 px-1.5 pt-1">
+          <CardHeader project={project} />
+          <span className="shrink-0 text-[0.5625rem] uppercase tracking-wider2 text-bone-muted/60">
+            {[project.category, project.year].filter(Boolean).join(' · ')}
+          </span>
         </div>
-      </div>
+
+        <div className="media-frame grain relative ratio-16-9 overflow-hidden">
+          <SmartImage
+            src={poster}
+            alt={`${project.title}${project.category ? ` — ${project.category}` : ''}`}
+            className="absolute inset-0 h-full w-full"
+            imgClassName="transition-transform duration-[1000ms] ease-editorial group-hover:scale-[1.03]"
+            sizes="(max-width: 1024px) 100vw, 1100px"
+          />
+
+          <div className="absolute left-3 top-3 max-w-[85%]">
+            <MetricBadges project={project} />
+          </div>
+
+          <span className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-pill bg-bone/95 px-3 py-1.5 text-[0.6875rem] font-semibold text-ink backdrop-blur-sm transition-transform duration-500 ease-editorial group-hover:scale-105">
+            <Play className="h-3 w-3 fill-current" strokeWidth={0} />
+            Play
+          </span>
+
+          {project.duration ? (
+            <span className="absolute bottom-4 right-3 tabular text-[0.625rem] text-bone/80">
+              {project.duration}
+            </span>
+          ) : null}
+        </div>
+
+        {project.description ? (
+          <p className="mt-3 max-w-2xl px-1.5 pb-1 text-[0.875rem] leading-relaxed text-bone-muted">
+            {project.description}
+          </p>
+        ) : null}
+      </button>
     </article>
   );
 }
 
-/* -------------------------------------------------------------------- modal */
+/* ------------------------------------------------------------ case study */
 
+/**
+ * The case study, structured as Brief / Challenge / What we made / Result.
+ *
+ * Four named labels do more than a paragraph: they tell a buyer that this
+ * studio thinks in campaigns, not in clips. Any field left empty is omitted,
+ * so a project with only a title still reads correctly.
+ */
 function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
   const embed = youTubeEmbedUrl(project.youtubeUrl, { autoplay: true });
   const watch = youTubeWatchUrl(project.youtubeUrl);
   const vertical = trackFor(project.aspectRatio) === 'short';
 
+  const metrics = project.campaignResults.filter((m) => m.value.trim() !== '');
+
+  const blocks = [
+    { label: 'Brief', value: project.brief },
+    { label: 'Challenge', value: project.challenge },
+    { label: 'What we made', value: project.made },
+    {
+      label: 'Result',
+      value:
+        metrics.length > 0
+          ? metrics.map((m) => `${m.value} ${m.metric}`).join(', ')
+          : project.result,
+    },
+  ].filter((block) => block.value.trim() !== '');
+
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-ink-950/[0.97] p-3 backdrop-blur-sm sm:items-center sm:p-8"
+      className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-ink-950/95 p-3 backdrop-blur-md sm:items-center sm:p-8"
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-modal-title"
       onClick={onClose}
     >
-      <div className="relative my-auto w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="relative my-auto w-full max-w-5xl rounded-panel border border-white/[0.08] bg-ink-900 p-3 sm:p-5"
+        onClick={(event) => event.stopPropagation()}
+      >
         <button
           type="button"
           onClick={onClose}
-          className="absolute -top-11 right-0 flex h-9 w-9 items-center justify-center rounded-full border border-bone/25 text-bone/80 transition-colors hover:bg-white/10 hover:text-bone"
-          aria-label="Close project"
+          className="absolute right-5 top-5 z-10 flex h-10 w-10 items-center justify-center rounded-pill bg-bone text-ink transition-transform duration-300 hover:scale-105 active:scale-95"
+          aria-label="Close case study"
         >
           <X className="h-4 w-4" />
         </button>
 
-        <div className={`flex flex-col gap-6 ${vertical ? 'sm:flex-row sm:items-start' : ''}`}>
+        <div className={`flex flex-col gap-5 ${vertical ? 'sm:flex-row sm:items-start' : ''}`}>
           <div
-            className={`relative w-full overflow-hidden rounded-sm bg-black ${
-              vertical ? 'mx-auto max-w-[min(100%,22rem)] sm:mx-0' : ''
+            className={`relative w-full overflow-hidden rounded-card bg-black ${
+              vertical ? 'mx-auto max-w-[min(100%,20rem)] sm:mx-0 sm:w-[20rem] sm:shrink-0' : ''
             }`}
             style={{ aspectRatio: vertical ? '9 / 16' : '16 / 9' }}
           >
@@ -541,52 +573,56 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             )}
           </div>
 
-          <div className={`flex-1 ${vertical ? 'max-w-sm' : ''}`}>
-            <p className="eyebrow mb-2">{[project.category, project.year].filter(Boolean).join(' · ')}</p>
-            <h3 id="project-modal-title" className="display-md text-bone">
+          <div className={`min-w-0 flex-1 ${vertical ? 'sm:pr-6' : ''}`}>
+            <div className="flex flex-wrap items-center gap-2 pr-12">
+              <span className="pill-quiet">{project.category || 'Project'}</span>
+              {project.year ? <span className="pill-quiet">{project.year}</span> : null}
+            </div>
+
+            <h3 id="project-modal-title" className="mt-3 display-md text-bone">
               {project.title}
             </h3>
 
             {project.description ? (
-              <p className="mt-3 text-sm leading-relaxed text-bone-dim">{project.description}</p>
+              <p className="mt-2 text-sm leading-relaxed text-bone-dim">{project.description}</p>
             ) : null}
 
-            <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-[color:var(--rule)] pt-4 text-xs">
-              {project.projectType ? <Field label="Project type" value={project.projectType} /> : null}
-              {project.client ? <Field label="Client" value={project.client} /> : null}
-              {project.aspectRatio ? <Field label="Aspect ratio" value={project.aspectRatio} /> : null}
-              {project.duration ? <Field label="Duration" value={project.duration} /> : null}
-            </dl>
+            {blocks.length > 0 ? (
+              <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-4 rounded-card border border-white/[0.07] bg-white/[0.02] p-4 sm:grid-cols-2">
+                {blocks.map((block) => (
+                  <div key={block.label}>
+                    <dt className="text-[0.5625rem] uppercase tracking-wider2 text-banana/80">
+                      {block.label}
+                    </dt>
+                    <dd className="mt-1 text-[0.8125rem] leading-relaxed text-bone-soft">
+                      {block.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
 
             {project.credits.length > 0 ? (
-              <div className="mt-4 border-t border-[color:var(--rule)] pt-4">
-                <p className="mb-2 text-[0.5625rem] uppercase tracking-wider2 text-bone-muted">Production</p>
+              <div className="mt-4">
+                <p className="mb-2 text-[0.5625rem] uppercase tracking-wider2 text-bone-muted">
+                  Production
+                </p>
                 <ul className="flex flex-wrap gap-1.5">
-                  {project.credits.map((c) => (
-                    <li key={c} className="rounded-full border border-[color:var(--rule)] px-2.5 py-1 text-[0.6875rem] text-bone-dim">
-                      {c}
+                  {project.credits.map((credit) => (
+                    <li key={credit} className="pill-quiet">
+                      {credit}
                     </li>
                   ))}
                 </ul>
               </div>
             ) : null}
 
-            {project.campaignResults.length > 0 ? (
-              <div className="mt-4 border-t border-[color:var(--rule)] pt-4">
-                <p className="mb-2 text-[0.5625rem] uppercase tracking-wider2 text-bone-muted">Campaign results</p>
-                <dl className="space-y-1.5">
-                  {project.campaignResults.map((r, i) => (
-                    <div key={`${r.metric}-${i}`} className="flex items-baseline justify-between gap-4">
-                      <dt className="text-xs text-bone-muted">{r.metric}</dt>
-                      <dd className="text-sm tabular text-bone">{r.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            ) : null}
-
             <div className="mt-6 flex flex-wrap gap-2">
-              <a href="#inquiry" onClick={onClose} className="btn btn-sm bg-banana text-ink hover:bg-banana-light">
+              <a
+                href="#inquiry"
+                onClick={onClose}
+                className="btn btn-sm bg-banana text-ink hover:bg-banana-light"
+              >
                 Start a similar project
               </a>
               {watch ? (
@@ -599,15 +635,6 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
           </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-function Field({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-[0.5625rem] uppercase tracking-wider2 text-bone-muted">{label}</dt>
-      <dd className="mt-0.5 text-bone-dim">{value}</dd>
     </div>
   );
 }

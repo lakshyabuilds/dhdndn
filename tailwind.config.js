@@ -50,6 +50,18 @@ module.exports = {
       transitionTimingFunction: {
         editorial: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
+      /* Soft, generous geometry. Sharp corners read as a template; a large
+         radius reads as a product. Applied consistently everywhere. */
+      borderRadius: {
+        card: '1.5rem',
+        panel: '2rem',
+        pill: '999px',
+      },
+      boxShadow: {
+        card: '0 24px 60px -32px rgba(0,0,0,0.95)',
+        lift: '0 32px 80px -40px rgba(0,0,0,1)',
+        glow: '0 0 0 1px rgba(245,225,74,0.16), 0 18px 50px -24px rgba(245,225,74,0.22)',
+      },
     },
   },
   plugins: [],

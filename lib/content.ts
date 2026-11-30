@@ -478,6 +478,7 @@ function normaliseHome(raw: Dict): HomeContent {
     eyebrow: str(results.eyebrow).trim(),
     heading: str(results.heading).trim(),
     description: str(results.description).trim(),
+    subheading: str(results.subheading).trim(),
   };
 
   const finalCtaData: FinalCta = {
@@ -553,6 +554,10 @@ function normaliseProject(raw: Dict): Project {
     displayOrder: num(raw.displayOrder, 100),
     credits,
     campaignResults: results,
+    brief: str(raw.brief).trim(),
+    challenge: str(raw.challenge).trim(),
+    made: str(raw.made).trim(),
+    result: str(raw.result).trim(),
   };
 }
 
