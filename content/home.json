@@ -15,7 +15,8 @@
     "finalCta": true,
     "perceivedValue": true,
     "results": true,
-    "problem": true
+    "problem": true,
+    "audience": true
   },
   "order": [
     "hero",
@@ -23,6 +24,7 @@
     "results",
     "problem",
     "services",
+    "audience",
     "showreel",
     "beforeAfter",
     "process",
@@ -313,5 +315,32 @@
     "footnote": "Figures describe the traditional production cycle, not a claim about any specific client.",
     "ctaLabel": "See how the studio fixes this",
     "ctaHref": "#services"
+  },
+  "audience": {
+    "eyebrow": "Who we help",
+    "heading": "Brands that need to move fast.",
+    "description": "Test more angles, without production costs.",
+    "items": [
+      {
+        "title": "Footwear & apparel",
+        "detail": "Fit and durability, no shoot",
+        "icon": "shirt"
+      },
+      {
+        "title": "DTC eCommerce",
+        "detail": "Fast, high-volume testing",
+        "icon": "shoppingbag"
+      },
+      {
+        "title": "Beauty & supplements",
+        "detail": "Character-led, claims-safe",
+        "icon": "sparkles"
+      },
+      {
+        "title": "Construction & home",
+        "detail": "Product-in-context visuals",
+        "icon": "home"
+      }
+    ]
   }
 }

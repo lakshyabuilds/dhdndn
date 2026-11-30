@@ -100,7 +100,7 @@ export function Placeholder({ label }: { label?: string }) {
       <div className="pointer-events-none select-none px-4 text-center">
         <span className="display text-[clamp(1rem,4vw,1.5rem)] text-bone/10">TECHIRAL</span>
         {label ? (
-          <span className="mt-1 block text-[0.625rem] uppercase tracking-wider3 text-bone-muted/50">
+          <span className="mt-1 block text-[0.6875rem] text-bone-muted/50">
             {label}
           </span>
         ) : null}

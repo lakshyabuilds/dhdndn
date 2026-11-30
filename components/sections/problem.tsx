@@ -26,15 +26,13 @@ export function ProblemSection({ index, content }: { index: string; content: Pro
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
           {/* ---- the claim */}
           <div className="lg:col-span-6" data-reveal>
-            <div className="mb-5 flex items-center gap-3">
-              <span className="tabular text-[0.625rem] font-semibold tracking-wider2 text-banana">
-                {index}
-              </span>
-              <span className="accent-rule" />
-              <span className="eyebrow">{content.eyebrow || 'The problem'}</span>
-            </div>
+            {content.eyebrow ? (
+              <p className="text-[0.8125rem] font-medium tracking-wide text-bone-muted/80">
+                {content.eyebrow}
+              </p>
+            ) : null}
 
-            <h2 className="display-lg max-w-xl text-balance text-bone">
+            <h2 className={`${content.eyebrow ? 'mt-3.5' : ''} display-lg max-w-xl text-balance text-bone`}>
               {content.heading || 'The bottleneck was never the idea.'}
             </h2>
 
@@ -73,7 +71,7 @@ export function ProblemSection({ index, content }: { index: string; content: Pro
 
                     <div className="flex items-baseline justify-between gap-6 pl-5 sm:pl-6">
                       <div className="min-w-0">
-                        <p className="text-[0.5625rem] uppercase tracking-wider3 text-bone-muted/70">
+                        <p className="text-[0.6875rem] text-bone-muted/70">
                           {cost.label}
                         </p>
                         <p className="mt-2 max-w-md text-[0.9375rem] leading-relaxed text-bone-soft">

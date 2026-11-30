@@ -31,6 +31,7 @@ export function BeforeAfter({
     <section id="before-after" className="section">
       <div className="shell">
         <SectionHeading
+          align="center"
           index={index}
           eyebrow={content.eyebrow || 'Before and After'}
           heading={content.heading || 'Before and after'}
@@ -80,7 +81,7 @@ function Comparison({
           {item.label || `Comparison ${String(index + 1).padStart(2, '0')}`}
         </h3>
         {item.aspectRatio ? (
-          <span className="tabular text-[0.625rem] uppercase tracking-wider2 text-bone-muted/70">
+          <span className="tabular text-[0.6875rem] text-bone-muted/70">
             {item.aspectRatio}
           </span>
         ) : null}
@@ -98,7 +99,7 @@ function Comparison({
                 sizes="(max-width: 640px) 100vw, 50vw"
               />
             </div>
-            <figcaption className="mt-2.5 flex items-center justify-between gap-3 text-[0.625rem] uppercase tracking-wider2">
+            <figcaption className="mt-2.5 flex items-center justify-between gap-3 text-[0.625rem] ">
               <span className="text-bone-muted">{labels.original}</span>
               {labels.originalCaption ? (
                 <span className="text-bone-muted/50">{labels.originalCaption}</span>
@@ -114,7 +115,7 @@ function Comparison({
               aspectRatio={item.aspectRatio}
               caption={labels.finalCaption}
             />
-            <figcaption className="mt-2.5 flex items-center justify-between gap-3 text-[0.625rem] uppercase tracking-wider2">
+            <figcaption className="mt-2.5 flex items-center justify-between gap-3 text-[0.625rem] ">
               <span className="text-bone">{labels.final}</span>
               {labels.finalCaption ? (
                 <span className="text-bone-muted/50">{labels.finalCaption}</span>
@@ -223,16 +224,16 @@ function ImageComparator({
           </span>
         </div>
 
-        <span className="absolute left-3 top-3 z-10 rounded-full border border-bone/20 bg-ink-950/60 px-2.5 py-1 text-[0.625rem] uppercase tracking-wider2 text-bone/85 backdrop-blur-sm">
+        <span className="absolute left-3 top-3 z-10 rounded-full border border-bone/20 bg-ink-950/60 px-2.5 py-1 text-[0.6875rem] text-bone/85 backdrop-blur-sm">
           {labels.original}
         </span>
-        <span className="absolute right-3 top-3 z-10 rounded-full border border-bone/20 bg-ink-950/60 px-2.5 py-1 text-[0.625rem] uppercase tracking-wider2 text-bone/85 backdrop-blur-sm">
+        <span className="absolute right-3 top-3 z-10 rounded-full border border-bone/20 bg-ink-950/60 px-2.5 py-1 text-[0.6875rem] text-bone/85 backdrop-blur-sm">
           {labels.final}
         </span>
       </div>
 
       {/* Accessible slider alternative */}
-      <label className="mt-3 flex items-center gap-3 text-[0.625rem] uppercase tracking-wider2 text-bone-muted">
+      <label className="mt-3 flex items-center gap-3 text-[0.6875rem] text-bone-muted">
         Reveal
         <input
           type="range"

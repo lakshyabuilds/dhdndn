@@ -36,6 +36,7 @@ export function Showreel({
     <section id="showreel" className="section">
       <div className="shell">
         <SectionHeading
+          align="center"
           index={index}
           eyebrow={content.eyebrow || 'Showreel'}
           heading={content.heading || 'The reel.'}
@@ -45,7 +46,7 @@ export function Showreel({
               <dl className="flex flex-wrap gap-x-8 gap-y-3">
                 {content.meta.map((item) => (
                   <div key={`${item.label}-${item.value}`}>
-                    <dt className="text-[0.5625rem] uppercase tracking-wider3 text-bone-muted/70">
+                    <dt className="text-[0.6875rem] text-bone-muted/70">
                       {item.label}
                     </dt>
                     <dd className="mt-0.5 text-xs text-bone-dim">{item.value}</dd>
@@ -85,7 +86,7 @@ export function Showreel({
 
               <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-4 p-5 sm:p-8">
                 <div>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-bone/20 bg-ink-950/50 px-3 py-1.5 text-[0.5625rem] font-medium uppercase tracking-wider2 text-bone/80 backdrop-blur-sm">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-bone/20 bg-ink-950/50 px-3 py-1.5 text-[0.5625rem] font-medium  text-bone/80 backdrop-blur-sm">
                     <Film className="h-3 w-3" />
                     Reel in final post
                   </span>
@@ -99,7 +100,7 @@ export function Showreel({
                 </a>
               </div>
 
-              <span className="absolute right-4 top-4 tabular text-[0.625rem] uppercase tracking-wider2 text-bone/45">
+              <span className="absolute right-4 top-4 tabular text-[0.625rem]  text-bone/45">
                 16:9
               </span>
             </div>

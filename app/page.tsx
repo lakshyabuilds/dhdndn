@@ -7,6 +7,7 @@ import { Showreel } from '@/components/sections/showreel';
 import { WorkGallery } from '@/components/sections/work-gallery';
 import { ResultMetrics } from '@/components/sections/result-metrics';
 import { ProblemSection } from '@/components/sections/problem';
+import { Audience } from '@/components/sections/audience';
 import { Services } from '@/components/sections/services';
 import { BeforeAfter } from '@/components/sections/before-after';
 import { Process } from '@/components/sections/process';
@@ -50,6 +51,7 @@ export default function HomePage() {
       <ResultMetrics index={index} content={home.results} projects={site.projects} />
     ),
     problem: (index) => <ProblemSection index={index} content={home.problem} />,
+    audience: () => <Audience content={home.audience} />,
     services: (index) => (
       <Services index={index} content={home.services} services={site.services} />
     ),

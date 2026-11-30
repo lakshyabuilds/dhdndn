@@ -21,30 +21,16 @@ export function Faq({ index, content, items }: { index: string; content: FaqSect
   return (
     <section id="faq" className="section">
       <div className="shell">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-4">
-            <SectionHeading
-              index={index}
-              eyebrow={content.eyebrow || 'FAQ'}
-              heading={content.heading || 'FAQ'}
-              description={content.description}
-              className="mb-0"
-            />
-            {content.contactPrompt ? (
-              <div className="mt-6 border-t border-[color:var(--rule)] pt-5">
-                <p className="text-sm leading-relaxed text-bone-muted">{content.contactPrompt}</p>
-                <a
-                  href="#inquiry"
-                  className="mt-3 inline-flex text-[0.6875rem] font-semibold uppercase tracking-wider2 text-bone underline decoration-bone/30 underline-offset-4 transition-colors hover:decoration-bone"
-                >
-                  Send a brief
-                </a>
-              </div>
-            ) : null}
-          </div>
+        <SectionHeading
+          align="center"
+          index={index}
+          eyebrow={content.eyebrow || 'FAQ'}
+          heading={content.heading || 'FAQ'}
+          description={content.description}
+        />
 
-          <div className="lg:col-span-8">
-            <ul className="border-t border-[color:var(--rule)]">
+        <div className="mx-auto max-w-2xl">
+          <ul className="border-t border-white/[0.09]">
               {items.map((item, index) => {
                 const isOpen = open === item.slug;
                 return (
@@ -91,7 +77,18 @@ export function Faq({ index, content, items }: { index: string; content: FaqSect
                 );
               })}
             </ul>
-          </div>
+
+            {content.contactPrompt ? (
+              <p className="mt-8 text-center text-sm leading-relaxed text-bone-muted">
+                {content.contactPrompt}{' '}
+                <a
+                  href="#inquiry"
+                  className="text-bone underline decoration-bone/30 underline-offset-4 transition-colors hover:decoration-bone"
+                >
+                  Send a brief
+                </a>
+              </p>
+            ) : null}
         </div>
       </div>
     </section>

@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { Play, Quote, QuoteIcon } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Play, Quote } from 'lucide-react';
 
 import { SmartImage } from '@/components/ui/smart-image';
 import { SectionHeading } from '@/components/sections/section-heading';
@@ -9,20 +9,16 @@ import { parseYouTubeId, resolveThumbnail, youTubeEmbedUrl } from '@/lib/youtube
 import type { Testimonial, TestimonialsSection } from '@/lib/types';
 
 /**
- * Testimonials — three formats, one frame.
+ * Testimonials, to their reference.
  *
- *   text       styled quote
- *   screenshot an uploaded message, framed in a device shell
- *   video      a client on camera, click-to-load
+ * Their pattern: a horizontally sliding row of quotes with left/right arrows
+ * and a small position indicator underneath. It fits many testimonials in one
+ * screen-height without a wall of cards.
  *
- * The shared frame is what keeps three different media types coherent. See
- * notes/14 - Testimonial Formats.md
- *
- * There are no seeded testimonials anywhere in this project: the collection
- * ships empty and the section removes itself until a real quote is published.
+ * Three formats share one frame: written quote, screenshot (device shell),
+ * video (click-to-load).
  */
 export function Testimonials({
-  index,
   content,
   testimonials,
 }: {
@@ -30,23 +26,109 @@ export function Testimonials({
   content: TestimonialsSection;
   testimonials: Testimonial[];
 }) {
-  if (testimonials.length === 0) return null;
+  const railRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+
+  const count = testimonials.length;
+
+  const scrollTo = useCallback(
+    (index: number) => {
+      const rail = railRef.current;
+      if (!rail) return;
+      const clamped = Math.max(0, Math.min(count - 1, index));
+      const card = rail.children[clamped] as HTMLElement | undefined;
+      if (card) rail.scrollTo({ left: card.offsetLeft - rail.offsetLeft, behavior: 'smooth' });
+    },
+    [count]
+  );
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const children = Array.from(rail.children) as HTMLElement[];
+      let nearest = 0;
+      let best = Infinity;
+      children.forEach((child, i) => {
+        const delta = Math.abs(child.offsetLeft - rail.offsetLeft - rail.scrollLeft);
+        if (delta < best) {
+          best = delta;
+          nearest = i;
+        }
+      });
+      setActive(nearest);
+    };
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(update);
+    };
+    rail.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      rail.removeEventListener('scroll', onScroll);
+    };
+  }, [count]);
+
+  if (count === 0) return null;
 
   return (
     <section id="testimonials" className="section">
       <div className="shell">
         <SectionHeading
-          index={index}
-          eyebrow={content.eyebrow || 'Client Words'}
-          heading={content.heading || 'Testimonials'}
+          align="center"
+          eyebrow={content.eyebrow || 'Client reviews'}
+          heading={content.heading || 'Trusted by the teams we work with.'}
           description={content.description}
         />
+      </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <div className="relative">
+        <div
+          ref={railRef}
+          className="no-scrollbar flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-5 pb-2 sm:px-8 lg:px-12"
+        >
           {testimonials.map((item, i) => (
             <TestimonialCard key={item.slug} item={item} index={i} />
           ))}
+          <div className="w-2 shrink-0" aria-hidden />
         </div>
+
+        {count > 1 ? (
+          <div className="mt-7 flex items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => scrollTo(active - 1)}
+              disabled={active === 0}
+              className="flex h-10 w-10 items-center justify-center rounded-pill border border-white/[0.12] text-bone-muted transition-all duration-300 hover:border-white/30 hover:text-bone disabled:cursor-not-allowed disabled:opacity-30"
+              aria-label="Previous testimonial"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+
+            <div className="flex items-center gap-1.5" aria-hidden>
+              {testimonials.map((item, i) => (
+                <span
+                  key={item.slug}
+                  className={`h-1 rounded-pill transition-all duration-300 ${
+                    i === active ? 'w-6 bg-banana' : 'w-1.5 bg-bone/20'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => scrollTo(active + 1)}
+              disabled={active >= count - 1}
+              className="flex h-10 w-10 items-center justify-center rounded-pill border border-white/[0.12] text-bone-muted transition-all duration-300 hover:border-white/30 hover:text-bone disabled:cursor-not-allowed disabled:opacity-30"
+              aria-label="Next testimonial"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        ) : null}
       </div>
     </section>
   );
@@ -58,54 +140,41 @@ function TestimonialCard({ item, index }: { item: Testimonial; index: number }) 
   const videoId = item.format === 'video' ? parseYouTubeId(item.videoUrl) : null;
   const shot = item.format === 'screenshot' ? item.screenshot : '';
 
-  const who = [item.name, item.designation || item.company].filter(Boolean).join(' · ');
-
   return (
     <figure
-      className="card-lift group relative flex flex-col justify-between p-6 sm:p-7"
+      className="card flex w-[85vw] shrink-0 snap-start flex-col p-5 sm:w-[26rem] sm:p-6"
       data-reveal
-      data-reveal-delay={Math.min(index * 60, 300)}
+      data-reveal-delay={Math.min(index * 60, 240)}
     >
-      <span className="absolute left-0 top-0 h-px w-0 bg-banana transition-all duration-700 ease-editorial group-hover:w-full" />
-
-      {/* ---- screenshot format */}
       {shot ? (
-        <div className="mb-5">
-          <div className="relative mx-auto w-full max-w-[340px] overflow-hidden rounded-xl border border-[color:var(--rule-strong)] bg-ink-800 p-1.5 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.9)]">
-            <SmartImage
-              src={shot}
-              alt={item.screenshotCaption || `Message from ${item.name || 'a client'}`}
-              className="block w-full overflow-hidden rounded-lg"
-              imgClassName="w-full object-cover"
-              sizes="(max-width: 768px) 80vw, 340px"
-            />
-          </div>
-          {item.screenshotCaption ? (
-            <figcaption className="mt-3 text-center text-[0.625rem] uppercase tracking-wider2 text-bone-muted/70">
-              {item.screenshotCaption}
-            </figcaption>
-          ) : null}
+        <div className="mb-4 overflow-hidden rounded-2xl border border-white/10 bg-ink-800 p-1.5">
+          <SmartImage
+            src={shot}
+            alt={item.screenshotCaption || `Message from ${item.name || 'a client'}`}
+            className="block w-full overflow-hidden rounded-xl"
+            imgClassName="w-full object-cover"
+            sizes="(max-width: 640px) 80vw, 400px"
+          />
         </div>
       ) : null}
 
-      {/* ---- video format */}
       {item.format === 'video' && videoId ? (
-        <div className="mb-5">
+        <div className="mb-4">
           <button
             type="button"
             onClick={() => setPlaying(true)}
-            className="media-frame group/vid relative block w-full ratio-16-9 overflow-hidden"
+            className="media-frame grain group/vid relative block w-full ratio-16-9 overflow-hidden"
             aria-label={`Play testimonial from ${item.name}`}
           >
             <SmartImage
               src={item.photo || resolveThumbnail({ videoUrl: item.videoUrl, quality: 'maxres' })}
               alt=""
               className="absolute inset-0 h-full w-full"
-              imgClassName="object-cover opacity-90 transition-transform duration-[900ms] ease-editorial group-hover/vid:scale-105"
-              sizes="(max-width: 768px) 90vw, 380px"
+              imgClassName="object-cover transition-transform duration-[900ms] ease-editorial group-hover/vid:scale-105"
+              sizes="(max-width: 640px) 85vw, 400px"
             />
             <span className="absolute inset-0 flex items-center justify-center">
-              <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[color:var(--accent-rule)] bg-ink-950/60 text-banana backdrop-blur-sm transition-colors group-hover/vid:border-banana group-hover/vid:bg-banana group-hover/vid:text-ink">
+              <span className="flex h-11 w-11 items-center justify-center rounded-pill bg-bone/95 text-ink">
                 <Play className="ml-0.5 h-4 w-4 fill-current" strokeWidth={0} />
               </span>
             </span>
@@ -122,7 +191,7 @@ function TestimonialCard({ item, index }: { item: Testimonial; index: number }) 
               <button
                 type="button"
                 onClick={() => setPlaying(false)}
-                className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[color:var(--rule-strong)] bg-ink-950/80 text-bone"
+                className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-pill bg-bone text-ink"
                 aria-label="Close video"
               >
                 ✕
@@ -141,35 +210,36 @@ function TestimonialCard({ item, index }: { item: Testimonial; index: number }) 
         </div>
       ) : null}
 
-      {/* ---- text format (and the caption under every other format) */}
       {item.quote ? (
-        <blockquote className="relative">
-          <Quote className="mb-3 h-4 w-4 text-banana/60" aria-hidden />
-          <p className="text-[0.9375rem] leading-[1.7] text-bone-soft">{item.quote}</p>
+        <blockquote className="flex-1">
+          <Quote className="mb-2.5 h-4 w-4 text-banana/60" aria-hidden />
+          <p className="text-[0.9375rem] leading-relaxed text-bone-soft">{item.quote}</p>
         </blockquote>
       ) : (
-        <div className="mb-2 flex items-center gap-2 text-bone-muted/50">
-          <QuoteIcon className="h-4 w-4" aria-hidden />
-        </div>
+        <div className="flex-1" />
       )}
 
-      <figcaption className="mt-6 flex items-center gap-3 border-t border-[color:var(--rule)] pt-4">
+      <figcaption className="mt-5 flex items-center gap-3 border-t border-white/[0.07] pt-4">
         {item.photo && item.format !== 'video' ? (
           <SmartImage
             src={item.photo}
             alt=""
-            className="h-9 w-9 shrink-0 overflow-hidden rounded-full"
+            className="h-9 w-9 shrink-0 overflow-hidden rounded-pill"
             imgClassName="h-full w-full object-cover"
             sizes="36px"
           />
-        ) : null}
+        ) : (
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill bg-banana/15 text-[0.75rem] font-semibold text-banana">
+            {(item.name || 'A').slice(0, 1).toUpperCase()}
+          </span>
+        )}
         <div className="min-w-0">
-          {who ? (
-            <p className="truncate text-[0.8125rem] font-medium text-bone">{who}</p>
+          {item.name ? (
+            <p className="truncate text-[0.8125rem] font-medium text-bone">{item.name}</p>
           ) : null}
-          {item.project ? (
-            <p className="truncate text-[0.625rem] uppercase tracking-wider2 text-bone-muted/70">
-              {item.project}
+          {[item.designation, item.company].filter(Boolean).length > 0 ? (
+            <p className="truncate text-[0.75rem] text-bone-muted">
+              {[item.designation, item.company].filter(Boolean).join(', ')}
             </p>
           ) : null}
         </div>

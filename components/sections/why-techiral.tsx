@@ -16,6 +16,7 @@ export function WhyTechiral({ index, content }: { index: string; content: WhyCon
     <section id="why-techiral" className="section">
       <div className="shell">
         <SectionHeading
+          align="center"
           index={index}
           eyebrow={content.eyebrow || 'Why Techiral'}
           heading={content.heading || 'Why Techiral'}
@@ -45,7 +46,7 @@ export function WhyTechiral({ index, content }: { index: string; content: WhyCon
                 <p className="relative display text-[clamp(1.9rem,4.4vw,2.9rem)] leading-[0.92] text-bone">
                   {content.claim || 'Direction is the product.'}
                 </p>
-                <span className="relative text-[0.625rem] uppercase tracking-wider3 text-bone-muted/70">
+                <span className="relative text-[0.6875rem] text-bone-muted/70">
                   {content.eyebrow || 'Why Techiral'}
                 </span>
               </div>

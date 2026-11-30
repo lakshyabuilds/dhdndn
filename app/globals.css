@@ -94,28 +94,33 @@
   }
 
   /* Condensed display type — the studio's voice. */
+  /*
+   * Display type: one sans, sentence case, tight tracking, generous leading.
+   * Their headline is the reference — it reads as a product, not a poster.
+   * Sizes are clamped so the same rhythm holds from 360px to 1920px.
+   */
   .display {
-    @apply font-display uppercase leading-[0.86] tracking-[0.005em];
+    @apply font-display font-semibold leading-[1.02] tracking-[-0.035em];
   }
 
   .display-xl {
-    @apply display text-[clamp(2.65rem,11.5vw,9.5rem)];
+    @apply display text-[clamp(2.5rem,8.4vw,5.75rem)];
   }
 
   .display-lg {
-    @apply display text-[clamp(2.1rem,7.5vw,5rem)];
+    @apply display text-[clamp(2.1rem,6.2vw,4.25rem)];
   }
 
   .display-md {
-    @apply display text-[clamp(1.7rem,5vw,3.25rem)];
+    @apply display text-[clamp(1.6rem,4.2vw,2.75rem)];
   }
 
   .display-sm {
-    @apply display text-[clamp(1.3rem,3.4vw,1.9rem)];
+    @apply display text-[clamp(1.25rem,2.8vw,1.75rem)];
   }
 
   .eyebrow {
-    @apply font-sans text-[0.6875rem] font-medium uppercase tracking-wider3 text-bone-muted;
+    @apply font-sans text-[0.8125rem] font-medium tracking-wide text-bone-muted;
   }
 
   .body-copy {
@@ -145,7 +150,7 @@
 
   /* Eyebrow text when it is acting as a label rather than a heading. */
   .eyebrow-accent {
-    @apply font-sans text-[0.6875rem] font-medium uppercase tracking-wider3 text-banana;
+    @apply font-sans text-[0.8125rem] font-medium tracking-wide text-banana;
   }
 
   /* Underline that sweeps in — used on nav and inline links. */
@@ -304,8 +309,11 @@
   }
 
   /* Thin top hairline marking a new section. */
+  /* Generous, even vertical rhythm. Their sections breathe — roughly 96-140px
+     between blocks on desktop — which is most of what makes the page feel
+     expensive rather than assembled. */
   .section {
-    @apply relative py-20 sm:py-24 lg:py-32;
+    @apply relative py-16 sm:py-24 lg:py-32;
   }
 
   .section-head {
@@ -338,6 +346,9 @@
   }
   .ratio-4-5 {
     aspect-ratio: 4 / 5;
+  }
+  .ratio-4-3 {
+    aspect-ratio: 4 / 3;
   }
 }
 

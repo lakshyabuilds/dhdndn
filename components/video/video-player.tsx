@@ -182,13 +182,13 @@ export function VideoPlayer({
           </span>
 
           {badge ? (
-            <span className="absolute left-3 top-3 z-10 rounded-full border border-bone/20 bg-ink-950/55 px-2.5 py-1 text-[0.625rem] font-medium uppercase tracking-wider2 text-bone/80 backdrop-blur-sm sm:left-4 sm:top-4">
+            <span className="absolute left-3 top-3 z-10 rounded-full border border-bone/20 bg-ink-950/55 px-2.5 py-1 text-[0.625rem] font-medium  text-bone/80 backdrop-blur-sm sm:left-4 sm:top-4">
               {badge}
             </span>
           ) : null}
 
           {aspectRatio ? (
-            <span className="absolute bottom-3 right-3 z-10 tabular text-[0.625rem] uppercase tracking-wider2 text-bone/55 sm:bottom-4 sm:right-4">
+            <span className="absolute bottom-3 right-3 z-10 tabular text-[0.625rem]  text-bone/55 sm:bottom-4 sm:right-4">
               {aspectRatio}
             </span>
           ) : null}

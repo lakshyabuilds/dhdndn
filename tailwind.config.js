@@ -35,7 +35,10 @@ module.exports = {
         },
       },
       fontFamily: {
-        display: ['var(--font-display)', 'Impact', 'Haettenschweiler', 'sans-serif'],
+        /* Their look: one clean geometric sans, tight tracking, sentence case.
+           A condensed uppercase display face reads as a sports promo, not a
+           studio. Single family, used with discipline, is the premium signal. */
+        display: ['var(--font-body)', 'system-ui', 'sans-serif'],
         sans: ['var(--font-body)', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
       },
       letterSpacing: {

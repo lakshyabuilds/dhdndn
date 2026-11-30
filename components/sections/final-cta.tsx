@@ -94,7 +94,7 @@ export function FinalCta({
         </div>
 
         {content.note ? (
-          <p className="mt-6 text-[0.6875rem] uppercase tracking-wider2 text-bone-muted/60">
+          <p className="mt-6 text-[0.75rem] text-bone-muted/60">
             {content.note}
           </p>
         ) : null}

@@ -27,6 +27,7 @@ export function PerceivedValue({
     <section id="value" className="section spotlight">
       <div className="shell">
         <SectionHeading
+          align="center"
           index={index}
           eyebrow={content.eyebrow || 'What you are buying'}
           heading={content.heading || 'What you are buying'}
@@ -43,7 +44,7 @@ export function PerceivedValue({
             >
               <span className="absolute left-0 top-0 h-px w-0 bg-banana transition-all duration-500 ease-editorial group-hover:w-full" />
 
-              <p className="text-[0.5625rem] uppercase tracking-wider3 text-bone-muted/70">
+              <p className="text-[0.6875rem] text-bone-muted/70">
                 {proof.label}
               </p>
 

@@ -103,7 +103,7 @@ export function SiteHeader({
                 <span className="display text-[1.55rem] leading-none tracking-[0.02em] text-bone transition-colors group-hover:text-white">
                   {brand}
                 </span>
-                <span className="hidden text-[0.5rem] font-medium uppercase tracking-wider3 text-bone-muted sm:block">
+                <span className="hidden text-[0.5625rem] font-medium text-bone-muted sm:block">
                   AI Commercial
                   <br />
                   Production
@@ -189,7 +189,7 @@ export function SiteHeader({
             {settings.emailAddress ? (
               <a
                 href={`mailto:${settings.emailAddress}`}
-                className="text-center text-xs uppercase tracking-wider2 text-bone-muted"
+                className="text-center text-xs  text-bone-muted"
               >
                 {settings.emailAddress}
               </a>

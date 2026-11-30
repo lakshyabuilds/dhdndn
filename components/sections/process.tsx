@@ -23,6 +23,7 @@ export function Process({
     <section id="process" className="section">
       <div className="shell">
         <SectionHeading
+          align="center"
           index={index}
           eyebrow={content.eyebrow || 'Production Process'}
           heading={content.heading || 'Process'}

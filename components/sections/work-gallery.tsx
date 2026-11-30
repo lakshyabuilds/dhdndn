@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowUpRight, Play, X } from 'lucide-react';
 
 import { SmartImage } from '@/components/ui/smart-image';
 import { SectionHeading } from '@/components/sections/section-heading';
@@ -75,6 +75,7 @@ export function WorkGallery({
     <section id="work" className="section">
       <div className="shell">
         <SectionHeading
+          align="center"
           index={index}
           eyebrow={content.eyebrow || 'Our work'}
           heading={content.heading || 'Work'}
@@ -139,14 +140,13 @@ export function WorkGallery({
               <div className="mb-14">
                 <div className="mb-5 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <h3 className="text-[0.8125rem] font-semibold uppercase tracking-wider2 text-bone">
+                    <h3 className="text-[0.875rem] font-semibold text-bone">
                       {content.shortFormLabel || 'Short form'}
                     </h3>
                     <span className="pill-quiet tabular">
                       {String(shortForm.length).padStart(2, '0')}
                     </span>
                   </div>
-                  <RailControls target="short" />
                 </div>
 
                 {content.shortFormDescription ? (
@@ -155,12 +155,16 @@ export function WorkGallery({
                   </p>
                 ) : null}
 
-                <ShortRail
-                  id="short"
-                  projects={shortForm}
-                  hint={content.scrollHint}
-                  onOpen={setOpenProject}
-                />
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {shortForm.map((project, i) => (
+                    <ShortCard
+                      key={project.slug}
+                      project={project}
+                      index={i}
+                      onOpen={() => setOpenProject(project)}
+                    />
+                  ))}
+                </div>
               </div>
             ) : null}
 
@@ -168,7 +172,7 @@ export function WorkGallery({
             {longForm.length > 0 ? (
               <div>
                 <div className="mb-5 flex items-center gap-3">
-                  <h3 className="text-[0.8125rem] font-semibold uppercase tracking-wider2 text-bone">
+                  <h3 className="text-[0.875rem] font-semibold text-bone">
                     {content.longFormLabel || 'Long form'}
                   </h3>
                   <span className="pill-quiet tabular">
@@ -216,103 +220,6 @@ export function WorkGallery({
 
       {openProject ? <ProjectModal project={openProject} onClose={() => setOpenProject(null)} /> : null}
     </section>
-  );
-}
-
-/* ------------------------------------------------------------ rail controls */
-
-function RailControls({ target }: { target: string }) {
-  const scrollBy = (direction: 1 | -1) => {
-    const rail = document.getElementById(`rail-${target}`);
-    if (!rail) return;
-    const amount = Math.min(rail.clientWidth * 0.8, 640);
-    rail.scrollBy({ left: direction * amount, behavior: 'smooth' });
-  };
-
-  return (
-    <div className="hidden shrink-0 items-center gap-2 sm:flex">
-      <button
-        type="button"
-        onClick={() => scrollBy(-1)}
-        className="flex h-10 w-10 items-center justify-center rounded-pill border border-white/[0.12] text-bone-muted transition-all duration-300 hover:border-white/30 hover:text-bone active:scale-95"
-        aria-label="Scroll work rail left"
-      >
-        <ChevronLeft className="h-4 w-4" />
-      </button>
-      <button
-        type="button"
-        onClick={() => scrollBy(1)}
-        className="flex h-10 w-10 items-center justify-center rounded-pill border border-white/[0.12] text-bone-muted transition-all duration-300 hover:border-white/30 hover:text-bone active:scale-95"
-        aria-label="Scroll work rail right"
-      >
-        <ChevronRight className="h-4 w-4" />
-      </button>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------- short rail */
-
-function ShortRail({
-  id,
-  projects,
-  hint,
-  onOpen,
-}: {
-  id: string;
-  projects: Project[];
-  hint: string;
-  onOpen: (project: Project) => void;
-}) {
-  const railRef = useRef<HTMLDivElement>(null);
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const rail = railRef.current;
-    if (!rail) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const max = rail.scrollWidth - rail.clientWidth;
-      setProgress(max > 4 ? Math.min(1, Math.max(0, rail.scrollLeft / max)) : 1);
-    };
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(update);
-    };
-    update();
-    rail.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      rail.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, [projects.length]);
-
-  return (
-    <div className="relative">
-      <div
-        ref={railRef}
-        id={`rail-${id}`}
-        className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:gap-5 sm:px-0"
-      >
-        {projects.map((project, i) => (
-          <ShortCard key={project.slug} project={project} index={i} onOpen={() => onOpen(project)} />
-        ))}
-        <div className="w-1 shrink-0" aria-hidden />
-      </div>
-
-      <div className="mt-4 flex items-center gap-4">
-        <div className="h-px flex-1 bg-white/10">
-          <div
-            className="h-px origin-left bg-banana transition-transform duration-150"
-            style={{ transform: `scaleX(${Math.max(progress, 0.06)})` }}
-          />
-        </div>
-        <span className="text-[0.5625rem] uppercase tracking-wider3 text-bone-muted/60">{hint}</span>
-      </div>
-    </div>
   );
 }
 
@@ -379,8 +286,9 @@ function ShortCard({
 
   return (
     <article
-      className="group w-[72vw] shrink-0 snap-start sm:w-[42vw] lg:w-[calc((100%-3.75rem)/3)]"
-      style={{ animationDelay: `${index * 50}ms` }}
+      className="group"
+      data-reveal
+      data-reveal-delay={Math.min(index * 40, 200)}
     >
       <button
         type="button"
@@ -460,7 +368,7 @@ function LongCard({
       >
         <div className="mb-2.5 flex items-center justify-between gap-3 px-1.5 pt-1">
           <CardHeader project={project} />
-          <span className="shrink-0 text-[0.5625rem] uppercase tracking-wider2 text-bone-muted/60">
+          <span className="shrink-0 text-[0.6875rem] text-bone-muted/60">
             {[project.category, project.year].filter(Boolean).join(' · ')}
           </span>
         </div>
@@ -591,7 +499,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
               <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-4 rounded-card border border-white/[0.07] bg-white/[0.02] p-4 sm:grid-cols-2">
                 {blocks.map((block) => (
                   <div key={block.label}>
-                    <dt className="text-[0.5625rem] uppercase tracking-wider2 text-banana/80">
+                    <dt className="text-[0.6875rem] font-semibold text-banana">
                       {block.label}
                     </dt>
                     <dd className="mt-1 text-[0.8125rem] leading-relaxed text-bone-soft">
@@ -604,7 +512,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
 
             {project.credits.length > 0 ? (
               <div className="mt-4">
-                <p className="mb-2 text-[0.5625rem] uppercase tracking-wider2 text-bone-muted">
+                <p className="mb-2 text-[0.6875rem] text-bone-muted">
                   Production
                 </p>
                 <ul className="flex flex-wrap gap-1.5">
