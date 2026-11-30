@@ -109,6 +109,19 @@ check('contact form', html.includes(`id="contact"`) && html.includes('<form'));
 check('form has labelled fields', count(/<label/g) >= 3);
 check('form has a live region', html.includes('aria-live'));
 
+/* The form must not lie. The old build reported "Sent" after composing a
+   mailto: with an empty recipient, which is a silent failure dressed as
+   success. These assert the honest contract. */
+const contactSrc = fs.readFileSync(path.join(ROOT, 'components/sections/contact.tsx'), 'utf8');
+check('contact has a delivery guard', contactSrc.includes('canDeliver'));
+check('contact reports a mail draft, not a send', contactSrc.includes("setStatus('draft')"));
+check('submit is disabled when undeliverable', contactSrc.includes('!canDeliver'));
+check('contact handles timeout', contactSrc.includes('AbortController'));
+check('contact field errors are described', contactSrc.includes('aria-describedby'));
+check('netlify form detection survives export', html.includes('data-netlify'));
+check('netlify form-name hidden input', html.includes('name="form-name"'));
+check('form posts with a method', /<form[^>]*method="POST"/.test(html));
+
 /* ----------------------------------------------------------------- images */
 const imgs = html.match(/<img\b[^>]*>/g) ?? [];
 check('page has images', imgs.length > 0, `${imgs.length}`);
@@ -119,6 +132,46 @@ const localSrc = imgs
   .filter(Boolean);
 const missing = [...new Set(localSrc)].filter((src) => !fs.existsSync(path.join(ROOT, 'public', src)));
 check('every local image exists on disk', missing.length === 0, missing.slice(0, 3).join(', '));
+
+/* ------------------------------------------------------- responsive images
+ * Every srcset candidate must point at a file that exists. A broken candidate
+ * is worse than no srcset: the browser can pick a 404 and the image vanishes.
+ */
+const srcsetUrls = [...html.matchAll(/(?:srcSet|srcset)="([^"]+)"/g)]
+  .flatMap((m) =>
+    m[1].split(',').map((part) => part.trim().split(/\s+/)[0]).filter(Boolean)
+  )
+  .filter((url) => url.startsWith('/'));
+
+const brokenCandidates = [...new Set(srcsetUrls)].filter(
+  (url) => !fs.existsSync(path.join(ROOT, 'public', url))
+);
+check(
+  'every srcset candidate exists on disk',
+  brokenCandidates.length === 0,
+  brokenCandidates.slice(0, 4).join(', ')
+);
+
+check('modern formats are offered', count(/type="image\/avif"/g) > 0);
+check(
+  'webp fallback offered alongside avif',
+  count(/type="image\/webp"/g) > 0
+);
+
+const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib', 'image-manifest.json'), 'utf8'));
+const manifestMismatch = Object.entries(manifest)
+  .filter(([, entry]) => entry.widths.length > 0)
+  .filter(([src, entry]) =>
+    entry.widths.some((width) => {
+      const base = src.replace(/\.(webp|jpe?g|png)$/i, '');
+      return !fs.existsSync(path.join(ROOT, 'public', `${base}-${width}.avif`));
+    })
+  );
+check(
+  'manifest matches generated files',
+  manifestMismatch.length === 0,
+  manifestMismatch.slice(0, 3).map(([src]) => src).join(', ')
+);
 
 /* ------------------------------------------------------------------ css */
 function walk(dir, out = []) {
