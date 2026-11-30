@@ -31,6 +31,7 @@ import type {
   SectionMeta,
   ProblemCost,
   ProblemSection,
+  AudienceSection,
 
   PricingPackage,
   PricingSection,
@@ -134,6 +135,7 @@ const SECTION_KEYS: SectionKey[] = [
   'work',
   'results',
   'problem',
+  'audience',
   'services',
   'beforeAfter',
   'process',
@@ -276,6 +278,7 @@ function normaliseHome(raw: Dict): HomeContent {
   const work = dict(raw.work);
   const results = dict(raw.results);
   const problem = dict(raw.problem);
+  const audience = dict(raw.audience);
   const services = dict(raw.services);
   const beforeAfter = dict(raw.beforeAfter);
   const process = dict(raw.process);
@@ -422,11 +425,13 @@ function normaliseHome(raw: Dict): HomeContent {
   const founderData: Founder = {
     eyebrow: str(founder.eyebrow).trim(),
     heading: str(founder.heading).trim(),
+    description: str(founder.description).trim(),
     name: str(founder.name).trim(),
     role: str(founder.role).trim(),
     photograph: str(founder.photograph).trim(),
     biography: str(founder.biography).trim(),
     signatureQuote: str(founder.signatureQuote).trim(),
+    stats: normaliseStats(founder.stats),
     links: normaliseSocialLinks(founder.links),
   };
 
@@ -474,6 +479,24 @@ function normaliseHome(raw: Dict): HomeContent {
     ctaHref: str(problem.ctaHref).trim(),
   };
 
+  const audienceData: AudienceSection = {
+    eyebrow: str(audience.eyebrow).trim(),
+    heading: str(audience.heading).trim(),
+    description: str(audience.description).trim(),
+    items: Array.isArray(audience.items)
+      ? audience.items
+          .map((entry) => {
+            const item = dict(entry);
+            return {
+              title: str(item.title).trim(),
+              detail: str(item.detail).trim(),
+              icon: str(item.icon, 'sparkles').trim() || 'sparkles',
+            };
+          })
+          .filter((item) => item.title !== '')
+      : [],
+  };
+
   const resultsData: SectionMeta = {
     eyebrow: str(results.eyebrow).trim(),
     heading: str(results.heading).trim(),
@@ -499,6 +522,7 @@ function normaliseHome(raw: Dict): HomeContent {
     work: workData,
     results: resultsData,
     problem: problemData,
+    audience: audienceData,
     services: servicesData,
     beforeAfter: beforeAfterData,
     process: processData,

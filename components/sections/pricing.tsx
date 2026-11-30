@@ -28,6 +28,7 @@ export function Pricing({
     <section id="pricing" className="section">
       <div className="shell">
         <SectionHeading
+          align="center"
           index={index}
           eyebrow={content.eyebrow || 'Pricing'}
           heading={content.heading || 'Pricing'}
@@ -79,7 +80,7 @@ export function Pricing({
         )}
 
         {content.disclaimer ? (
-          <p className="mt-6 text-[0.6875rem] uppercase tracking-wider2 text-bone-muted/60">
+          <p className="mt-6 text-[0.75rem] text-bone-muted/60">
             {content.disclaimer}
           </p>
         ) : null}
@@ -122,7 +123,7 @@ function PackageCard({
       {pkg.highlighted || pkg.badge ? (
         <div className="absolute -top-px left-6 right-6 flex items-center justify-between">
           <span />
-          <span className="translate-y-[-50%] rounded-pill bg-banana px-3 py-1 text-[0.5625rem] font-semibold uppercase tracking-wider2 text-ink">
+          <span className="translate-y-[-50%] rounded-pill bg-banana px-3 py-1 text-[0.5625rem] font-semibold  text-ink">
             {pkg.badge || 'Highlighted'}
           </span>
         </div>
@@ -141,7 +142,7 @@ function PackageCard({
               {priceLabel}
             </span>
             {pkg.unit ? (
-              <span className="text-[0.6875rem] uppercase tracking-wider2 text-bone-muted">
+              <span className="text-[0.75rem] text-bone-muted">
                 {pkg.unit}
               </span>
             ) : null}

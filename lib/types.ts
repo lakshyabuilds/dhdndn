@@ -189,6 +189,17 @@ export interface ValueProof {
   detail: string;
 }
 
+export interface AudienceItem {
+  title: string;
+  detail: string;
+  /** Lucide icon name, resolved by the component. Unknown values fall back. */
+  icon: string;
+}
+
+export interface AudienceSection extends SectionMeta {
+  items: AudienceItem[];
+}
+
 export interface PerceivedValue {
   eyebrow: string;
   heading: string;
@@ -243,11 +254,14 @@ export interface PricingSection extends SectionMeta {
 export interface Founder {
   eyebrow: string;
   heading: string;
+  description: string;
   name: string;
   role: string;
   photograph: string;
   biography: string;
   signatureQuote: string;
+  /** Real figures only. Shown under the quote as a 2x2 grid. */
+  stats: Stat[];
   links: SocialLink[];
 }
 
@@ -275,6 +289,7 @@ export interface SectionVisibility {
   work: boolean;
   results: boolean;
   problem: boolean;
+  audience: boolean;
   services: boolean;
   beforeAfter: boolean;
   process: boolean;
@@ -298,6 +313,7 @@ export interface HomeContent {
   work: WorkSection;
   results: SectionMeta;
   problem: ProblemSection;
+  audience: AudienceSection;
   services: ServicesSection;
   beforeAfter: BeforeAfterSection;
   process: ProcessSection;

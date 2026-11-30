@@ -5,14 +5,15 @@ import { SectionHeading } from '@/components/sections/section-heading';
 import type { Founder as FounderContent, SiteSettings } from '@/lib/types';
 
 /**
- * Founder.
+ * Founder, to their reference.
  *
- * Name, photograph and biography come from Website Settings; the section copy
- * comes from the homepage file. If no photograph has been uploaded the layout
- * degrades to a typographic panel rather than a broken image box.
+ * Their card: portrait fills the top of a single card, the name sits over the
+ * bottom edge of the photo, then a pull-quote and a 2x2 grid of figures fill
+ * the lower half. Everything is one object, not a two-column layout.
+ *
+ * A stat grid only renders when real figures exist — never invented numbers.
  */
 export function Founder({
-  index,
   content,
   settings,
 }: {
@@ -26,117 +27,92 @@ export function Founder({
 
   if (!name && !biography) return null;
 
+  const stats = content.stats.filter((stat) => stat.value.trim() !== '');
+
   return (
     <section id="founder" className="section">
       <div className="shell">
         <SectionHeading
-          index={index}
-          eyebrow={content.eyebrow || 'Founder'}
-          heading={content.heading || 'Founder'}
+          align="center"
+          eyebrow={content.eyebrow || 'About us'}
+          heading={content.heading || 'Meet the founder.'}
+          description={content.description}
         />
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-5">
-            {photograph ? (
-              <div className="media-frame grain relative aspect-[4/5] w-full" data-reveal>
+        <div className="mx-auto max-w-xl">
+          <article className="card overflow-hidden" data-reveal>
+            {/* ------------------------------------------------ portrait */}
+            <div className="relative aspect-[5/4] w-full overflow-hidden">
+              {photograph ? (
                 <SmartImage
                   src={photograph}
                   alt={name || 'Founder'}
                   className="absolute inset-0 h-full w-full"
-                  imgClassName="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  imgClassName="object-cover object-top"
+                  sizes="(max-width: 640px) 100vw, 576px"
                 />
-                <span className="absolute inset-0 bg-gradient-to-t from-ink-950/55 via-transparent to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5">
-                  <div>
-                    <p className="display-sm text-bone">{name}</p>
-                    {content.role ? (
-                      <p className="mt-0.5 text-[0.625rem] uppercase tracking-wider2 text-bone-muted">
-                        {content.role}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div
-                className="relative flex aspect-[4/5] w-full flex-col justify-between overflow-hidden rounded-card border border-white/[0.07] bg-gradient-to-br from-ink-800 via-ink-850 to-ink-950 p-7 sm:p-9"
-                data-reveal
-              >
-                <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_50%_38%,rgba(242,240,235,0.13),transparent_58%)]" />
-                <div className="relative flex flex-1 items-center justify-center">
-                  <span className="display text-[7rem] leading-none text-bone/10 sm:text-[9rem]">
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-ink-750 via-ink-850 to-ink-950">
+                  <span className="display text-[6rem] leading-none text-bone/10">
                     {initials(name)}
                   </span>
                 </div>
-                <div className="relative">
-                  <p className="display-sm text-bone">{name}</p>
-                  {content.role ? (
-                    <p className="mt-1 text-[0.625rem] uppercase tracking-wider2 text-bone-muted">
-                      {content.role}
-                    </p>
-                  ) : null}
+              )}
+
+              <span className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/20 to-transparent" />
+
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5">
+                <div className="min-w-0">
+                  <p className="text-[0.75rem] font-medium text-banana">{content.role}</p>
+                  <p className="mt-0.5 display-sm text-bone">{name}</p>
                 </div>
-              </div>
-            )}
-          </div>
 
-          <div className="flex flex-col justify-center lg:col-span-7" data-reveal>
-            {content.signatureQuote ? (
-              <blockquote className="mb-7 border-l-2 border-banana/60 pl-5">
-                <p className="display-md leading-[0.98] text-bone">{content.signatureQuote}</p>
-              </blockquote>
-            ) : null}
-
-            <h3 className="display text-[clamp(1.8rem,5vw,3rem)] leading-none text-bone">
-              {name}
-            </h3>
-            {content.role ? (
-              <p className="mt-2 text-[0.6875rem] uppercase tracking-wider2 text-bone-muted">
-                {content.role}
-              </p>
-            ) : null}
-
-            {biography ? (
-              <div className="mt-6 space-y-4">
-                {biography
-                  .split(/\n{2,}/)
-                  .filter(Boolean)
-                  .map((paragraph, index) => (
-                    <p key={index} className="body-copy max-w-xl">
-                      {paragraph.trim()}
-                    </p>
-                  ))}
-              </div>
-            ) : null}
-
-            {settings.aboutHeading ? (
-              <div className="mt-8 border-t border-[color:var(--rule)] pt-6">
-                <h4 className="display-sm max-w-lg text-bone/90">{settings.aboutHeading}</h4>
-                {settings.aboutDescription ? (
-                  <p className="body-copy mt-3 max-w-xl">{settings.aboutDescription}</p>
+                {content.links.length > 0 ? (
+                  <ul className="flex shrink-0 gap-1.5">
+                    {content.links.map((link) => (
+                      <li key={`${link.label}-${link.url}`}>
+                        <a
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={link.label}
+                          className="flex h-8 w-8 items-center justify-center rounded-pill border border-white/15 bg-ink-950/60 text-bone-muted backdrop-blur-md transition-colors hover:border-white/35 hover:text-bone"
+                        >
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
                 ) : null}
               </div>
-            ) : null}
+            </div>
 
-            {content.links.length > 0 ? (
-              <ul className="mt-7 flex flex-wrap gap-2">
-                {content.links.map((link) => (
-                  <li key={`${link.label}-${link.url}`}>
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[color:var(--rule-strong)] px-3.5 py-2 text-[0.6875rem] uppercase tracking-wider2 text-bone-dim transition-colors hover:border-bone/50 hover:text-bone"
-                    >
-                      {link.label}
-                      <ArrowUpRight className="h-3 w-3" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
+            {/* -------------------------------------------------- content */}
+            <div className="p-5 sm:p-6">
+              {content.signatureQuote ? (
+                <blockquote className="text-[1.0625rem] leading-relaxed text-bone-soft">
+                  {content.signatureQuote}
+                </blockquote>
+              ) : biography ? (
+                <p className="text-[0.9375rem] leading-relaxed text-bone-muted">
+                  {biography.split(/\n{2,}/)[0]}
+                </p>
+              ) : null}
+
+              {stats.length > 0 ? (
+                <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-white/[0.07] pt-5">
+                  {stats.slice(0, 4).map((stat, i) => (
+                    <div key={`${stat.label}-${i}`}>
+                      <dd className="display text-[1.5rem] leading-none tabular text-bone">
+                        {stat.value}
+                      </dd>
+                      <dt className="mt-1 text-[0.6875rem] text-bone-muted">{stat.label}</dt>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+            </div>
+          </article>
         </div>
       </div>
     </section>

@@ -158,7 +158,15 @@ record('CSS defines --font-display', css.includes('--font-display'));
 record('CSS defines --font-body', css.includes('--font-body'));
 record('Bebas Neue loaded', /Bebas Neue/.test(css));
 record('Inter loaded', /Inter Variable/.test(css));
-record('display class uses Bebas', /\.display\{font-family:var\(--font-display\)/.test(css));
+/* The display face must be one clean sans with tight tracking — sentence
+   case, not condensed uppercase. Uppercase display type is what makes an AI
+   studio read as a sports promo. */
+record(
+  'display type is tight sentence-case sans',
+  /\.display\{[^}]*font-family:var\(--font-body\)/.test(css) &&
+    /\.display\{[^}]*letter-spacing:-\.0[0-9]+em/.test(css) &&
+    !/\.display\{[^}]*text-transform:uppercase/.test(css)
+);
 record('body uses Inter', /body\{[^}]*var\(--font-body\)/.test(css) || css.includes('--font-body'));
 
 /* ---------------------------------------------------------------- 7. meta */

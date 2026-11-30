@@ -62,7 +62,7 @@ export function ResultMetrics({
             <p className="display text-[clamp(3.25rem,15vw,8.5rem)] leading-[0.85] tabular text-banana">
               {heroMetric.value}
             </p>
-            <p className="mt-3 text-[0.8125rem] font-medium uppercase tracking-wider2 text-bone">
+            <p className="mt-3 text-[0.875rem] font-medium text-bone">
               {heroMetric.metric}
             </p>
             {heroMetric.tone ? (
@@ -73,7 +73,7 @@ export function ResultMetrics({
           </div>
 
           {/* Attribution: who this happened to. */}
-          <p className="mt-5 text-[0.6875rem] uppercase tracking-wider2 text-bone-muted/70">
+          <p className="mt-5 text-[0.75rem] text-bone-muted/70">
             {[lead.project.client, lead.project.projectType || lead.project.category, lead.project.year]
               .filter(Boolean)
               .join(' · ')}
@@ -94,7 +94,7 @@ export function ResultMetrics({
                 <p className="display text-[clamp(1.5rem,5vw,2.25rem)] leading-none tabular text-bone">
                   {metric.value}
                 </p>
-                <p className="mt-2 text-[0.625rem] uppercase tracking-wider2 text-bone-muted">
+                <p className="mt-2 text-[0.6875rem] text-bone-muted">
                   {metric.metric}
                 </p>
                 {metric.tone ? (
@@ -109,7 +109,7 @@ export function ResultMetrics({
         {/* --------------------------------------------------- case study card */}
         <article className="card mt-3 overflow-hidden p-5 sm:p-7" data-reveal>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-pill border border-white/10 px-2.5 py-1 text-[0.5625rem] uppercase tracking-wider2 text-bone-muted">
+            <span className="inline-flex items-center gap-1.5 rounded-pill border border-white/10 px-2.5 py-1 text-[0.6875rem] text-bone-muted">
               <span className="h-1 w-1 rounded-full bg-banana" />
               Case study
             </span>
@@ -140,14 +140,14 @@ export function ResultMetrics({
               .filter(([, value]) => value && value.trim() !== '')
               .map(([label, value]) => (
                 <div key={label}>
-                  <dt className="text-[0.5625rem] uppercase tracking-wider3 text-banana/80">{label}</dt>
+                  <dt className="text-[0.5625rem] text-bone-muted text-banana/80">{label}</dt>
                   <dd className="mt-1 text-[0.8125rem] leading-relaxed text-bone-soft">{value}</dd>
                 </div>
               ))}
           </dl>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-5">
-            <p className="text-[0.625rem] uppercase tracking-wider2 text-bone-muted/60">
+            <p className="text-[0.6875rem] text-bone-muted/60">
               Client-reported · no figures are modelled or estimated
             </p>
             <a href="#inquiry" className="btn btn-sm bg-banana text-ink hover:bg-banana-light">

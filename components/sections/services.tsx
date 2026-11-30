@@ -26,6 +26,7 @@ export function Services({
     <section id="services" className="section">
       <div className="shell">
         <SectionHeading
+          align="center"
           index={index}
           eyebrow={content.eyebrow || 'Production Formats'}
           heading={content.heading || 'Formats'}
@@ -83,7 +84,7 @@ export function Services({
                   {service.formats.map((format) => (
                     <li
                       key={format}
-                      className="rounded-full border border-[color:var(--rule)] px-2.5 py-1 text-[0.625rem] uppercase tracking-wider2 text-bone-dim"
+                      className="rounded-full border border-[color:var(--rule)] px-2.5 py-1 text-[0.625rem]  text-bone-dim"
                     >
                       {format}
                     </li>
@@ -104,7 +105,7 @@ export function Services({
 
               <a
                 href="#inquiry"
-                className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[0.6875rem] font-semibold uppercase tracking-wider2 text-bone-dim transition-colors hover:text-bone"
+                className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[0.6875rem] font-semibold  text-bone-dim transition-colors hover:text-bone"
               >
                 {content.itemCtaLabel || 'Discuss this format'}
                 <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

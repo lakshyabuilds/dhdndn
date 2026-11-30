@@ -82,14 +82,23 @@ export function Inquiry({
   return (
     <section id="inquiry" className="section scroll-mt-24">
       <div className="shell">
-        <SectionHeading
-          index={index}
-          eyebrow={content.eyebrow || 'Project Inquiry'}
-          heading={content.heading || 'Start a project'}
-          description={content.description}
-        />
-
+        {/*
+          Their layout: a very large statement on the left, the form card on
+          the right. The size of "Let's talk" does the persuasion; the form
+          only has to not get in the way.
+        */}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-4" data-reveal>
+            <h2 className="display-xl text-balance text-bone">
+              {content.heading || "Let's talk"}
+            </h2>
+            {content.description ? (
+              <p className="mt-4 max-w-sm text-[0.9375rem] leading-relaxed text-bone-muted">
+                {content.description}
+              </p>
+            ) : null}
+          </div>
+
           {/* ---------------------------------------------------------- form */}
           <form
             onSubmit={onSubmit}
@@ -141,7 +150,7 @@ export function Inquiry({
               <div>
                 <label
                   htmlFor="inquiry-budget"
-                  className="mb-2 block text-[0.625rem] uppercase tracking-wider2 text-bone-muted"
+                  className="mb-2 block text-[0.6875rem] text-bone-muted"
                 >
                   Approximate budget
                 </label>
@@ -173,7 +182,7 @@ export function Inquiry({
             <div className="mt-5">
               <label
                 htmlFor="inquiry-description"
-                className="mb-2 block text-[0.625rem] uppercase tracking-wider2 text-bone-muted"
+                className="mb-2 block text-[0.6875rem] text-bone-muted"
               >
                 Project description <span className="text-bone/50">*</span>
               </label>
@@ -244,7 +253,7 @@ export function Inquiry({
                   className="group flex items-center justify-between gap-3 border-b border-[color:var(--rule)] py-3 transition-colors hover:text-white"
                 >
                   <span>
-                    <span className="block text-[0.5625rem] uppercase tracking-wider2 text-bone-muted">
+                    <span className="block text-[0.6875rem] text-bone-muted">
                       WhatsApp
                     </span>
                     <span className="mt-0.5 block text-sm text-bone">
@@ -261,7 +270,7 @@ export function Inquiry({
                   className="group flex items-center justify-between gap-3 py-3 transition-colors hover:text-white"
                 >
                   <span className="min-w-0">
-                    <span className="block text-[0.5625rem] uppercase tracking-wider2 text-bone-muted">
+                    <span className="block text-[0.6875rem] text-bone-muted">
                       Email
                     </span>
                     <span className="mt-0.5 block truncate text-sm text-bone">
@@ -322,7 +331,7 @@ function FieldText({
   const id = `inquiry-${label.toLowerCase().replace(/[^a-z]+/g, '-')}`;
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-[0.625rem] uppercase tracking-wider2 text-bone-muted">
+      <label htmlFor={id} className="mb-2 block text-[0.6875rem] text-bone-muted">
         {label} {required ? <span className="text-bone/50">*</span> : null}
       </label>
       <input
@@ -356,7 +365,7 @@ function FieldSelect({
   const id = `inquiry-${label.toLowerCase().replace(/[^a-z]+/g, '-')}`;
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-[0.625rem] uppercase tracking-wider2 text-bone-muted">
+      <label htmlFor={id} className="mb-2 block text-[0.6875rem] text-bone-muted">
         {label}
       </label>
       <div className="relative">

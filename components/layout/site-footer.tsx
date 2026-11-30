@@ -1,12 +1,16 @@
-import { ArrowUpRight, Mail } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 import { InstagramIcon, LinkedInIcon, YouTubeIcon } from '@/components/ui/brand-icons';
 
-import { displayUrl, formatPhone, mailtoLink, whatsappLink } from '@/lib/contact';
+import { formatPhone, mailtoLink, whatsappLink } from '@/lib/contact';
 import type { SiteSettings } from '@/lib/types';
 
 /**
- * Footer.
+ * Footer, to their reference.
+ *
+ * Their footer is one slim bar, not a sitemap: social pills on the left,
+ * copyright on the right, everything on one line on desktop. It closes the
+ * page instead of starting a second one.
  *
  * Deliberately contains NO link to the CMS — Pages CMS lives at
  * app.pagescms.org and is reached with GitHub authentication only.
@@ -15,7 +19,6 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
   const year = new Date().getFullYear();
   const brand = settings.brandName || 'Techiral';
   const wa = whatsappLink(settings.whatsappNumber, `Hi ${brand}, I'd like to discuss a commercial.`);
-  const mail = mailtoLink(settings.emailAddress, `Project inquiry — ${brand} website`);
 
   const socials = [
     settings.instagramUrl
@@ -32,117 +35,59 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
     ...(settings.otherSocialLinks ?? [])
       .filter((link) => !/linkedin/i.test(link.label))
       .map((link) => ({ label: link.label, href: link.url, icon: ArrowUpRight })),
-  ].filter(Boolean) as { label: string; href: string; icon: React.ComponentType<{ className?: string }> }[];
+  ].filter(Boolean) as {
+    label: string;
+    href: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }[];
 
   return (
-    <footer className="relative overflow-hidden border-t border-[color:var(--rule)] bg-ink-950">
-      {/* Oversized wordmark — the sign-off frame. */}
-      <div className="shell pt-16 sm:pt-20">
-        <div className="flex flex-col gap-10 pb-12 lg:flex-row lg:justify-between lg:gap-16">
-          <div className="max-w-sm">
-            <a href="/" className="display text-[2rem] leading-none text-bone">
-              {brand}
-            </a>
-            {settings.tagline ? (
-              <p className="mt-1.5 flex items-center gap-2 text-[0.625rem] uppercase tracking-wider3 text-bone-muted">
-                <span className="h-1 w-1 bg-banana" />
-                {settings.tagline}
-              </p>
-            ) : null}
-            {settings.footerDescription ? (
-              <p className="mt-6 text-sm leading-relaxed text-bone-muted">
-                {settings.footerDescription}
-              </p>
-            ) : null}
-          </div>
-
-          <div className="grid grid-cols-2 gap-8 sm:gap-14">
-            <div>
-              <h3 className="eyebrow mb-4">Contact</h3>
-              <ul className="space-y-3 text-sm">
-                {wa ? (
-                  <li>
-                    <a
-                      href={wa}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-bone-dim transition-colors hover:text-banana"
-                    >
-                      <span className="h-3.5 w-3.5 rounded-full border border-current" aria-hidden />
-                      {formatPhone(settings.whatsappNumber)}
-                    </a>
-                  </li>
-                ) : null}
-                {mail ? (
-                  <li>
-                    <a
-                      href={mail}
-                      className="inline-flex items-center gap-2 break-all text-bone-dim transition-colors hover:text-bone"
-                    >
-                      <Mail className="h-3.5 w-3.5 shrink-0" />
-                      {settings.emailAddress}
-                    </a>
-                  </li>
-                ) : null}
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="eyebrow mb-4">Studio</h3>
-              <ul className="space-y-3 text-sm">
-                {socials.map((social) => (
-                  <li key={social.label}>
-                    <a
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-bone-dim transition-colors hover:text-banana"
-                    >
-                      <social.icon className="h-3.5 w-3.5" />
-                      {social.label}
-                    </a>
-                  </li>
-                ))}
-                <li>
-                  <a
-                    href="#inquiry"
-                    className="inline-flex items-center gap-2 text-bone-dim transition-colors hover:text-bone"
-                  >
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                    Start a project
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        {/* Giant wordmark strip */}
-        <div className="pointer-events-none select-none overflow-hidden border-t border-[color:var(--rule)] pt-6">
-          <p className="display whitespace-nowrap text-[clamp(3.2rem,15vw,13rem)] leading-[0.8] text-bone/[0.055]">
-            {brand}
-          </p>
-        </div>
-      </div>
-
-      <div className="shell flex flex-col gap-3 py-6 text-[0.6875rem] text-bone-muted sm:flex-row sm:items-center sm:justify-between">
-        <p>
-          © {year} {brand}. All rights reserved.
-          {settings.founderName ? ` Directed by ${settings.founderName}.` : ''}
-        </p>
-        <p className="tabular">
-          {displayUrl(settings.youtubeUrl) ? (
+    <footer className="border-t border-white/[0.07] bg-ink-950">
+      <div className="shell flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:py-8">
+        {/* -------------------------------------------------- social pills */}
+        <div className="flex flex-wrap items-center gap-2">
+          {socials.map((social) => (
             <a
-              href={settings.youtubeUrl}
+              key={social.label}
+              href={social.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="transition-colors hover:text-bone"
+              className="inline-flex items-center gap-2 rounded-pill border border-white/[0.12] px-3.5 py-2 text-[0.75rem] font-medium text-bone-dim transition-colors duration-300 hover:border-white/30 hover:text-bone"
             >
-              {displayUrl(settings.youtubeUrl)}
+              <social.icon className="h-3.5 w-3.5" />
+              {social.label}
+              <ArrowUpRight className="h-3 w-3 text-bone-muted" />
             </a>
-          ) : (
-            <span className="uppercase tracking-wider2">AI Commercial Production Studio</span>
-          )}
+          ))}
+
+          {wa ? (
+            <a
+              href={wa}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-pill border border-[color:var(--accent-rule)] px-3.5 py-2 text-[0.75rem] font-medium text-banana transition-colors duration-300 hover:bg-[color:var(--accent-soft)]"
+            >
+              WhatsApp
+              <span className="text-[0.6875rem] text-banana/60">
+                {formatPhone(settings.whatsappNumber)}
+              </span>
+            </a>
+          ) : null}
+
+          {settings.emailAddress && mailtoLink(settings.emailAddress, `Project inquiry — ${brand} website`) ? (
+            <a
+              href={mailtoLink(settings.emailAddress, `Project inquiry — ${brand} website`)!}
+              className="inline-flex items-center gap-2 rounded-pill border border-white/[0.12] px-3.5 py-2 text-[0.75rem] font-medium text-bone-dim transition-colors duration-300 hover:border-white/30 hover:text-bone"
+            >
+              Email
+            </a>
+          ) : null}
+        </div>
+
+        {/* ------------------------------------------------------ copyright */}
+        <p className="shrink-0 text-[0.75rem] text-bone-muted/70">
+          © {year} {brand}
+          {settings.tagline ? ` — ${settings.tagline}` : ''}
         </p>
       </div>
     </footer>

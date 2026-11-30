@@ -1,16 +1,23 @@
 /**
- * Shared editorial section header:
- *   [index]  EYEBROW                                heading
+ * Section header, to their reference.
  *
- * The index number and hairline give the page its production-slate rhythm
- * without adding decoration.
+ * Their pattern, which I am matching exactly:
+ *
+ *            Our work                        <- small muted label, centered
+ *
+ *      Creatives built around                 <- large sentence-case headline
+ *      one buyer pain point.                     (two lines, centered, tight)
+ *
+ *           Supporting line.                  <- muted, centered, max ~52ch
+ *
+ * Centered, stacked, no index numbers, no hairline rules, no uppercase
+ * tracked-out labels. The restraint is the design.
  */
 export function SectionHeading({
-  index,
   eyebrow,
   heading,
   description,
-  align = 'left',
+  align = 'center',
   action,
   className = '',
 }: {
@@ -25,38 +32,32 @@ export function SectionHeading({
   const centered = align === 'center';
 
   return (
-    <div
-      className={`section-head ${centered ? 'items-center text-center' : ''} ${className}`}
-    >
-      <div className="flex w-full flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className={`max-w-2xl ${centered ? 'mx-auto' : ''}`}>
-          <div
-            className={`mb-5 flex items-center gap-3 ${centered ? 'justify-center' : ''}`}
+    <div className={`mb-10 sm:mb-14 ${centered ? 'text-center' : ''} ${className}`}>
+      <div className={centered ? 'mx-auto max-w-3xl' : 'max-w-3xl'}>
+        {eyebrow ? (
+          <p className="text-[0.8125rem] font-medium tracking-wide text-bone-muted/80">
+            {eyebrow}
+          </p>
+        ) : null}
+
+        {heading ? (
+          <h2 className={`${eyebrow ? 'mt-3.5' : ''} display-lg text-balance text-bone`}>
+            {heading}
+          </h2>
+        ) : null}
+
+        {description ? (
+          <p
+            className={`mt-4 text-[0.9375rem] leading-relaxed text-bone-muted sm:text-base ${
+              centered ? 'mx-auto max-w-xl' : 'max-w-xl'
+            }`}
           >
-            {index ? (
-              <span className="tabular text-[0.625rem] font-semibold tracking-wider2 text-banana">
-                {index}
-              </span>
-            ) : null}
-            {index && eyebrow ? <span className="accent-rule" /> : null}
-            {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
-          </div>
-
-          {heading ? (
-            <h2 className="display-lg max-w-[18ch] text-balance text-bone">{heading}</h2>
-          ) : null}
-        </div>
-
-        {action && !centered ? <div className="shrink-0 sm:pt-2">{action}</div> : null}
+            {description}
+          </p>
+        ) : null}
       </div>
 
-      {description ? (
-        <p className={`body-copy max-w-xl ${centered ? 'mx-auto' : ''}`}>{description}</p>
-      ) : (
-        <span className="rule-fade mt-1 block w-full max-w-xl" aria-hidden />
-      )}
-
-      {action && centered ? <div className="mt-2">{action}</div> : null}
+      {action ? <div className={`mt-6 ${centered ? 'flex justify-center' : ''}`}>{action}</div> : null}
     </div>
   );
 }

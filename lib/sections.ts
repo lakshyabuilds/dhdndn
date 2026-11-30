@@ -61,6 +61,8 @@ export function sectionWillRender(key: SectionKey, site: Site): boolean {
     case 'results':
       // Only renders when a published project carries a real, non-empty metric.
       return projects.some((project) => project.campaignResults.some((m) => m.value.trim() !== ''));
+    case 'audience':
+      return home.audience.items.length > 0;
     case 'problem':
       return Boolean(home.problem.heading) || home.problem.costs.length > 0;
     case 'work':
