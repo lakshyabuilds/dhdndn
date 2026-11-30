@@ -83,20 +83,33 @@ export function SiteHeader({
           >
             {settings.logo ? (
               <>
+                {/* An upright or square mark is a badge next to the wordmark;
+                    a wide horizontal lockup replaces it. Told apart by the
+                    intrinsic ratio, so one CMS slot serves both. */}
                 <SmartImage
                   src={settings.logoMobile || settings.logo}
                   alt={settings.logoAlt || brand}
-                  className={`${settings.logoMobile ? 'h-7 w-auto sm:hidden' : 'hidden'} `}
+                  className={`${settings.logoMobile ? 'h-8 w-6 sm:hidden' : 'hidden'} shrink-0`}
                   imgClassName="object-contain object-left"
                   priority
                 />
                 <SmartImage
                   src={settings.logo}
                   alt={settings.logoAlt || brand}
-                  className={`${settings.logoMobile ? 'hidden sm:block' : 'block'} h-8 w-auto max-w-[11rem]`}
+                  className={`${settings.logoMobile ? 'hidden sm:block' : 'block'} h-9 w-7 max-w-[11rem] shrink-0`}
                   imgClassName="object-contain object-left"
                   priority
                 />
+                <span className="flex items-baseline gap-2">
+                  <span className="display text-[1.4rem] leading-none tracking-[0.02em] text-bone transition-colors group-hover:text-white">
+                    {brand}
+                  </span>
+                  <span className="hidden text-[0.5625rem] font-medium text-bone-muted sm:block">
+                    AI Commercial
+                    <br />
+                    Production
+                  </span>
+                </span>
               </>
             ) : (
               <span className="flex items-baseline gap-2">

@@ -114,8 +114,8 @@
     "eyebrow": "Showreel",
     "heading": "A studio reel, not a demo clip.",
     "description": "Every frame was directed for a brand objective — performance, launch, or awareness. The reel opens only when you ask it to.",
-    "thumbnail": "/uploads/w5.webp",
-    "thumbnailMobile": "/uploads/w5.webp",
+    "thumbnail": null,
+    "thumbnailMobile": null,
     "caption": "Studio showreel · 16:9",
     "meta": [
       {
