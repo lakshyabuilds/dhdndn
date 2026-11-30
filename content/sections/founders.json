@@ -1,0 +1,9 @@
+{
+  "label": "About us",
+  "enabled": true,
+  "order": 50,
+  "eyebrow": "About us",
+  "heading": "Meet the founders.",
+  "description": "We're absolutely crazy about what we do.",
+  "spacing": "loose"
+}

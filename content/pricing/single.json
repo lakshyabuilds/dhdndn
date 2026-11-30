@@ -1,0 +1,19 @@
+{
+  "tag": "Single",
+  "name": "AI Video",
+  "price": "",
+  "previousPrice": "",
+  "currency": "Quoted per brief",
+  "note": "per video",
+  "features": [
+    "Idea and script",
+    "AI video up to 1 minute",
+    "Professional sound",
+    "Two revision rounds"
+  ],
+  "ctaLabel": "Order a video",
+  "ctaHref": "#contact",
+  "featured": false,
+  "published": true,
+  "displayOrder": 10
+}

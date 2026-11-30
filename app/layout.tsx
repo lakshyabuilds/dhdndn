@@ -1,24 +1,17 @@
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 
-import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/manrope';
 import './globals.css';
 
-import { SiteFooter } from '@/components/layout/site-footer';
-import { SiteHeader } from '@/components/layout/site-header';
-import { MobileCtaBar } from '@/components/layout/mobile-cta-bar';
 import { RevealObserver } from '@/components/ui/reveal-observer';
-import { StructuredData } from '@/components/seo/structured-data';
-import { getSettings, getSiteData } from '@/lib/content';
+import { getSettings } from '@/lib/content';
 
-/**
- * Only used to make image paths absolute during a local build. In production
- * the owner sets the real domain in Pages CMS → Website Settings, and that
- * value always wins. Never guess a deploy domain here.
- */
+/** Only to make image paths absolute during a local build. */
 const FALLBACK_ORIGIN = 'http://localhost:3000';
 
 export const viewport: Viewport = {
-  themeColor: '#08080a',
+  themeColor: '#000000',
   colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
@@ -27,76 +20,72 @@ export const viewport: Viewport = {
 
 export function generateMetadata(): Metadata {
   const settings = getSettings();
-
-  const siteName = settings.brandName || 'Techiral';
-  const title = settings.seoTitle || `${siteName} — AI Commercial Production Studio`;
-  const description =
-    settings.seoDescription ||
-    'Professionally directed AI video advertisements, produced by Techiral.';
-  const ogImage = settings.ogImage || settings.heroBackgroundPoster || undefined;
-
-  const siteUrl =
+  const origin =
     settings.siteUrl && /^https?:\/\//i.test(settings.siteUrl)
       ? settings.siteUrl.replace(/\/$/, '')
       : FALLBACK_ORIGIN;
 
   return {
-    metadataBase: new URL(siteUrl),
-    title: { default: title, template: `%s — ${siteName}` },
-    description,
-    applicationName: siteName,
-    authors: settings.founderName ? [{ name: settings.founderName }] : undefined,
-    creator: siteName,
-    generator: 'Next.js',
+    metadataBase: new URL(origin),
+    title: settings.seoTitle,
+    description: settings.seoDescription,
+    applicationName: settings.siteName,
     alternates: { canonical: '/' },
     openGraph: {
       type: 'website',
-      siteName,
-      title,
-      description,
+      siteName: settings.siteName,
+      title: settings.seoTitle,
+      description: settings.seoDescription,
       url: '/',
-      locale: 'en_US',
-      images: ogImage ? [{ url: ogImage, alt: siteName }] : undefined,
+      images: settings.ogImage ? [{ url: settings.ogImage, alt: settings.siteName }] : undefined,
     },
     twitter: {
       card: 'summary_large_image',
-      title,
-      description,
-      images: ogImage ? [ogImage] : undefined,
+      title: settings.seoTitle,
+      description: settings.seoDescription,
+      images: settings.ogImage ? [settings.ogImage] : undefined,
     },
     robots: { index: true, follow: true },
-    icons: settings.favicon
-      ? {
-          icon: [{ url: settings.favicon }],
-          shortcut: settings.favicon,
-          apple: settings.favicon,
-        }
-      : undefined,
+    icons: settings.favicon ? { icon: [{ url: settings.favicon }] } : undefined,
   };
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const data = getSiteData();
+  const settings = getSettings();
 
   return (
-    <html lang="en">
-      <body className="min-h-svh">
+    <html lang="en" dir="ltr">
+      <body>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-pill focus:bg-banana focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-ink"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[200] focus:rounded-pill focus:bg-banana focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-banana-ink"
         >
           Skip to content
         </a>
 
-        <SiteHeader settings={data.settings} />
+        <style
+          // Design tokens are CMS values. Emitted as custom properties so a
+          // colour or radius change in the CMS takes effect everywhere at once.
+          dangerouslySetInnerHTML={{
+            __html: `:root{--accent:${settings.design.accent};--accent-bright:${settings.design.accentBright};--accent-deep:${settings.design.accentDeep};--on-accent:${settings.design.onAccent};--radius-card:${settings.design.radiusCard};--radius-panel:${settings.design.radiusPanel};--radius-pill:${settings.design.radiusButton};}`,
+          }}
+        />
 
-        <main id="main">{children}</main>
+        <div id="main">{children}</div>
 
-        <SiteFooter settings={data.settings} />
-
-        <MobileCtaBar settings={data.settings} />
         <RevealObserver />
-        <StructuredData settings={data.settings} projects={data.projects} />
+
+        <Script id="org-schema" type="application/ld+json" strategy="afterInteractive">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'ProfessionalService',
+            name: settings.siteName,
+            description: settings.seoDescription,
+            url: settings.siteUrl || undefined,
+            areaServed: 'Worldwide',
+            knowsAbout: ['AI video advertising', 'UGC advertising', 'Product video'],
+          })}
+        </Script>
       </body>
     </html>
   );

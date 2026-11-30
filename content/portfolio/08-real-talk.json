@@ -1,0 +1,18 @@
+{
+  "title": "Real Talk",
+  "client": "Avatars",
+  "category": "cinematic",
+  "summary": "To-camera performance, shot outdoors.",
+  "thumbnail": "/media/portfolio/p8.webp",
+  "poster": "",
+  "videoUrl": "",
+  "duration": "",
+  "aspect": "16:9",
+  "badges": [],
+  "focusX": 50,
+  "focusY": 50,
+  "alt": "Real Talk",
+  "featured": true,
+  "published": true,
+  "displayOrder": 80
+}

@@ -1,329 +1,252 @@
-/**
- * Content types.
- *
- * Every field is optional-tolerant at the boundary and normalised in
- * lib/content.ts, so a half-filled CMS entry never breaks the build and never
- * renders a half-filled section. The rule throughout: a section either has
- * everything it needs to be credible, or it does not render.
- */
+/** Content types. Every field is normalised in lib/content.ts. */
 
-export type Metric = {
-  value: string;
-  label: string;
-  tone?: 'accent' | 'quiet';
-};
-
-export type CampaignResult = {
-  value: string;
-  metric: string;
-  tone?: 'accent' | 'quiet';
-};
-
-export type StripTile = {
-  image: string;
-  label: string;
-  href: string;
-};
-
-export type TestimonialFormat = 'text' | 'screenshot' | 'video';
-
-export type Testimonial = {
+export type Category = {
   slug: string;
-  quote: string;
   name: string;
-  role: string;
-  company: string;
-  avatar: string;
-  format: TestimonialFormat;
-  screenshot: string;
-  videoUrl: string;
-  rating: number;
-  projectSlug: string;
+  description: string;
   published: boolean;
   displayOrder: number;
 };
 
-export type Project = {
+export type Stat = { value: string; label: string; accent: boolean };
+
+export type PortfolioItem = {
   slug: string;
   title: string;
   client: string;
   category: string;
   summary: string;
+  thumbnail: string;
+  poster: string;
+  videoUrl: string;
+  duration: string;
+  aspect: string;
+  badges: string[];
+  focusX: number;
+  focusY: number;
+  alt: string;
+  featured: boolean;
+  published: boolean;
+  displayOrder: number;
+};
 
-  /* Case study, in the order a buyer reads it. */
+export type CaseStudy = {
+  slug: string;
+  title: string;
+  client: string;
+  category: string;
+  description: string;
+  poster: string;
+  videoUrl: string;
+  duration: string;
   brief: string;
   challenge: string;
   made: string;
   result: string;
-
-  /* Only ever populated with numbers the client confirmed. Empty is fine:
-     an empty list renders no badge and hides the results block. */
-  campaignResults: CampaignResult[];
-
-  thumbnail: string;
-  thumbnailMobile: string;
-  videoUrl: string;
-  aspect: string;
-
-  featured: boolean;
+  conclusion: string;
   published: boolean;
   displayOrder: number;
+};
 
-  services: string[];
-  year: string;
-  credits: string;
+export type Founder = {
+  slug: string;
+  name: string;
+  role: string;
+  portrait: string;
+  portraitMobile: string;
+  focusX: number;
+  focusY: number;
+  alt: string;
+  quote: string;
+  instagram: string;
+  linkedin: string;
+  stats: Stat[];
+  published: boolean;
+  displayOrder: number;
 };
 
 export type Service = {
   slug: string;
   title: string;
   description: string;
-  image: string;
+  bullets: string[];
   icon: string;
-  includes: string[];
-  turnaround: string;
+  image: string;
   published: boolean;
   displayOrder: number;
 };
 
-export type ProcessStep = {
+export type AdditionalService = {
+  slug: string;
+  label: string;
+  published: boolean;
+  displayOrder: number;
+};
+
+export type WorkflowStep = {
+  slug: string;
+  number: string;
+  title: string;
+  description: string;
+  published: boolean;
+  displayOrder: number;
+};
+
+export type PricingPlan = {
+  slug: string;
+  tag: string;
+  name: string;
+  price: string;
+  previousPrice: string;
+  currency: string;
+  note: string;
+  features: string[];
+  ctaLabel: string;
+  ctaHref: string;
+  featured: boolean;
+  published: boolean;
+  displayOrder: number;
+};
+
+export type Industry = {
   slug: string;
   title: string;
   description: string;
-  detail: string;
-  image: string;
-  stepNumber: number;
+  icon: string;
   published: boolean;
   displayOrder: number;
 };
 
-export type PricingTier = {
+export type PipelineTool = {
   slug: string;
   name: string;
-  price: string;
-  priceNote: string;
-  description: string;
-  features: string[];
-  featured: boolean;
-  ctaLabel: string;
-  ctaHref: string;
   published: boolean;
   displayOrder: number;
 };
 
-export type FaqItem = {
+export type Testimonial = {
+  slug: string;
+  quote: string;
+  name: string;
+  company: string;
+  platform: string;
+  category: string;
+  logo: string;
+  published: boolean;
+  displayOrder: number;
+};
+
+export type Faq = {
+  slug: string;
   question: string;
   answer: string;
+  category: string;
+  published: boolean;
+  displayOrder: number;
 };
 
-export type NavLink = {
-  label: string;
-  href: string;
+export type NavLink = { label: string; href: string };
+export type SocialLink = { label: string; href: string };
+
+/* ------------------------------------------------------------- settings */
+
+export type DesignSettings = {
+  accent: string;
+  accentBright: string;
+  accentDeep: string;
+  onAccent: string;
+  background: string;
+  surface: string;
+  surfaceRaised: string;
+  border: string;
+  radiusCard: string;
+  radiusPanel: string;
+  radiusButton: string;
 };
 
-export type SocialLink = {
+export type SectionSetting = {
+  key: string;
   label: string;
-  href: string;
-  icon: string;
+  enabled: boolean;
+  order: number;
+  eyebrow: string;
+  heading: string;
+  description: string;
+  spacing: 'tight' | 'normal' | 'loose';
 };
 
 export type SiteSettings = {
-  brandName: string;
+  siteName: string;
+  brandMark: string;
   logo: string;
-  logoMobile: string;
   logoAlt: string;
   favicon: string;
+  description: string;
   siteUrl: string;
   seoTitle: string;
   seoDescription: string;
   ogImage: string;
-  tagline: string;
 
-  heroHeadline: string;
-  heroSupportingText: string;
-  heroButtonText: string;
-  heroButtonDestination: string;
-  heroBackgroundPoster: string;
-  heroBackgroundPosterMobile: string;
-  heroVideoUrl: string;
+  heroHeading: string;
+  heroParagraph: string;
+  heroCtaLabel: string;
+  heroCtaHref: string;
+  heroCollage: string[];
+  heroOverlay: number;
 
-  founderName: string;
-  founderRole: string;
-  founderPhotograph: string;
-  founderBio: string;
+  resultsHeading: string;
+  resultsHighlight: string;
+  resultsEyebrow: string;
+  mainStatValue: string;
+  mainStatLabel: string;
+  resultsCaption: string;
+  resultsQuote: string;
+  resultsAttribution: string;
+
+  workflowVideoUrl: string;
+  workflowPoster: string;
+  workflowSoundLabel: string;
+
+  contactHeading: string;
+  contactParagraph: string;
+  contactNameLabel: string;
+  contactNamePlaceholder: string;
+  contactEmailLabel: string;
+  contactEmailPlaceholder: string;
+  contactMessageLabel: string;
+  contactMessagePlaceholder: string;
+  contactSubmitLabel: string;
+  contactSuccessMessage: string;
+  contactErrorMessage: string;
 
   email: string;
   phone: string;
   whatsapp: string;
   location: string;
-  responseTime: string;
 
-  socialLinks: SocialLink[];
-  otherSocialLinks: SocialLink[];
+  footerDescription: string;
+  copyright: string;
+
   navLinks: NavLink[];
-  footerNote: string;
+  socialLinks: SocialLink[];
 
-  showreelUrl: string;
-  showreelThumbnail: string;
-};
-
-export type Hero = {
-  eyebrow: string;
-  hook: string;
-  headline: string;
-  subheadline: string;
-  backgroundMotion: 'still' | 'loop' | 'idle';
-  backgroundLoop: string;
-  poster: string;
-  videoUrl: string;
-  trustLine: string;
-  primaryCta: { label: string; enabled: boolean };
-  strip: StripTile[];
-};
-
-export type Work = {
-  eyebrow: string;
-  heading: string;
-  description: string;
-  limit: number;
-};
-
-export type Results = {
-  eyebrow: string;
-  heading: string;
-  description: string;
-  headlineMetric: Metric | null;
-  metrics: Metric[];
-};
-
-export type Problem = {
-  eyebrow: string;
-  heading: string;
-  description: string;
-  costs: { title: string; description: string }[];
-};
-
-export type ServicesSection = {
-  eyebrow: string;
-  heading: string;
-  description: string;
-};
-
-export type ProcessSection = {
-  eyebrow: string;
-  heading: string;
-  description: string;
-};
-
-export type Audience = {
-  eyebrow: string;
-  heading: string;
-  description: string;
-  items: { title: string; description: string; outcome: string }[];
-};
-
-export type Showreel = {
-  eyebrow: string;
-  heading: string;
-  description: string;
-  videoUrl: string;
-  thumbnail: string;
-  thumbnailMobile: string;
-  caption: string;
-  meta: { label: string; value: string }[];
-};
-
-export type BeforeAfter = {
-  eyebrow: string;
-  heading: string;
-  description: string;
-  beforeImage: string;
-  afterImage: string;
-  beforeLabel: string;
-  afterLabel: string;
-  caption: string;
-};
-
-export type WhyTechiral = {
-  eyebrow: string;
-  heading: string;
-  description: string;
-  studioNote: string;
-  items: { title: string; description: string; icon: string }[];
-};
-
-export type PerceivedValue = {
-  eyebrow: string;
-  heading: string;
-  description: string;
-  items: { label: string; title: string; description: string }[];
-};
-
-export type Testimonials = {
-  eyebrow: string;
-  heading: string;
-  description: string;
-};
-
-export type Pricing = {
-  eyebrow: string;
-  heading: string;
-  description: string;
-  note: string;
-  faqLinkLabel: string;
-};
-
-export type Founder = {
-  eyebrow: string;
-  heading: string;
-  description: string;
-  quote: string;
-  stats: { value: string; label: string }[];
-};
-
-export type Inquiry = {
-  eyebrow: string;
-  heading: string;
-  description: string;
-  bullets: string[];
-  formAction: string;
-  formNote: string;
-  successMessage: string;
-};
-
-export type Faq = {
-  eyebrow: string;
-  heading: string;
-  description: string;
-  items: FaqItem[];
-};
-
-export type FinalCta = {
-  eyebrow: string;
-  heading: string;
-  description: string;
-  primaryLabel: string;
-  primaryHref: string;
-  secondaryLabel: string;
-  secondaryHref: string;
+  design: DesignSettings;
 };
 
 export type HomeContent = {
-  hero: Hero;
-  work: Work;
-  results: Results;
-  problem: Problem;
-  services: ServicesSection;
-  audience: Audience;
-  process: ProcessSection;
-  showreel: Showreel;
-  beforeAfter: BeforeAfter;
-  whyTechiral: WhyTechiral;
-  perceivedValue: PerceivedValue;
-  testimonials: Testimonials;
-  pricing: Pricing;
-  founder: Founder;
-  inquiry: Inquiry;
-  faq: Faq;
-  finalCta: FinalCta;
+  settings: SiteSettings;
+  sections: SectionSetting[];
+  categories: Category[];
+  portfolio: PortfolioItem[];
+  caseStudies: CaseStudy[];
+  founders: Founder[];
+  services: Service[];
+  additionalServices: AdditionalService[];
+  workflow: WorkflowStep[];
+  pricing: PricingPlan[];
+  industries: Industry[];
+  pipeline: PipelineTool[];
+  testimonials: Testimonial[];
+  faqs: Faq[];
+  resultsStats: Stat[];
 };

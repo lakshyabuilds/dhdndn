@@ -1,94 +1,104 @@
 import { Check } from 'lucide-react';
 
-import { SectionHeading } from '@/components/sections/section-heading';
-import type { Pricing, PricingTier } from '@/lib/types';
+import { SectionHead } from '@/components/sections/section-head';
+import type { PricingPlan, SectionSetting } from '@/lib/types';
 
 /**
  * Pricing.
  *
- * Visible numbers, no "contact us to find out" theatre. A buyer who cannot
- * budget for you has already left; showing the range filters for people who
- * can. No countdown, no struck-through anchor, no scarcity badge.
+ * Three stacked cards. The featured plan is the only one with a filled CTA and
+ * a banana edge — one clear choice, not three equal buttons competing.
+ *
+ * Deliberately absent: countdowns, struck-through "was" prices and urgency
+ * badges. The previous price field exists in the CMS for a genuine discount,
+ * but nothing is invented to fill it.
  */
-export function PricingSection({
-  content,
-  tiers,
+export function Pricing({
+  section,
+  plans,
 }: {
-  content: Pricing;
-  tiers: PricingTier[];
+  section?: SectionSetting;
+  plans: PricingPlan[];
 }) {
-  if (tiers.length === 0) return null;
+  if (plans.length === 0) return null;
 
   return (
-    <section id="pricing" className="section">
-      <div className="shell">
-        <SectionHeading
-          eyebrow={content.eyebrow || 'Pricing'}
-          heading={content.heading || 'What it costs.'}
-          description={content.description}
-        />
+    <section id="pricing" className="">
+      <SectionHead
+        eyebrow={section?.eyebrow || 'Pricing'}
+        heading={section?.heading || 'Start with one video. Stay if you love it.'}
+        description={section?.description}
+        glow
+        glowStrong
+      />
 
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-          {tiers.map((tier, index) => (
-            <article
-              key={tier.slug || tier.name}
-              data-reveal
-              data-reveal-delay={index * 60}
-              className={`relative flex flex-col overflow-hidden rounded-panel p-6 sm:p-7 ${
-                tier.featured
-                  ? 'border border-banana/30 bg-gradient-to-b from-banana/[0.07] to-transparent'
-                  : 'card'
-              }`}
-            >
-              {tier.featured ? (
-                <span className="absolute right-5 top-5 rounded-pill bg-banana px-2.5 py-1 text-[0.5625rem] font-semibold uppercase tracking-wider2 text-ink">
-                  Most chosen
+      <div className="mx-auto mt-8 flex max-w-md flex-col gap-4 px-5 sm:px-0">
+        {plans.map((plan, index) => (
+          <article
+            key={plan.slug}
+            data-reveal
+            data-reveal-delay={index * 50}
+            className={`relative overflow-hidden rounded-panel border p-5 ${
+              plan.featured
+                ? 'border-banana/40 bg-gradient-to-b from-banana/[0.07] to-transparent'
+                : 'border-white/[0.09] bg-base-card'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-3">
+              {plan.tag ? (
+                <span
+                  className={`rounded-pill px-2.5 py-1 text-[0.625rem] font-semibold ${
+                    plan.featured ? 'bg-banana text-banana-ink' : 'border border-white/[0.14] text-text-muted'
+                  }`}
+                >
+                  {plan.tag}
+                </span>
+              ) : (
+                <span />
+              )}
+              {plan.featured ? (
+                <span className="text-[0.625rem] font-medium text-banana">Most chosen</span>
+              ) : null}
+            </div>
+
+            <h3 className="mt-4 text-[1.0625rem] font-bold text-white">{plan.name}</h3>
+
+            <div className="mt-2 flex flex-wrap items-baseline gap-2">
+              {plan.price ? (
+                <span className="display text-[2rem] leading-none text-white">{plan.price}</span>
+              ) : null}
+              {plan.previousPrice ? (
+                <span className="text-[0.9375rem] text-text-dim line-through">
+                  {plan.previousPrice}
                 </span>
               ) : null}
-
-              <h3 className="text-[0.9375rem] font-semibold text-bone">{tier.name}</h3>
-
-              {tier.price ? (
-                <p className="mt-4 display text-[clamp(2rem,5vw,2.75rem)] leading-none text-bone tabular">
-                  {tier.price}
-                </p>
+              {plan.note ? (
+                <span className="text-[0.8125rem] text-text-muted">{plan.note}</span>
               ) : null}
-              {tier.priceNote ? (
-                <p className="mt-2 text-[0.75rem] text-bone-muted">{tier.priceNote}</p>
-              ) : null}
+            </div>
 
-              {tier.description ? (
-                <p className="mt-4 text-[0.8125rem] leading-relaxed text-bone-muted">
-                  {tier.description}
-                </p>
-              ) : null}
+            {plan.features.length > 0 ? (
+              <ul className="mt-5 space-y-3">
+                {plan.features.map((feature) => (
+                  <li
+                    key={feature}
+                    className="flex items-start gap-2.5 border-t border-white/[0.06] pt-3 text-[0.8125rem] leading-relaxed text-white/80 first:border-0 first:pt-0"
+                  >
+                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-banana" strokeWidth={3} aria-hidden />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
 
-              {tier.features.length > 0 ? (
-                <ul className="mt-5 space-y-2.5 border-t border-white/[0.07] pt-5">
-                  {tier.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2.5 text-[0.8125rem] text-bone-dim">
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-banana" strokeWidth={2.5} aria-hidden />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-
-              <a
-                href={tier.ctaHref}
-                className={`mt-6 w-full ${tier.featured ? 'btn bg-banana text-ink hover:bg-banana-light' : 'btn-ghost'}`}
-              >
-                {tier.ctaLabel}
-              </a>
-            </article>
-          ))}
-        </div>
-
-        {content.note ? (
-          <p className="mx-auto mt-6 max-w-2xl text-center text-[0.8125rem] leading-relaxed text-bone-muted">
-            {content.note}
-          </p>
-        ) : null}
+            <a
+              href={plan.ctaHref}
+              className={`mt-5 w-full ${plan.featured ? 'btn-cta' : 'btn-banana-outline'}`}
+            >
+              {plan.ctaLabel}
+            </a>
+          </article>
+        ))}
       </div>
     </section>
   );

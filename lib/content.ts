@@ -1,58 +1,41 @@
 /**
  * Content loader.
  *
- * Reads the JSON that Pages CMS writes to `content/` at BUILD time and
- * normalises it into the types in lib/types.ts.
+ * Reads JSON written by Pages CMS into `content/` at BUILD time.
  *
- * Rules that everything below obeys:
- *  - Never throw. A missing file, an empty folder or a bad field degrades to
- *    empty rather than breaking the build.
- *  - Never invent content. Unknown strings stay empty; the UI has an explicit
- *    empty state for every collection.
- *  - Read synchronously inside Server Components, so the static export contains
- *    real HTML and fetches nothing at runtime.
+ * Rules:
+ *  - never throw; a missing file or bad field degrades to empty
+ *  - never invent content
+ *  - read synchronously in Server Components, so the export contains real HTML
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 
 import type {
-  Audience,
-  ProcessSection,
-  ServicesSection,
-  BeforeAfter,
-  CampaignResult,
+  AdditionalService,
+  CaseStudy,
+  Category,
+  DesignSettings,
   Faq,
-  FaqItem,
-  FinalCta,
   Founder,
-  Hero,
   HomeContent,
-  Inquiry,
-  Metric,
+  Industry,
   NavLink,
-  PerceivedValue,
-  Pricing,
-  PricingTier,
-  Problem,
-  ProcessStep,
-  Project,
-  Results,
+  PipelineTool,
+  PortfolioItem,
+  PricingPlan,
+  SectionSetting,
   Service,
-  Showreel,
   SiteSettings,
   SocialLink,
-  StripTile,
+  Stat,
   Testimonial,
-  Testimonials,
-  WhyTechiral,
-  Work,
+  WorkflowStep,
 } from './types';
 
 const ROOT = process.cwd();
-const CONTENT_DIR = path.join(ROOT, 'content');
-
-/* ------------------------------------------------------------------ helpers */
+const CONTENT = path.join(ROOT, 'content');
 
 type Dict = Record<string, unknown>;
 
@@ -71,7 +54,7 @@ const str = (value: unknown, fallback = ''): string => {
 const clean = (value: unknown, fallback = ''): string => str(value, fallback).trim();
 
 const strArray = (value: unknown): string[] =>
-  Array.isArray(value) ? value.map((entry) => clean(entry)).filter(Boolean) : [];
+  Array.isArray(value) ? value.map((v) => clean(v)).filter(Boolean) : [];
 
 const num = (value: unknown, fallback: number): number => {
   const parsed = typeof value === 'number' ? value : Number(value);
@@ -84,21 +67,21 @@ const bool = (value: unknown, fallback: boolean): boolean =>
 const byOrder = <T extends { displayOrder: number; slug: string }>(a: T, b: T) =>
   a.displayOrder - b.displayOrder || a.slug.localeCompare(b.slug);
 
-function readJson<T>(filePath: string, fallback: T): T {
+function readJson<T>(file: string, fallback: T): T {
   try {
-    if (!fs.existsSync(filePath)) return fallback;
-    const raw = fs.readFileSync(filePath, 'utf8').trim();
+    const full = path.join(CONTENT, file);
+    if (!fs.existsSync(full)) return fallback;
+    const raw = fs.readFileSync(full, 'utf8').trim();
     if (!raw) return fallback;
     return (JSON.parse(raw) ?? fallback) as T;
   } catch (error) {
-    console.warn(`[content] Could not read ${path.relative(ROOT, filePath)}:`, error);
+    console.warn(`[content] could not read ${file}`, error);
     return fallback;
   }
 }
 
-/** Read every *.json in a folder, sorted deterministically. */
 function readCollection(folder: string): Dict[] {
-  const dir = path.join(CONTENT_DIR, folder);
+  const dir = path.join(CONTENT, folder);
   try {
     if (!fs.existsSync(dir)) return [];
     return fs
@@ -106,35 +89,34 @@ function readCollection(folder: string): Dict[] {
       .filter((file) => file.endsWith('.json') && !file.startsWith('.'))
       .sort((a, b) => a.localeCompare(b))
       .map((file): Dict | null => {
-        const data = readJson<unknown>(path.join(dir, file), {});
-        if (!isDict(data)) {
-          console.warn(`[content] ${folder}/${file} is not a JSON object — skipped.`);
-          return null;
-        }
+        const data = readJson<unknown>(`${folder}/${file}`, {});
+        if (!isDict(data)) return null;
         return { ...data, __slug: file.replace(/\.json$/, '') };
       })
       .filter((entry): entry is Dict => entry !== null);
   } catch (error) {
-    console.warn(`[content] Could not read folder ${folder}:`, error);
+    console.warn(`[content] could not read ${folder}`, error);
     return [];
   }
 }
 
-/* ----------------------------------------------------------------- settings */
+/* --------------------------------------------------------------- settings */
 
-function normaliseSocialLinks(value: unknown): SocialLink[] {
-  if (!Array.isArray(value)) return [];
-  return value
-    .map((entry) => {
-      const item = dict(entry);
-      const label = clean(item.label);
-      const href = clean(item.href) || clean(item.url);
-      return label && href ? { label, href, icon: clean(item.icon) } : null;
-    })
-    .filter((entry): entry is SocialLink => entry !== null);
-}
+const DEFAULT_DESIGN: DesignSettings = {
+  accent: '#FFE135',
+  accentBright: '#FFF078',
+  accentDeep: '#D5A51D',
+  onAccent: '#161205',
+  background: '#000000',
+  surface: '#0D0D0F',
+  surfaceRaised: '#141214',
+  border: '#292629',
+  radiusCard: '1.5rem',
+  radiusPanel: '2rem',
+  radiusButton: '999px',
+};
 
-function normaliseNavLinks(value: unknown): NavLink[] {
+function normaliseNav(value: unknown): NavLink[] {
   if (!Array.isArray(value)) return [];
   return value
     .map((entry) => {
@@ -146,376 +128,197 @@ function normaliseNavLinks(value: unknown): NavLink[] {
     .filter((entry): entry is NavLink => entry !== null);
 }
 
-function normaliseSettings(raw: Dict): SiteSettings {
-  const brandName = clean(raw.brandName, 'Techiral') || 'Techiral';
+function normaliseSocial(value: unknown): SocialLink[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((entry) => {
+      const item = dict(entry);
+      const label = clean(item.label);
+      const href = clean(item.href);
+      return label && href ? { label, href } : null;
+    })
+    .filter((entry): entry is SocialLink => entry !== null);
+}
+
+function normaliseSettings(): SiteSettings {
+  const raw = readJson<Dict>('settings/site.json', {});
+  const design = dict(raw.design);
+
   return {
-    brandName,
+    siteName: clean(raw.siteName, 'Techiral') || 'Techiral',
+    brandMark: clean(raw.brandMark),
     logo: clean(raw.logo),
-    logoMobile: clean(raw.logoMobile),
-    logoAlt: clean(raw.logoAlt) || brandName,
+    logoAlt: clean(raw.logoAlt) || clean(raw.siteName, 'Techiral'),
     favicon: clean(raw.favicon),
+    description: clean(raw.description),
     siteUrl: clean(raw.siteUrl).replace(/\/$/, ''),
-    seoTitle: clean(raw.seoTitle) || `${brandName} — AI Commercial Production Studio`,
+    seoTitle: clean(raw.seoTitle) || `${clean(raw.siteName, 'Techiral')} — AI Video Ad Agency`,
     seoDescription: clean(raw.seoDescription),
     ogImage: clean(raw.ogImage),
-    tagline: clean(raw.tagline),
 
-    heroHeadline: clean(raw.heroHeadline),
-    heroSupportingText: clean(raw.heroSupportingText),
-    heroButtonText: clean(raw.heroButtonText, 'Start a Project') || 'Start a Project',
-    heroButtonDestination: clean(raw.heroButtonDestination, '#inquiry') || '#inquiry',
-    heroBackgroundPoster: clean(raw.heroBackgroundPoster),
-    heroBackgroundPosterMobile: clean(raw.heroBackgroundPosterMobile),
-    heroVideoUrl: clean(raw.heroVideoUrl),
+    heroHeading: clean(raw.heroHeading) || 'Cinematic AI ads built to convert.',
+    heroParagraph: clean(raw.heroParagraph),
+    heroCtaLabel: clean(raw.heroCtaLabel, 'Start a project') || 'Start a project',
+    heroCtaHref: clean(raw.heroCtaHref, '#contact') || '#contact',
+    heroCollage: strArray(raw.heroCollage),
+    heroOverlay: Math.min(0.9, Math.max(0.2, num(raw.heroOverlay, 0.55))),
 
-    founderName: clean(raw.founderName),
-    founderRole: clean(raw.founderRole),
-    founderPhotograph: clean(raw.founderPhotograph),
-    founderBio: clean(raw.founderBio),
+    resultsEyebrow: clean(raw.resultsEyebrow),
+    resultsHeading: clean(raw.resultsHeading),
+    resultsHighlight: clean(raw.resultsHighlight),
+    mainStatValue: clean(raw.mainStatValue),
+    mainStatLabel: clean(raw.mainStatLabel),
+    resultsCaption: clean(raw.resultsCaption),
+    resultsQuote: clean(raw.resultsQuote),
+    resultsAttribution: clean(raw.resultsAttribution),
 
-    email: clean(raw.email) || clean(raw.emailAddress),
+    workflowVideoUrl: clean(raw.workflowVideoUrl),
+    workflowPoster: clean(raw.workflowPoster),
+    workflowSoundLabel: clean(raw.workflowSoundLabel) || 'Sound on',
+
+    contactHeading: clean(raw.contactHeading) || "Let's talk",
+    contactParagraph: clean(raw.contactParagraph),
+    contactNameLabel: clean(raw.contactNameLabel) || 'Name',
+    contactNamePlaceholder: clean(raw.contactNamePlaceholder) || 'Your name',
+    contactEmailLabel: clean(raw.contactEmailLabel) || 'Email',
+    contactEmailPlaceholder: clean(raw.contactEmailPlaceholder) || 'you@brand.com',
+    contactMessageLabel: clean(raw.contactMessageLabel) || 'Message',
+    contactMessagePlaceholder:
+      clean(raw.contactMessagePlaceholder) || 'Your product and what you need',
+    contactSubmitLabel: clean(raw.contactSubmitLabel) || 'Send',
+    contactSuccessMessage: clean(raw.contactSuccessMessage) || 'Message sent. Thank you.',
+    contactErrorMessage: clean(raw.contactErrorMessage) || 'That did not send. Please try again.',
+
+    email: clean(raw.email),
     phone: clean(raw.phone),
-    whatsapp: clean(raw.whatsapp) || clean(raw.whatsappNumber),
+    whatsapp: clean(raw.whatsapp),
     location: clean(raw.location),
-    responseTime: clean(raw.responseTime),
 
-    socialLinks: normaliseSocialLinks(raw.socialLinks),
-    otherSocialLinks: normaliseSocialLinks(raw.otherSocialLinks),
-    navLinks: normaliseNavLinks(raw.navLinks),
-    footerNote: clean(raw.footerNote),
+    footerDescription: clean(raw.footerDescription),
+    copyright: clean(raw.copyright),
 
-    showreelUrl: clean(raw.showreelUrl),
-    showreelThumbnail: clean(raw.showreelThumbnail),
-  };
-}
+    navLinks: normaliseNav(raw.navLinks),
+    socialLinks: normaliseSocial(raw.socialLinks),
 
-/* --------------------------------------------------------------------- home */
-
-function normaliseMetrics(value: unknown): Metric[] {
-  if (!Array.isArray(value)) return [];
-  return value
-    .map((entry) => {
-      const item = dict(entry);
-      const metricValue = clean(item.value);
-      const label = clean(item.label);
-      if (!metricValue || !label) return null;
-      const tone = clean(item.tone) === 'accent' ? 'accent' : 'quiet';
-      return { value: metricValue, label, tone } as Metric;
-    })
-    .filter((entry): entry is Metric => entry !== null);
-}
-
-function normaliseStrip(value: unknown): StripTile[] {
-  if (!Array.isArray(value)) return [];
-  return value
-    .map((entry) => {
-      const item = dict(entry);
-      return {
-        image: clean(item.image),
-        label: clean(item.label),
-        href: clean(item.href) || '#work',
-      };
-    })
-    .filter((item) => item.image !== '');
-}
-
-function normaliseHero(raw: Dict, settings: SiteSettings): Hero {
-  const motion = clean(raw.backgroundMotion, 'still');
-  return {
-    eyebrow: clean(raw.eyebrow),
-    hook: clean(raw.hook),
-    headline: clean(raw.headline) || settings.heroHeadline,
-    subheadline: clean(raw.subheadline) || settings.heroSupportingText,
-    backgroundMotion:
-      motion === 'loop' ? 'loop' : motion === 'idle' ? 'idle' : 'still',
-    backgroundLoop: clean(raw.backgroundLoop),
-    poster: clean(raw.poster),
-    videoUrl: clean(raw.videoUrl),
-    trustLine: clean(raw.trustLine),
-    primaryCta: {
-      label: clean(dict(raw.primaryCta).label) || settings.heroButtonText,
-      enabled: bool(dict(raw.primaryCta).enabled, true),
+    design: {
+      accent: clean(design.accent) || DEFAULT_DESIGN.accent,
+      accentBright: clean(design.accentBright) || DEFAULT_DESIGN.accentBright,
+      accentDeep: clean(design.accentDeep) || DEFAULT_DESIGN.accentDeep,
+      onAccent: clean(design.onAccent) || DEFAULT_DESIGN.onAccent,
+      background: clean(design.background) || DEFAULT_DESIGN.background,
+      surface: clean(design.surface) || DEFAULT_DESIGN.surface,
+      surfaceRaised: clean(design.surfaceRaised) || DEFAULT_DESIGN.surfaceRaised,
+      border: clean(design.border) || DEFAULT_DESIGN.border,
+      radiusCard: clean(design.radiusCard) || DEFAULT_DESIGN.radiusCard,
+      radiusPanel: clean(design.radiusPanel) || DEFAULT_DESIGN.radiusPanel,
+      radiusButton: clean(design.radiusButton) || DEFAULT_DESIGN.radiusButton,
     },
-    strip: normaliseStrip(raw.strip),
   };
 }
 
-/** A section heading needs a heading in order to render; this keeps it honest. */
-function hasHeading(section: Dict): boolean {
-  return clean(section.heading) !== '';
+/* --------------------------------------------------------------- sections */
+
+function normaliseSections(): SectionSetting[] {
+  return readCollection('sections')
+    .map((raw) => {
+      const spacing = clean(raw.spacing, 'normal');
+      return {
+        key: clean(raw.__slug),
+        label: clean(raw.label) || clean(raw.__slug),
+        enabled: bool(raw.enabled, true),
+        order: num(raw.order, 100),
+        eyebrow: clean(raw.eyebrow),
+        heading: clean(raw.heading),
+        description: clean(raw.description),
+        spacing: spacing === 'tight' ? 'tight' : spacing === 'loose' ? 'loose' : 'normal',
+      } as SectionSetting;
+    })
+    .sort((a, b) => a.order - b.order || a.key.localeCompare(b.key));
 }
 
-function normaliseHome(raw: Dict, settings: SiteSettings): HomeContent {
-  const hero = dict(raw.hero);
-  const work = dict(raw.work);
-  const results = dict(raw.results);
-  const problem = dict(raw.problem);
-  const audience = dict(raw.audience);
-  const servicesMeta = dict(raw.services);
-  const processMeta = dict(raw.process);
-  const showreel = dict(raw.showreel);
-  const beforeAfter = dict(raw.beforeAfter);
-  const why = dict(raw.whyTechiral);
-  const value = dict(raw.perceivedValue);
-  const testimonials = dict(raw.testimonials);
-  const pricing = dict(raw.pricing);
-  const founder = dict(raw.founder);
-  const inquiry = dict(raw.inquiry);
-  const faq = dict(raw.faq);
-  const finalCta = dict(raw.finalCta);
+/* ------------------------------------------------------------ collections */
 
-  const workSection: Work = {
-    eyebrow: clean(work.eyebrow),
-    heading: clean(work.heading),
-    description: clean(work.description),
-    limit: num(work.limit, 9),
-  };
+function normaliseStats(value: unknown): Stat[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((entry) => {
+      const item = dict(entry);
+      const v = clean(item.value);
+      const label = clean(item.label);
+      return v && label ? { value: v, label, accent: bool(item.accent, false) } : null;
+    })
+    .filter((entry): entry is Stat => entry !== null);
+}
 
-  const resultsSection: Results = {
-    eyebrow: clean(results.eyebrow),
-    heading: clean(results.heading),
-    description: clean(results.description),
-    headlineMetric: normaliseMetrics([results.headlineMetric])[0] ?? null,
-    metrics: normaliseMetrics(results.metrics),
-  };
-
-  const problemSection: Problem = {
-    eyebrow: clean(problem.eyebrow),
-    heading: clean(problem.heading),
-    description: clean(problem.description),
-    costs: Array.isArray(problem.costs)
-      ? problem.costs
-          .map((entry) => {
-            const item = dict(entry);
-            const title = clean(item.title);
-            return title ? { title, description: clean(item.description) } : null;
-          })
-          .filter((entry): entry is { title: string; description: string } => entry !== null)
-      : [],
-  };
-
-  const servicesSection: ServicesSection = {
-    eyebrow: clean(servicesMeta.eyebrow) || 'Formats',
-    heading: clean(servicesMeta.heading),
-    description: clean(servicesMeta.description),
-  };
-
-  const processSection: ProcessSection = {
-    eyebrow: clean(processMeta.eyebrow) || 'Process',
-    heading: clean(processMeta.heading),
-    description: clean(processMeta.description),
-  };
-
-  const audienceSection: Audience = {
-    eyebrow: clean(audience.eyebrow),
-    heading: clean(audience.heading),
-    description: clean(audience.description),
-    items: Array.isArray(audience.items)
-      ? audience.items
-          .map((entry) => {
-            const item = dict(entry);
-            const title = clean(item.title);
-            return title
-              ? { title, description: clean(item.description), outcome: clean(item.outcome) }
-              : null;
-          })
-          .filter(
-            (entry): entry is { title: string; description: string; outcome: string } =>
-              entry !== null
-          )
-      : [],
-  };
-
-  const showreelSection: Showreel = {
-    eyebrow: clean(showreel.eyebrow) || 'Showreel',
-    heading: clean(showreel.heading),
-    description: clean(showreel.description),
-    videoUrl: clean(showreel.videoUrl) || settings.showreelUrl,
-    thumbnail: clean(showreel.thumbnail) || settings.showreelThumbnail,
-    thumbnailMobile: clean(showreel.thumbnailMobile),
-    caption: clean(showreel.caption),
-    meta: Array.isArray(showreel.meta)
-      ? showreel.meta
-          .map((entry) => {
-            const item = dict(entry);
-            const label = clean(item.label);
-            const val = clean(item.value);
-            return label && val ? { label, value: val } : null;
-          })
-          .filter((entry): entry is { label: string; value: string } => entry !== null)
-      : [],
-  };
-
-  const beforeAfterSection: BeforeAfter = {
-    eyebrow: clean(beforeAfter.eyebrow),
-    heading: clean(beforeAfter.heading),
-    description: clean(beforeAfter.description),
-    beforeImage: clean(beforeAfter.beforeImage),
-    afterImage: clean(beforeAfter.afterImage),
-    beforeLabel: clean(beforeAfter.beforeLabel) || 'Before',
-    afterLabel: clean(beforeAfter.afterLabel) || 'After',
-    caption: clean(beforeAfter.caption),
-  };
-
-  const whySection: WhyTechiral = {
-    eyebrow: clean(why.eyebrow),
-    heading: clean(why.heading),
-    description: clean(why.description),
-    studioNote: clean(why.studioNote),
-    items: Array.isArray(why.items)
-      ? why.items
-          .map((entry) => {
-            const item = dict(entry);
-            const title = clean(item.title);
-            return title
-              ? { title, description: clean(item.description), icon: clean(item.icon) }
-              : null;
-          })
-          .filter(
-            (entry): entry is { title: string; description: string; icon: string } =>
-              entry !== null
-          )
-      : [],
-  };
-
-  const valueSection: PerceivedValue = {
-    eyebrow: clean(value.eyebrow),
-    heading: clean(value.heading),
-    description: clean(value.description),
-    items: Array.isArray(value.items)
-      ? value.items
-          .map((entry) => {
-            const item = dict(entry);
-            const title = clean(item.title);
-            return title
-              ? {
-                  label: clean(item.label),
-                  title,
-                  description: clean(item.description),
-                }
-              : null;
-          })
-          .filter(
-            (entry): entry is { label: string; title: string; description: string } =>
-              entry !== null
-          )
-      : [],
-  };
-
-  const testimonialsSection: Testimonials = {
-    eyebrow: clean(testimonials.eyebrow),
-    heading: clean(testimonials.heading),
-    description: clean(testimonials.description),
-  };
-
-  const pricingSection: Pricing = {
-    eyebrow: clean(pricing.eyebrow),
-    heading: clean(pricing.heading),
-    description: clean(pricing.description),
-    note: clean(pricing.note),
-    faqLinkLabel: clean(pricing.faqLinkLabel),
-  };
-
-  const founderSection: Founder = {
-    eyebrow: clean(founder.eyebrow),
-    heading: clean(founder.heading) || settings.founderName,
-    description: clean(founder.description) || settings.founderBio,
-    quote: clean(founder.quote),
-    stats: Array.isArray(founder.stats)
-      ? founder.stats
-          .map((entry) => {
-            const item = dict(entry);
-            const val = clean(item.value);
-            const label = clean(item.label);
-            return val && label ? { value: val, label } : null;
-          })
-          .filter((entry): entry is { value: string; label: string } => entry !== null)
-      : [],
-  };
-
-  const inquirySection: Inquiry = {
-    eyebrow: clean(inquiry.eyebrow),
-    heading: clean(inquiry.heading),
-    description: clean(inquiry.description),
-    bullets: strArray(inquiry.bullets),
-    formAction: clean(inquiry.formAction),
-    formNote: clean(inquiry.formNote),
-    successMessage: clean(inquiry.successMessage),
-  };
-
-  const faqSection: Faq = {
-    eyebrow: clean(faq.eyebrow),
-    heading: clean(faq.heading),
-    description: clean(faq.description),
-    items: [],
-  };
-
-  const finalCtaSection: FinalCta = {
-    eyebrow: clean(finalCta.eyebrow),
-    heading: clean(finalCta.heading),
-    description: clean(finalCta.description),
-    primaryLabel: clean(finalCta.primaryLabel) || 'Start a project',
-    primaryHref: clean(finalCta.primaryHref) || '#inquiry',
-    secondaryLabel: clean(finalCta.secondaryLabel),
-    secondaryHref: clean(finalCta.secondaryHref),
-  };
-
+function normaliseCategory(raw: Dict): Category {
   return {
-    hero: normaliseHero(hero, settings),
-    work: workSection,
-    results: resultsSection,
-    problem: problemSection,
-    services: servicesSection,
-    audience: audienceSection,
-    process: processSection,
-    showreel: showreelSection,
-    beforeAfter: beforeAfterSection,
-    whyTechiral: whySection,
-    perceivedValue: valueSection,
-    testimonials: testimonialsSection,
-    pricing: pricingSection,
-    founder: founderSection,
-    inquiry: inquirySection,
-    faq: faqSection,
-    finalCta: finalCtaSection,
+    slug: clean(raw.__slug),
+    name: clean(raw.name),
+    description: clean(raw.description),
+    published: bool(raw.published, true),
+    displayOrder: num(raw.displayOrder, 100),
   };
 }
 
-/* --------------------------------------------------------------- collections */
-
-function normaliseProject(raw: Dict): Project {
+function normalisePortfolio(raw: Dict): PortfolioItem {
+  const aspect = clean(raw.aspect, '9:16');
   return {
     slug: clean(raw.__slug),
     title: clean(raw.title),
     client: clean(raw.client),
     category: clean(raw.category),
     summary: clean(raw.summary),
+    thumbnail: clean(raw.thumbnail),
+    poster: clean(raw.poster),
+    videoUrl: clean(raw.videoUrl),
+    duration: clean(raw.duration),
+    aspect: ['9:16', '16:9', '1:1', '4:5'].includes(aspect) ? aspect : '9:16',
+    badges: strArray(raw.badges),
+    focusX: num(raw.focusX, 50),
+    focusY: num(raw.focusY, 50),
+    alt: clean(raw.alt) || clean(raw.title),
+    featured: bool(raw.featured, false),
+    published: bool(raw.published, true),
+    displayOrder: num(raw.displayOrder, 100),
+  };
+}
+
+function normaliseCaseStudy(raw: Dict): CaseStudy {
+  return {
+    slug: clean(raw.__slug),
+    title: clean(raw.title),
+    client: clean(raw.client),
+    category: clean(raw.category),
+    description: clean(raw.description),
+    poster: clean(raw.poster),
+    videoUrl: clean(raw.videoUrl),
+    duration: clean(raw.duration),
     brief: clean(raw.brief),
     challenge: clean(raw.challenge),
     made: clean(raw.made),
     result: clean(raw.result),
-    campaignResults: Array.isArray(raw.campaignResults)
-      ? raw.campaignResults
-          .map((entry) => {
-            const item = dict(entry);
-            const value = clean(item.value);
-            const metric = clean(item.metric);
-            if (!value || !metric) return null;
-            const tone = clean(item.tone) === 'accent' ? 'accent' : 'quiet';
-            return { value, metric, tone } as CampaignResult;
-          })
-          .filter((entry): entry is CampaignResult => entry !== null)
-      : [],
-    thumbnail: clean(raw.thumbnail),
-    thumbnailMobile: clean(raw.thumbnailMobile),
-    videoUrl: clean(raw.videoUrl),
-    aspect: clean(raw.aspect) || '9:16',
-    featured: bool(raw.featured, false),
+    conclusion: clean(raw.conclusion),
     published: bool(raw.published, true),
     displayOrder: num(raw.displayOrder, 100),
-    services: strArray(raw.services),
-    year: clean(raw.year),
-    credits: clean(raw.credits),
+  };
+}
+
+function normaliseFounder(raw: Dict): Founder {
+  return {
+    slug: clean(raw.__slug),
+    name: clean(raw.name),
+    role: clean(raw.role),
+    portrait: clean(raw.portrait),
+    portraitMobile: clean(raw.portraitMobile),
+    focusX: num(raw.focusX, 50),
+    focusY: num(raw.focusY, 35),
+    alt: clean(raw.alt) || clean(raw.name),
+    quote: clean(raw.quote),
+    instagram: clean(raw.instagram),
+    linkedin: clean(raw.linkedin),
+    stats: normaliseStats(raw.stats),
+    published: bool(raw.published, true),
+    displayOrder: num(raw.displayOrder, 100),
   };
 }
 
@@ -524,150 +327,213 @@ function normaliseService(raw: Dict): Service {
     slug: clean(raw.__slug),
     title: clean(raw.title),
     description: clean(raw.description),
-    image: clean(raw.image),
+    bullets: strArray(raw.bullets),
     icon: clean(raw.icon),
-    includes: strArray(raw.includes),
-    turnaround: clean(raw.turnaround),
+    image: clean(raw.image),
     published: bool(raw.published, true),
     displayOrder: num(raw.displayOrder, 100),
   };
 }
 
-function normaliseProcessStep(raw: Dict): ProcessStep {
+function normaliseAdditional(raw: Dict): AdditionalService {
+  return {
+    slug: clean(raw.__slug),
+    label: clean(raw.label),
+    published: bool(raw.published, true),
+    displayOrder: num(raw.displayOrder, 100),
+  };
+}
+
+function normaliseWorkflow(raw: Dict): WorkflowStep {
+  return {
+    slug: clean(raw.__slug),
+    number: clean(raw.number),
+    title: clean(raw.title),
+    description: clean(raw.description),
+    published: bool(raw.published, true),
+    displayOrder: num(raw.displayOrder, 100),
+  };
+}
+
+function normalisePricing(raw: Dict): PricingPlan {
+  return {
+    slug: clean(raw.__slug),
+    tag: clean(raw.tag),
+    name: clean(raw.name),
+    price: clean(raw.price),
+    previousPrice: clean(raw.previousPrice),
+    currency: clean(raw.currency),
+    note: clean(raw.note),
+    features: strArray(raw.features),
+    ctaLabel: clean(raw.ctaLabel) || 'Get started',
+    ctaHref: clean(raw.ctaHref) || '#contact',
+    featured: bool(raw.featured, false),
+    published: bool(raw.published, true),
+    displayOrder: num(raw.displayOrder, 100),
+  };
+}
+
+function normaliseIndustry(raw: Dict): Industry {
   return {
     slug: clean(raw.__slug),
     title: clean(raw.title),
     description: clean(raw.description),
-    detail: clean(raw.detail),
-    image: clean(raw.image),
-    stepNumber: num(raw.stepNumber, 100),
+    icon: clean(raw.icon),
+    published: bool(raw.published, true),
+    displayOrder: num(raw.displayOrder, 100),
+  };
+}
+
+function normaliseTool(raw: Dict): PipelineTool {
+  return {
+    slug: clean(raw.__slug),
+    name: clean(raw.name),
     published: bool(raw.published, true),
     displayOrder: num(raw.displayOrder, 100),
   };
 }
 
 function normaliseTestimonial(raw: Dict): Testimonial {
-  const formatRaw = clean(raw.format, 'text');
-  const format =
-    formatRaw === 'screenshot' ? 'screenshot' : formatRaw === 'video' ? 'video' : 'text';
   return {
     slug: clean(raw.__slug),
     quote: clean(raw.quote),
     name: clean(raw.name),
-    role: clean(raw.role),
     company: clean(raw.company),
-    avatar: clean(raw.avatar),
-    format,
-    screenshot: clean(raw.screenshot),
-    videoUrl: clean(raw.videoUrl),
-    rating: num(raw.rating, 0),
-    projectSlug: clean(raw.projectSlug),
+    platform: clean(raw.platform),
+    category: clean(raw.category),
+    logo: clean(raw.logo),
     published: bool(raw.published, true),
     displayOrder: num(raw.displayOrder, 100),
   };
 }
 
-function normalisePricingTier(raw: Dict): PricingTier {
+function normaliseFaq(raw: Dict): Faq {
   return {
     slug: clean(raw.__slug),
-    name: clean(raw.name),
-    price: clean(raw.price),
-    priceNote: clean(raw.priceNote),
-    description: clean(raw.description),
-    features: strArray(raw.features),
-    featured: bool(raw.featured, false),
-    ctaLabel: clean(raw.ctaLabel) || 'Start a project',
-    ctaHref: clean(raw.ctaHref) || '#inquiry',
+    question: clean(raw.question),
+    answer: clean(raw.answer),
+    category: clean(raw.category),
     published: bool(raw.published, true),
     displayOrder: num(raw.displayOrder, 100),
   };
 }
 
-function normaliseFaqItem(raw: Dict): FaqItem {
-  return {
-    question: clean(raw.question),
-    answer: clean(raw.answer),
-  };
-}
-
-/* ------------------------------------------------------------------ readers */
+/* ----------------------------------------------------------------- readers */
 
 export function getSettings(): SiteSettings {
-  return normaliseSettings(readJson<Dict>(path.join(CONTENT_DIR, 'site.json'), {}));
+  return normaliseSettings();
 }
 
-export function getHomeContent(settings = getSettings()): HomeContent {
-  return normaliseHome(readJson<Dict>(path.join(CONTENT_DIR, 'home.json'), {}), settings);
+export function getSections(): SectionSetting[] {
+  return normaliseSections();
 }
 
-export function getProjects(): Project[] {
-  return readCollection('projects')
-    .map(normaliseProject)
-    .filter((project) => project.published && project.title !== '')
+export function getCategories(): Category[] {
+  return readCollection('categories')
+    .map(normaliseCategory)
+    .filter((item) => item.published && item.name !== '')
     .sort(byOrder);
 }
 
-export function getFeaturedProjects(): Project[] {
-  const all = getProjects();
-  const featured = all.filter((project) => project.featured);
-  // Never let an empty "featured" flag hide the whole body of work.
-  return featured.length > 0 ? featured : all;
+export function getPortfolio(): PortfolioItem[] {
+  return readCollection('portfolio')
+    .map(normalisePortfolio)
+    .filter((item) => item.published && item.title !== '')
+    .sort(byOrder);
+}
+
+export function getCaseStudies(): CaseStudy[] {
+  return readCollection('case-studies')
+    .map(normaliseCaseStudy)
+    .filter((item) => item.published && item.title !== '')
+    .sort(byOrder);
+}
+
+export function getFounders(): Founder[] {
+  return readCollection('founders')
+    .map(normaliseFounder)
+    .filter((item) => item.published && item.name !== '')
+    .sort(byOrder);
 }
 
 export function getServices(): Service[] {
   return readCollection('services')
     .map(normaliseService)
-    .filter((service) => service.published && service.title !== '')
+    .filter((item) => item.published && item.title !== '')
     .sort(byOrder);
 }
 
-export function getPricing(): PricingTier[] {
+export function getAdditionalServices(): AdditionalService[] {
+  return readCollection('additional-services')
+    .map(normaliseAdditional)
+    .filter((item) => item.published && item.label !== '')
+    .sort(byOrder);
+}
+
+export function getWorkflow(): WorkflowStep[] {
+  return readCollection('workflow')
+    .map(normaliseWorkflow)
+    .filter((item) => item.published && item.title !== '')
+    .sort(byOrder);
+}
+
+export function getPricing(): PricingPlan[] {
   return readCollection('pricing')
-    .map(normalisePricingTier)
-    .filter((tier) => tier.published && tier.name !== '')
+    .map(normalisePricing)
+    .filter((item) => item.published && item.name !== '')
     .sort(byOrder);
 }
 
-export function getProcess(): ProcessStep[] {
-  return readCollection('process')
-    .map(normaliseProcessStep)
-    .filter((step) => step.published && step.title !== '')
-    .sort((a, b) => {
-      if (a.stepNumber !== b.stepNumber) return a.stepNumber - b.stepNumber;
-      return byOrder(a, b);
-    });
+export function getIndustries(): Industry[] {
+  return readCollection('industries')
+    .map(normaliseIndustry)
+    .filter((item) => item.published && item.title !== '')
+    .sort(byOrder);
+}
+
+export function getPipeline(): PipelineTool[] {
+  return readCollection('pipeline')
+    .map(normaliseTool)
+    .filter((item) => item.published && item.name !== '')
+    .sort(byOrder);
 }
 
 export function getTestimonials(): Testimonial[] {
   return readCollection('testimonials')
     .map(normaliseTestimonial)
-    /* Proof needs something to show. Requiring a quote would drop
-       screenshot-only testimonials, which are among the strongest. */
-    .filter(
-      (item) =>
-        item.published &&
-        (item.quote !== '' || item.screenshot !== '' || item.videoUrl !== '')
-    )
+    .filter((item) => item.published && item.quote !== '')
     .sort(byOrder);
 }
 
-export function getFaq(): FaqItem[] {
-  return readCollection('faq')
-    .map(normaliseFaqItem)
-    .filter((item) => item.question !== '' && item.answer !== '')
-    .sort((a, b) => a.question.localeCompare(b.question));
+export function getFaqs(): Faq[] {
+  return readCollection('faqs')
+    .map(normaliseFaq)
+    .filter((item) => item.published && item.question !== '' && item.answer !== '')
+    .sort(byOrder);
 }
 
-export function getSiteData() {
-  const settings = getSettings();
+export function getResultsStats(): Stat[] {
+  const raw = readJson<Dict>('settings/results.json', {});
+  return normaliseStats(raw.stats);
+}
+
+/** Everything the page needs, resolved once. */
+export function getSiteData(): HomeContent {
   return {
-    settings,
-    home: getHomeContent(settings),
-    projects: getProjects(),
+    settings: getSettings(),
+    sections: getSections(),
+    categories: getCategories(),
+    portfolio: getPortfolio(),
+    caseStudies: getCaseStudies(),
+    founders: getFounders(),
     services: getServices(),
+    additionalServices: getAdditionalServices(),
+    workflow: getWorkflow(),
     pricing: getPricing(),
-    process: getProcess(),
+    industries: getIndustries(),
+    pipeline: getPipeline(),
     testimonials: getTestimonials(),
-    faq: getFaq(),
+    faqs: getFaqs(),
+    resultsStats: getResultsStats(),
   };
 }

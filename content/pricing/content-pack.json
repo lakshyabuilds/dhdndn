@@ -1,0 +1,21 @@
+{
+  "tag": "Content Pack",
+  "name": "Content Pack",
+  "price": "",
+  "previousPrice": "",
+  "currency": "Quoted per brief",
+  "note": "per pack",
+  "features": [
+    "3 AI videos, up to 1 minute each",
+    "3 carousels, up to 7 slides each",
+    "6 posts with copy and a static visual",
+    "Ideas, copy, scripts, visuals, animation and editing",
+    "Voiceover when needed",
+    "Two revision rounds per piece"
+  ],
+  "ctaLabel": "Get the pack",
+  "ctaHref": "#contact",
+  "featured": true,
+  "published": true,
+  "displayOrder": 20
+}

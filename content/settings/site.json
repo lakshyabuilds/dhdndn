@@ -1,0 +1,108 @@
+{
+  "siteName": "Techiral",
+  "brandMark": "",
+  "logo": "/media/icons/logo-mark.webp",
+  "logoAlt": "Techiral",
+  "favicon": "/media/icons/favicon.png",
+  "description": "AI video ad agency for eCommerce brands.",
+  "siteUrl": "",
+  "seoTitle": "Techiral — Cinematic AI Ads Built to Convert",
+  "seoDescription": "AI UGC ads and product videos for Meta, TikTok and Amazon. Cinematic AI advertising, produced end-to-end. No shoot needed.",
+  "ogImage": "",
+  "heroHeading": "Cinematic AI\nads\nbuilt to\nconvert.",
+  "heroParagraph": "AI UGC ads and product videos for Meta, TikTok and Amazon. No shoot needed.",
+  "heroCtaLabel": "Start a project",
+  "heroCtaHref": "#contact",
+  "heroCollage": [
+    "/media/hero/gen-2.webp",
+    "/media/hero/h1.webp",
+    "/media/hero/gen-1.webp",
+    "/media/hero/h2.webp",
+    "/media/hero/h5.webp",
+    "/media/hero/h6.webp",
+    "/media/hero/h4.webp",
+    "/media/hero/h9.webp",
+    "/media/hero/h3.webp"
+  ],
+  "heroOverlay": 0.55,
+  "resultsEyebrow": "Results",
+  "resultsHighlight": "Real results.",
+  "mainStatValue": "",
+  "mainStatLabel": "",
+  "resultsCaption": "",
+  "resultsQuote": "",
+  "resultsAttribution": "",
+  "workflowVideoUrl": "",
+  "workflowPoster": "/media/backgrounds/workflow-poster.webp",
+  "workflowSoundLabel": "Sound on",
+  "contactHeading": "Let's talk",
+  "contactParagraph": "Send your product and goal. We'll reply with examples and an idea.",
+  "contactNameLabel": "Name",
+  "contactNamePlaceholder": "Your name",
+  "contactEmailLabel": "Email",
+  "contactEmailPlaceholder": "you@brand.com",
+  "contactMessageLabel": "Message",
+  "contactMessagePlaceholder": "Your product and what you need",
+  "contactSubmitLabel": "Send",
+  "contactSuccessMessage": "Sent. We'll reply with examples and an idea.",
+  "contactErrorMessage": "That did not send. Email us directly and we'll pick it up.",
+  "email": "",
+  "phone": "",
+  "whatsapp": "",
+  "location": "",
+  "footerDescription": "AI video ad agency for eCommerce brands.",
+  "copyright": "© 2026 Techiral — AI video ad agency for eCommerce brands",
+  "navLinks": [
+    {
+      "label": "Work",
+      "href": "#work"
+    },
+    {
+      "label": "Results",
+      "href": "#results"
+    },
+    {
+      "label": "About",
+      "href": "#founders"
+    },
+    {
+      "label": "Pricing",
+      "href": "#pricing"
+    },
+    {
+      "label": "FAQ",
+      "href": "#faq"
+    },
+    {
+      "label": "Contact",
+      "href": "#contact"
+    }
+  ],
+  "socialLinks": [
+    {
+      "label": "Instagram",
+      "href": "https://instagram.com"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://linkedin.com"
+    },
+    {
+      "label": "Upwork",
+      "href": "https://upwork.com"
+    }
+  ],
+  "design": {
+    "accent": "#FFE135",
+    "accentBright": "#FFF078",
+    "accentDeep": "#D5A51D",
+    "onAccent": "#161205",
+    "background": "#000000",
+    "surface": "#0D0D0F",
+    "surfaceRaised": "#141214",
+    "border": "#292629",
+    "radiusCard": "1.5rem",
+    "radiusPanel": "2rem",
+    "radiusButton": "999px"
+  }
+}

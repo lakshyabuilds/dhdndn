@@ -2,11 +2,10 @@
 /**
  * Static QA against the built export.
  *
- * These checks are structural, not visual: they read `out/index.html` and
- * assert the things that kept breaking — a hero with no imagery, a section that
- * renders empty, images with no alt, a page that spends its whole budget on
- * markup. There is no browser in this environment, so nothing here claims to
- * have verified pixels.
+ * Structural assertions only — there is no browser in this environment, so
+ * nothing here claims to have verified pixels. These are the checks that
+ * caught real regressions: images pointing at files that do not exist, a
+ * Play button with no video, nav anchors with no target.
  */
 'use strict';
 
@@ -14,195 +13,133 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const HTML_PATH = path.join(ROOT, 'out', 'index.html');
+const HTML = path.join(ROOT, 'out', 'index.html');
+
+if (!fs.existsSync(HTML)) {
+  console.error('✗ out/index.html not found — run `npm run build`');
+  process.exit(1);
+}
+
+const html = fs.readFileSync(HTML, 'utf8');
+const kb = (Buffer.byteLength(html) / 1024).toFixed(1);
+
+const readCollection = (folder) => {
+  const dir = path.join(ROOT, 'content', folder);
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
+};
+
+const settings = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/settings/site.json'), 'utf8'));
+const portfolio = readCollection('portfolio').filter((p) => p.published !== false);
+const pricing = readCollection('pricing').filter((p) => p.published !== false);
+const faqs = readCollection('faqs').filter((p) => p.published !== false);
+const sections = readCollection('sections');
 
 let passed = 0;
-const failures = [];
+const failed = [];
+const check = (name, ok, detail = '') => (ok ? passed++ : failed.push(`${name}${detail ? ` — ${detail}` : ''}`));
+const count = (re) => (html.match(re) ?? []).length;
 
-function check(name, condition, detail = '') {
-  if (condition) {
-    passed += 1;
-  } else {
-    failures.push(`${name}${detail ? ` — ${detail}` : ''}`);
-  }
-}
-
-if (!fs.existsSync(HTML_PATH)) {
-  console.error('✗ out/index.html not found. Run `npm run build` first.');
-  process.exit(1);
-}
-
-const html = fs.readFileSync(HTML_PATH, 'utf8');
-const kb = (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1);
-
-const home = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'home.json'), 'utf8'));
-const site = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'site.json'), 'utf8'));
-
-const count = (pattern) => (html.match(pattern) ?? []).length;
-const has = (needle) => html.includes(needle);
-
-/* -------------------------------------------------------------- structure */
-
-check('page has a lang attribute', /<html[^>]+lang="en"/.test(html));
+/* ------------------------------------------------------------- structure */
+check('lang attribute', /<html[^>]+lang="en"/.test(html));
 check('exactly one h1', count(/<h1[\s>]/g) === 1, `found ${count(/<h1[\s>]/g)}`);
-check('has a main landmark', has('id="main"'));
-check('has a skip link', has('Skip to content'));
-check('has a viewport meta', has('name="viewport"'));
-check('theme colour is set', has('#08080a') || has('#08080A'));
+check('skip link', html.includes('Skip to content'));
+check('main landmark', html.includes('id="main"'));
+check('viewport meta', html.includes('name="viewport"'));
 
-/* ------------------------------------------------------------------ seo */
+/* ------------------------------------------------------------------- seo */
+check('canonical', /rel="canonical"/.test(html));
+check('og:title', /property="og:title"/.test(html));
+check('description', /name="description"/.test(html));
+check('JSON-LD', html.includes('application/ld+json'));
+check('no invented aggregateRating', !html.includes('aggregateRating'));
 
-check('has a canonical link', /rel="canonical"/.test(html));
-check('has an og:title', /property="og:title"/.test(html));
-check('has an og:image or none is configured', /property="og:image"/.test(html) || !site.ogImage);
-check('has a description', /name="description"/.test(html));
-check('has JSON-LD', has('application/ld+json'));
-check('declares no fake aggregateRating', !has('aggregateRating'));
+/* ------------------------------------------------------------------ hero */
+check('hero section', html.includes('id="top"'));
+const tiles = Array.isArray(settings.heroCollage) ? settings.heroCollage : [];
+check('hero collage configured', tiles.length > 0, 'no tiles');
+check('every hero tile rendered', tiles.every((t) => html.includes(t)), 'tile missing from HTML');
 
-/* ------------------------------------------------------- the hero mosaic */
-
-const strip = Array.isArray(home.hero?.strip) ? home.hero.strip : [];
-check('hero wall is configured', strip.length > 0, 'no tiles in content/home.json');
-if (strip.length > 0) {
-  const heroStart = html.indexOf('id="top"');
-  const heroEnd = html.indexOf('id="work"');
-  const hero = heroStart >= 0 && heroEnd > heroStart ? html.slice(heroStart, heroEnd) : '';
-
-  check('hero section renders', hero.length > 0);
-  check(
-    'hero shows every configured tile',
-    strip.every((tile) => hero.includes(tile.image)),
-    'some tile images are missing from the rendered hero'
-  );
-  check('hero has its scrim layers', (hero.match(/bg-ink\/50/g) ?? []).length >= 1);
-  check('hero has a single primary CTA', (hero.match(/bg-banana/g) ?? []).length >= 1);
-  check(
-    'first hero image is not lazy',
-    !/loading="lazy"[^>]*\/uploads\/w/.test(hero) || hero.indexOf('loading="lazy"') > hero.indexOf(strip[0].image),
-    'the first tile should load eagerly'
-  );
-}
-
-/* ------------------------------------------------------------ the work */
-
-const projectFiles = fs
-  .readdirSync(path.join(ROOT, 'content', 'projects'))
-  .filter((file) => file.endsWith('.json'));
-const projects = projectFiles
-  .map((file) => JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'projects', file), 'utf8')))
-  .filter((project) => project.published !== false && project.title);
-
-check('at least one published project', projects.length > 0);
-check('work section renders', has('id="work"'));
-
-for (const project of projects.slice(0, 9)) {
-  check(
-    `work card present: ${project.title}`,
-    has(project.title),
-    'title missing from rendered HTML'
-  );
-  if (project.thumbnail) {
-    check(`work thumbnail present: ${project.title}`, has(project.thumbnail));
+/* --------------------------------------------------------------- sections */
+for (const section of sections) {
+  if (section.enabled === false) {
+    check(`disabled section hidden: ${section.key}`, !html.includes(`id="${section.key}"`));
   }
 }
 
-/* No fabricated proof: an empty campaignResults list must render no badge. */
-const withResults = projects.filter((project) => (project.campaignResults ?? []).length > 0);
-const emptyProjects = projects.filter((project) => (project.campaignResults ?? []).length === 0);
-if (withResults.length === 0 && emptyProjects.length > 0) {
-  check('no result badge without real numbers', !has('badge-metric'));
+const renderedIds = [...html.matchAll(/id="([a-z-]+)"/g)].map((m) => m[1]);
+const navBroken = (settings.navLinks ?? []).filter(
+  (link) => link.href.startsWith('#') && !renderedIds.includes(link.href.slice(1))
+);
+check('every nav anchor resolves', navBroken.length === 0, navBroken.map((l) => l.href).join(', '));
+
+/* -------------------------------------------------------------- portfolio */
+check('portfolio renders', html.includes('id="work"'));
+for (const item of portfolio.slice(0, 6)) {
+  check(`portfolio card: ${item.title}`, html.includes(item.title));
 }
 
-/* Empty client must not leak a stray label. */
-if (projects.every((project) => !project.client)) {
-  check('no fabricated client names', !/class="[^"]*">\s*Client\s*</.test(html));
+/* A card may only offer Play when a real source exists. */
+const claimsVideo = portfolio.filter((p) => p.videoUrl && p.videoUrl.trim());
+if (claimsVideo.length === 0) {
+  check('no Play button without a video source', !html.includes('aria-label="Play '));
 }
 
-/* ------------------------------------------------- honest empty sections */
-
-/* A results section must not render when there are no confirmed numbers. */
-const hasResults = Array.isArray(home.results?.metrics) && home.results.metrics.length > 0;
-if (!hasResults && !home.results?.headlineMetric?.value) {
-  check('results section hidden without data', !has('id="results"'));
+/* ---------------------------------------------------------------- pricing */
+check('pricing renders', pricing.length === 0 || html.includes('id="pricing"'));
+for (const plan of pricing) {
+  check(`pricing card: ${plan.name}`, html.includes(plan.name));
 }
 
-/* Testimonials with no entries must not render an empty rail. */
-const testimonialDir = path.join(ROOT, 'content', 'testimonials');
-const testimonials = fs.existsSync(testimonialDir)
-  ? fs
-      .readdirSync(testimonialDir)
-      .filter((file) => file.endsWith('.json'))
-      .map((file) => JSON.parse(fs.readFileSync(path.join(testimonialDir, file), 'utf8')))
-      .filter((item) => item.published !== false && (item.quote || item.screenshot || item.videoUrl))
-  : [];
-if (testimonials.length === 0) {
-  check('testimonials section hidden without entries', !has('id="testimonials"'));
+/* -------------------------------------------------------------------- faq */
+check('faq renders', faqs.length === 0 || html.includes('id="faq"'));
+for (const item of faqs.slice(0, 3)) {
+  check(`faq question present: ${item.question.slice(0, 32)}`, html.includes(item.question.slice(0, 40)));
 }
+check('faq uses aria-expanded', html.includes('aria-expanded'));
 
-/* ---------------------------------------------------------------- images */
+/* ---------------------------------------------------------------- contact */
+check('contact form', html.includes(`id="contact"`) && html.includes('<form'));
+check('form has labelled fields', count(/<label/g) >= 3);
+check('form has a live region', html.includes('aria-live'));
 
+/* ----------------------------------------------------------------- images */
 const imgs = html.match(/<img\b[^>]*>/g) ?? [];
-check('page has images', imgs.length > 0);
-const missingAlt = imgs.filter((tag) => !/\balt=/.test(tag));
-check('every image declares alt', missingAlt.length === 0, `${missingAlt.length} without alt`);
+check('page has images', imgs.length > 0, `${imgs.length}`);
+check('every image has alt', imgs.every((tag) => /\balt=/.test(tag)), 'some without alt');
 
-const localSrcs = imgs
-  .map((tag) => (tag.match(/src="(\/uploads\/[^"]+)"/) ?? [])[1])
+const localSrc = imgs
+  .map((tag) => (tag.match(/src="(\/(?:media|uploads)\/[^"]+)"/) ?? [])[1])
   .filter(Boolean);
-const missingFiles = localSrcs.filter((src) => !fs.existsSync(path.join(ROOT, 'public', src)));
-check(
-  'every local image exists on disk',
-  missingFiles.length === 0,
-  missingFiles.slice(0, 3).join(', ')
-);
+const missing = [...new Set(localSrc)].filter((src) => !fs.existsSync(path.join(ROOT, 'public', src)));
+check('every local image exists on disk', missing.length === 0, missing.slice(0, 3).join(', '));
 
-/* ------------------------------------------------------------------ nav */
-
-const sectionIds = [...html.matchAll(/<section[^>]+id="([^"]+)"/g)].map((match) => match[1]);
-const navLinks = Array.isArray(site.navLinks) ? site.navLinks : [];
-const brokenAnchors = navLinks.filter(
-  (link) => link.href.startsWith('#') && !sectionIds.includes(link.href.slice(1))
-);
-check(
-  'every nav anchor has a section',
-  brokenAnchors.length === 0,
-  brokenAnchors.map((link) => link.href).join(', ')
-);
-
-/* -------------------------------------------------------------- budget */
-
-const budgetKb = 320;
-check(`homepage HTML under ${budgetKb} KB`, Number(kb) < budgetKb, `${kb} KB`);
-
-/* ------------------------------------------------------------- motion */
-
-/* Turbopack emits CSS under _next/static/chunks; webpack used .../css.
-   Walk the static tree rather than assuming either layout. */
-function collectCss(dir) {
-  const found = [];
-  if (!fs.existsSync(dir)) return found;
+/* ------------------------------------------------------------------ css */
+function walk(dir, out = []) {
+  if (!fs.existsSync(dir)) return out;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) found.push(...collectCss(full));
-    else if (entry.name.endsWith('.css')) found.push(fs.readFileSync(full, 'utf8'));
+    if (entry.isDirectory()) walk(full, out);
+    else if (entry.name.endsWith('.css')) out.push(fs.readFileSync(full, 'utf8'));
   }
-  return found;
+  return out;
 }
+const css = walk(path.join(ROOT, 'out', '_next', 'static')).join('\n');
+check('ticker animation ships', css.includes('ticker'));
+check('reduced motion honoured', css.includes('prefers-reduced-motion'));
+check('scroll snap ships', css.includes('scroll-snap'));
 
-const cssFiles = collectCss(path.join(ROOT, 'out', '_next', 'static')).join('\n');
+/* --------------------------------------------------------------- budget */
+check('homepage HTML under 320 KB', Number(kb) < 320, `${kb} KB`);
 
-check('mosaic drift animation ships', cssFiles.includes('mosaic-drift-a'));
-check('reduced motion is respected', cssFiles.includes('prefers-reduced-motion'));
-check('reveal transitions ship', cssFiles.includes('[data-reveal]'));
-
-/* -------------------------------------------------------------- report */
-
+/* ---------------------------------------------------------------- report */
 console.log('');
-if (failures.length > 0) {
-  for (const failure of failures) console.error(`  ✗ ${failure}`);
-  console.error(`\n✗ ${passed}/${passed + failures.length} checks passed`);
+if (failed.length > 0) {
+  for (const f of failed) console.error(`  ✗ ${f}`);
+  console.error(`\n✗ ${passed}/${passed + failed.length} checks passed`);
   process.exit(1);
 }
-
-const external = (html.match(/href="https?:\/\//g) ?? []).length;
-console.log(`✓ QA passed — homepage HTML ${kb} KB, ${external} external link(s), ${passed} checks`);
+console.log(`✓ QA passed — ${passed} checks, homepage HTML ${kb} KB`);

@@ -1,80 +1,88 @@
-import { SectionHeading } from '@/components/sections/section-heading';
-import { SmartImage } from '@/components/ui/smart-image';
-import type { Service } from '@/lib/types';
+import { SectionHead } from '@/components/sections/section-head';
+import { icon } from '@/components/ui/icons';
+import type { AdditionalService, SectionSetting, Service } from '@/lib/types';
 
 /**
  * Services.
  *
- * What you can buy, each with the frame it produces. An image per card is not
- * decoration — it is the only way a buyer can tell a product film from a UGC ad
- * without reading a paragraph.
+ * Three cards with banana bullet dots, then a row of outlined pills for the
+ * adjacent capabilities. The pills are their own collection because they are
+ * edited far more often than the three main cards.
  */
 export function Services({
-  content,
+  section,
   services,
+  additional,
 }: {
-  content: { eyebrow: string; heading: string; description: string };
+  section?: SectionSetting;
   services: Service[];
+  additional: AdditionalService[];
 }) {
-  if (services.length === 0) return null;
+  if (services.length === 0 && additional.length === 0) return null;
 
   return (
-    <section id="services" className="section">
-      <div className="shell">
-        <SectionHeading
-          eyebrow={content.eyebrow || 'Formats'}
-          heading={content.heading || 'What you can commission.'}
-          description={content.description}
-        />
+    <section id="services" className="">
+      <SectionHead
+        eyebrow={section?.eyebrow || 'What we do'}
+        heading={section?.heading || 'Three ways we help you sell.'}
+        description={section?.description}
+      />
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((service, index) => (
-            <article
-              key={service.slug}
-              data-reveal
-              data-reveal-delay={Math.min(index * 45, 270)}
-              className="card-lift group flex flex-col overflow-hidden"
-            >
-              {service.image ? (
-                <div className="media-frame relative aspect-[16/10] w-full">
-                  <SmartImage
-                    src={service.image}
-                    alt={service.title}
-                    className="absolute inset-0 h-full w-full"
-                    imgClassName="object-cover transition-transform duration-[1200ms] ease-editorial group-hover:scale-[1.04]"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  />
-                  <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/70 to-transparent" />
+      {services.length > 0 ? (
+        <div className="mx-auto mt-8 flex max-w-md flex-col gap-3 px-5 sm:px-0">
+          {services.map((service, index) => {
+            const Icon = icon(service.icon);
+            return (
+              <article
+                key={service.slug}
+                data-reveal
+                data-reveal-delay={index * 50}
+                className="card p-5"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-banana/30 bg-banana/[0.08] text-banana">
+                    <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+                  </span>
+                  <h3 className="text-[1.0625rem] font-bold text-white">{service.title}</h3>
                 </div>
-              ) : null}
 
-              <div className="flex flex-1 flex-col p-5">
-                <h3 className="text-[0.95rem] font-semibold text-bone">{service.title}</h3>
                 {service.description ? (
-                  <p className="mt-2 text-[0.8125rem] leading-relaxed text-bone-muted">
+                  <p className="mt-3 text-[0.8125rem] leading-relaxed text-text-muted">
                     {service.description}
                   </p>
                 ) : null}
 
-                {service.includes.length > 0 ? (
-                  <ul className="mt-4 space-y-1.5">
-                    {service.includes.slice(0, 4).map((item) => (
-                      <li key={item} className="flex items-start gap-2 text-[0.75rem] text-bone-dim">
-                        <span className="accent-tick mt-[0.4rem]" aria-hidden />
-                        {item}
+                {service.bullets.length > 0 ? (
+                  <ul className="mt-4 space-y-2.5">
+                    {service.bullets.map((bullet) => (
+                      <li key={bullet} className="flex items-start gap-2.5">
+                        <span className="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-banana" aria-hidden />
+                        <span className="text-[0.8125rem] leading-relaxed text-white/80">{bullet}</span>
                       </li>
                     ))}
                   </ul>
                 ) : null}
-
-                {service.turnaround ? (
-                  <p className="mt-auto pt-4 text-[0.6875rem] text-bone-muted/70">{service.turnaround}</p>
-                ) : null}
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
-      </div>
+      ) : null}
+
+      {additional.length > 0 ? (
+        <div className="mt-10">
+          <p className="text-center text-[0.75rem] font-medium text-text-dim">Also available</p>
+          <ul className="mx-auto mt-4 flex max-w-md flex-wrap justify-center gap-2 px-5 sm:max-w-xl">
+            {additional.map((item) => (
+              <li
+                key={item.slug}
+                className="rounded-pill border border-white/[0.13] px-3.5 py-2 text-[0.75rem] text-text-muted"
+              >
+                {item.label}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </section>
   );
 }
