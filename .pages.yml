@@ -281,6 +281,10 @@ content:
               label: Showreel
             - name: work
               label: Selected work
+            - name: results
+              label: Results
+            - name: problem
+              label: The problem
             - name: services
               label: Services / production formats
             - name: beforeAfter
@@ -354,6 +358,51 @@ content:
                 label: Show this button
                 type: boolean
                 default: true
+          - name: hook
+            label: Hero hook (the big line)
+            type: string
+            description: The line that stops the scroll. Keep it under ten words. This replaces the headline when filled.
+
+          - name: backgroundMotion
+            label: Hero background motion
+            type: select
+            default: auto
+            options:
+              values:
+                - name: auto
+                  label: Auto — play the loop only on fast connections
+                - name: loop
+                  label: Always play the loop (once it has buffered)
+                - name: still
+                  label: Still image only — the slowest, safest option
+
+          - name: backgroundLoop
+            label: Hero background loop (MP4 or WebM, under 2 MB)
+            type: file
+            options:
+              accept: video/mp4,video/webm
+            description: Optional. Never blocks the page from loading — it fades in only after it is ready, never plays sound, and never plays on phones in data-saver mode.
+
+          - name: strip
+            label: Work strip (stills shown in the hero)
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{label}"
+            description: Real stills of finished work. Leave empty and the strip disappears — do not add stock images.
+            fields:
+              - name: image
+                label: Still
+                type: image
+              - name: label
+                label: Caption
+                type: string
+              - name: href
+                label: Link
+                type: string
+                description: Leave empty to send people to the work section.
+
           - name: trustLine
             label: Trust line (under the buttons)
             type: text
@@ -656,6 +705,68 @@ content:
                 label: Destination
                 type: string
 
+      # -- results
+      - name: results
+        label: Results (ROAS / reach / hook rate)
+        type: object
+        description: Appears only when a published project has real result figures. Never estimate — an invented number costs more than a missing one.
+        fields:
+          - name: eyebrow
+            label: Eyebrow label
+            type: string
+          - name: heading
+            label: Heading
+            type: string
+          - name: description
+            label: Description
+            type: text
+
+      # -- the problem
+      - name: problem
+        label: The problem (what it costs them)
+        type: object
+        description: Name the leak without insulting the reader. No countdowns, no urgency timers.
+        fields:
+          - name: eyebrow
+            label: Eyebrow label
+            type: string
+          - name: heading
+            label: Heading
+            type: string
+          - name: body
+            label: Body
+            type: text
+          - name: closingLine
+            label: Closing line (highlighted)
+            type: text
+          - name: costs
+            label: What it costs
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{label}"
+            fields:
+              - name: label
+                label: Label
+                type: string
+              - name: detail
+                label: Detail
+                type: text
+              - name: figure
+                label: Figure (optional)
+                type: string
+                description: A short number or phrase, e.g. "3-6 weeks". Leave empty to hide.
+          - name: footnote
+            label: Footnote (disclaimer)
+            type: text
+          - name: ctaLabel
+            label: Link label
+            type: string
+          - name: ctaHref
+            label: Link destination
+            type: string
+
       # -- perceived value
       - name: perceivedValue
         label: What you are buying (perceived value)
@@ -950,6 +1061,11 @@ content:
       - name: description
         label: Description
         type: text
+
+      - name: outcome
+        label: What it is for (business outcome)
+        type: text
+        description: One line on the problem this format solves. Example "Keeps paid social fed with fresh hooks every week." Leave empty to hide the line.
 
       - name: image
         label: Thumbnail or image

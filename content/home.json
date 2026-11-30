@@ -13,13 +13,17 @@
     "faq": true,
     "inquiry": true,
     "finalCta": true,
-    "perceivedValue": true
+    "perceivedValue": true,
+    "results": true,
+    "problem": true
   },
   "order": [
     "hero",
     "work",
-    "showreel",
+    "results",
+    "problem",
     "services",
+    "showreel",
     "beforeAfter",
     "process",
     "whyTechiral",
@@ -32,8 +36,8 @@
     "finalCta"
   ],
   "hero": {
-    "eyebrow": "AI Commercial Production Studio",
-    "supportLine": "Concept, direction, generation and post-production under one roof — built for brands that cannot wait months for a shoot.",
+    "eyebrow": "Portal to Future",
+    "supportLine": "",
     "mediaMode": "video",
     "autoplayPreview": false,
     "primaryCta": {
@@ -46,11 +50,53 @@
     },
     "trustLine": "Reply within one business day. Fixed quote before any production begins.",
     "assurances": [
-      "No retainer",
+      "Directed, not generated",
       "Fixed quote",
-      "Directed personally"
+      "No retainer"
     ],
-    "stats": []
+    "stats": [],
+    "hook": "Campaigns that make\nyour competitor look quiet.",
+    "headline": "Campaigns that make your competitor look quiet.",
+    "subheadline": "Techiral is an AI commercial studio. Directed films, built for the feed, delivered at the speed your competitor cannot match.",
+    "backgroundMotion": "auto",
+    "backgroundLoop": "",
+    "strip": [
+      {
+        "image": "/uploads/format-ai-ugc.webp",
+        "label": "AI UGC",
+        "href": "#work"
+      },
+      {
+        "image": "/uploads/format-cinematic.webp",
+        "label": "Cinematic commercial",
+        "href": "#work"
+      },
+      {
+        "image": "/uploads/format-product-film.webp",
+        "label": "Product film",
+        "href": "#work"
+      },
+      {
+        "image": "/uploads/format-ai-character.webp",
+        "label": "AI character",
+        "href": "#work"
+      },
+      {
+        "image": "/uploads/format-3d.webp",
+        "label": "3D & animation",
+        "href": "#work"
+      },
+      {
+        "image": "/uploads/format-motion.webp",
+        "label": "Motion design",
+        "href": "#work"
+      },
+      {
+        "image": "/uploads/format-story.webp",
+        "label": "Story-led",
+        "href": "#work"
+      }
+    ]
   },
   "showreel": {
     "eyebrow": "Showreel",
@@ -72,8 +118,8 @@
   },
   "work": {
     "eyebrow": "Selected Work",
-    "heading": "Campaigns, directed.",
-    "description": "Commercials produced end-to-end by Techiral. Filter by format to see how the work adapts across platforms.",
+    "heading": "The work, not the pitch.",
+    "description": "Commercials produced end-to-end by Techiral. Vertical first — because that is where your customer actually is.",
     "ctaLabel": "",
     "ctaHref": "",
     "emptyTitle": "The reel is being assembled.",
@@ -88,7 +134,7 @@
   "services": {
     "eyebrow": "Production Formats",
     "heading": "Shot to spec, built to ship.",
-    "description": "Each format is a complete production line — from direction and casting to delivery masters sized for every placement.",
+    "description": "Every format is a complete production line. Pick the one that matches what you are trying to move — reach, conversion, or launch noise.",
     "itemCtaLabel": "Discuss this format"
   },
   "beforeAfter": {
@@ -186,15 +232,15 @@
   "inquiry": {
     "eyebrow": "Project Inquiry",
     "heading": "Tell us what you are launching.",
-    "description": "Six fields, then straight to WhatsApp. The conversation starts with a real brief instead of a blank message."
+    "description": "Seven fields, then straight to WhatsApp. The conversation starts with a real brief instead of a blank message."
   },
   "finalCta": {
     "eyebrow": "Next Step",
-    "heading": "Brief the studio.",
-    "description": "Send the product, the audience and the launch window. The reply comes back with a direction, a format plan and a production timeline.",
+    "heading": "Their last campaign is still running. Yours is not.",
+    "description": "Send the product, the audience and the launch window. The reply comes back with a direction, a format plan and a fixed price — usually within one business day.",
     "whatsappLabel": "Start on WhatsApp",
     "emailLabel": "Send an email",
-    "note": "",
+    "note": "One reply, no call required, no retainer.",
     "backgroundImage": ""
   },
   "perceivedValue": {
@@ -234,5 +280,37 @@
       }
     ],
     "closingLine": "If the direction is not right, nothing else matters. That is the part Techiral takes responsibility for."
+  },
+  "results": {
+    "eyebrow": "Results",
+    "heading": "What the work did.",
+    "description": "Reported by the brands who ran it. Every figure comes from a live campaign, not a test reel."
+  },
+  "problem": {
+    "eyebrow": "The problem",
+    "heading": "The bottleneck was never the idea.",
+    "description": "",
+    "body": "It was how many attempts you could afford. A traditional production cycle buys you one concept a quarter — so you test one hook, one cut, one angle, and hope. The brands beating you are not more creative. They are simply running more versions per month than your budget allows.",
+    "closingLine": "You are not paying for production. You are paying for the six versions you could not afford to try.",
+    "costs": [
+      {
+        "label": "Cost per usable frame",
+        "detail": "A shoot day, a crew, a location and an editor — to find out one idea did not work.",
+        "figure": "1 idea / quarter"
+      },
+      {
+        "label": "Time to first test",
+        "detail": "By the time the creative is approved and cut down for four placements, the launch window has usually moved.",
+        "figure": "3–6 weeks"
+      },
+      {
+        "label": "Cost of the wrong hook",
+        "detail": "Most of a campaign's performance is decided in the first three seconds — and that is the part nobody can afford to A/B test.",
+        "figure": "First 3s"
+      }
+    ],
+    "footnote": "Figures describe the traditional production cycle, not a claim about any specific client.",
+    "ctaLabel": "See how the studio fixes this",
+    "ctaHref": "#services"
   }
 }

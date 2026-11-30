@@ -103,7 +103,50 @@ export interface Hero {
   trustLine: string;
   /** Short risk-reversal / promise chips, e.g. "Fixed quote", "No retainer". */
   assurances: string[];
+  /**
+   * How the hero backdrop moves.
+   *  'still' — the poster with the slow push-in only (cheapest).
+   *  'loop'  — always attach the loop once buffered.
+   *  'auto'  — attach the loop only when the network and device say it is free.
+   */
+  backgroundMotion: 'still' | 'loop' | 'auto';
+  /** Optional muted loop (MP4/WebM). Never blocks first paint. */
+  backgroundLoop: string;
+  /** Small stills of real work shown in the first screen. */
+  strip: HeroStripItem[];
+  /** Replace the default headline hook. */
+  hook: string;
   stats: Stat[];
+}
+
+export interface ProblemCost {
+  label: string;
+  detail: string;
+  /** Optional headline figure, e.g. "6–10×" or "3 months". */
+  figure: string;
+}
+
+export interface ProblemSection extends SectionMeta {
+  body: string;
+  closingLine: string;
+  costs: ProblemCost[];
+  footnote: string;
+  ctaLabel: string;
+  ctaHref: string;
+}
+
+export interface HeroStripItem {
+  image: string;
+  label: string;
+  /** Where clicking the still goes. Defaults to the work section. */
+  href: string;
+}
+
+/** A business result attached to a project. Never auto-generated. */
+export interface ResultMetric {
+  value: string;
+  metric: string;
+  note: string;
 }
 
 export interface Showreel {
@@ -228,6 +271,8 @@ export interface SectionVisibility {
   hero: boolean;
   showreel: boolean;
   work: boolean;
+  results: boolean;
+  problem: boolean;
   services: boolean;
   beforeAfter: boolean;
   process: boolean;
@@ -249,6 +294,8 @@ export interface HomeContent {
   hero: Hero;
   showreel: Showreel;
   work: WorkSection;
+  results: SectionMeta;
+  problem: ProblemSection;
   services: ServicesSection;
   beforeAfter: BeforeAfterSection;
   process: ProcessSection;
@@ -305,10 +352,15 @@ export interface Project {
   campaignResults: CampaignResult[];
 }
 
+/** Alias kept for readability in the new result-metric block. */
+export type ProjectResult = CampaignResult;
+
 export interface Service {
   slug: string;
   title: string;
   description: string;
+  /** The business outcome this format is for. Empty hides the row. */
+  outcome: string;
   image: string;
   imageAlt: string;
   videoUrl: string;
@@ -369,6 +421,17 @@ export interface Testimonial {
   project: string;
   published: boolean;
   displayOrder: number;
+  /**
+   * 'text'       — styled quote (default)
+   * 'screenshot' — an uploaded message, framed in a device shell
+   * 'video'      — a client speaking on camera (click-to-load)
+   */
+  format: 'text' | 'screenshot' | 'video';
+  /** Screenshot image (format=screenshot). */
+  screenshot: string;
+  screenshotCaption: string;
+  /** YouTube URL (format=video). */
+  videoUrl: string;
 }
 
 export interface FaqItem {

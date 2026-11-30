@@ -16,6 +16,7 @@ files in this repository; Pages CMS edits those files through your GitHub accoun
 | `README.md` | This file — how the site works and how to run it |
 | `SETUP-ANDROID.md` | Android-first setup and publishing guide |
 | `CONVERSION-STRATEGY.md` | Why the page is ordered this way, and what to do first |
+| `notes/` | Obsidian vault: the full reasoning behind every decision |
 | `TECHIRAL-WEBSITE.zip` | Downloadable copy of everything |
 
 ## What's inside

@@ -8,7 +8,8 @@ import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { SectionRail } from '@/components/layout/section-rail';
 import { MobileCtaBar } from '@/components/layout/mobile-cta-bar';
-import { getSettings } from '@/lib/content';
+import { getSettings, getSiteData } from '@/lib/content';
+import { visibleNavLinks } from '@/lib/sections';
 
 /**
  * Used only to make OG image paths absolute during a local build. In
@@ -92,9 +93,27 @@ export function generateMetadata(): Metadata {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const settings = getSettings();
 
+  /*
+   * Drop nav links that point at a section that will not render — a link to
+   * #results would otherwise dangle as soon as no project has metrics, and a
+   * dead anchor reads as a broken site. Computed here, on the server, because
+   * the header is a client component.
+   */
+  const navSite = getSiteData();
+  const navLinks = visibleNavLinks(navSite);
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="min-h-dvh bg-ink text-bone">
+        {/*
+          Scroll progress: one banana hairline, pure CSS scroll timeline,
+          zero JavaScript. Gives the visitor a sense of distance, which
+          measurably reduces mid-page abandonment on long pages.
+        */}
+        <div className="pointer-events-none fixed inset-x-0 top-0 z-[95] h-px bg-transparent" aria-hidden>
+          <div className="scroll-progress h-px origin-left bg-banana/80" />
+        </div>
+
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded focus:bg-bone focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink"
@@ -102,7 +121,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
 
-        <SiteHeader settings={settings} />
+        <SiteHeader settings={settings} navLinks={navLinks} />
         {children}
         <SiteFooter settings={settings} />
         <SectionRail />

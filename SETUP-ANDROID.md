@@ -184,3 +184,71 @@ It always mirrors the sections listed in Step 3.
 - The only way to reach the CMS is `app.pagescms.org` with your GitHub login.
 - Unpublished projects and packages are never included in the built site —
   they do not exist in the HTML at all, not just hidden with CSS.
+
+---
+
+## New controls added in the premium rebuild
+
+All of these are in **Pages CMS → Homepage Sections**. Every one is optional:
+leave it blank and the site stays correct.
+
+### Hero → background motion
+
+Three options:
+
+| Setting | What happens | When to use |
+|---|---|---|
+| **Still image only** | The poster with a slow push-in. No video at all | Slowest possible load; always safe |
+| **Auto** *(default)* | The loop fades in only on fast connections, never on data-saver | Recommended |
+| **Always play the loop** | Loads the loop once buffered, still muted | When you know your traffic is on wifi |
+
+Upload your loop under **Hero background loop**. Keep it under 2 MB, MP4 or
+WebM, no sound needed — it is muted anyway. Leave it empty and the still
+carries the page on its own.
+
+### Hero → Work strip
+
+Five or six stills of **finished work**, with a short caption. They scroll
+slowly across the bottom of the first screen.
+
+Use real stills only. A stock image here is the fastest way to lose the trust
+the rest of the page is earning.
+
+### Results (ROAS / reach / hook rate)
+
+Open any **Project** and scroll to **Campaign results**. Add up to four:
+
+| Field | Example |
+|---|---|
+| Value | `+38%` |
+| Metric | `hook rate` |
+| Note | `3s view-through vs. previous creative` |
+
+The Results section appears automatically once at least one published project
+has a figure. **Never guess a number.** An invented metric discredits every
+real one on the page — and it is impossible to take back once a client has seen
+it.
+
+### The problem section
+
+States what the old production cycle costs. Keep the tone factual. No
+countdowns, no urgency timers — they make a premium studio look desperate.
+
+### Service outcomes
+
+Each service has a **What it is for** field. This is the line that lets a
+buyer see their own problem in the card. Example: *"Keeps paid social fed with
+fresh hooks every week."*
+
+### Testimonial formats
+
+Each testimonial can now be one of three:
+
+| Format | What to fill in |
+|---|---|
+| Written quote | Quote, name, role |
+| Screenshot | Upload the image, add a caption |
+| Video | Paste the YouTube link |
+
+**Screenshot rules:** crop to the message only, and cover any phone number or
+email address before uploading. It is published publicly.
