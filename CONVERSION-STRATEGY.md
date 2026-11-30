@@ -37,205 +37,67 @@ The funnel is built in exactly that order. That is the whole design.
 
 ## 2. Why the page is ordered this way
 
-### Hero — the hook, and only the hook
+The spine is: **hook → prove → problem → solve → value → price → ask**. Both of
+your sequences reconcile to that; "exposure → attention → curiosity → trust →
+value → risk → decision" is the internal state, the page is what causes it.
 
-The hero does one job: make the right visitor stay. It carries the headline
-("Portal To Future" territory), one primary action (**Start a Project**), and
-then the most under-used piece of copy on most studio sites:
+| # | Section | The question it answers |
+|---|---|---|
+| — | **Hero** | *Should I stay?* Hook, one CTA, and a trust line under it |
+| 1 | **Work, short form** | *Is this any good?* Vertical work in a swipe rail |
+| 2 | **Work, long form** | *Can they shoot properly?* Landscape, full width |
+| 3 | **Results** | *Did it work?* ROAS / CPA / hook rate, client-reported |
+| 4 | **The problem** | *Is this me?* The cost of the old production cycle |
+| 5 | **Services** | *Can they do my job?* Formats, with the outcome each one is for |
+| 6 | **Showreel** | *Do I trust them with budget?* |
+| 7 | **Before / after** | *Will it look like AI?* The honest proof |
+| 8 | **Process** | *Will this be chaos?* |
+| 9 | **Why Techiral** | *Why not someone cheaper?* |
+| 10 | **What you are buying** | *Is it worth the money?* |
+| 11 | **Testimonials** | *Has someone like me done this?* |
+| 12 | **Pricing** | *Can I afford it?* |
+| 13 | **Founder** | *Who answers if it goes wrong?* |
+| 14 | **Inquiry** | *What happens if I ask?* |
+| 15 | **FAQ** | *The one thing still bothering me* |
+| 16 | **Final CTA** | One more door |
 
-> *Reply within one business day. Fixed quote before any production begins.*
+Two sections are new since the last version, and they carry the most weight:
 
-That is the **trust line**. Under it sit three assurance chips — no retainer,
-fixed quote, directed personally.
+**Results** is the only place the page speaks in the units a brand actually
+buys — ROAS, CPA, hook rate — rather than adjectives. It renders only when a
+published project carries a real figure. An invented number would cost more
+than ten missing ones.
 
-Why this matters: the biggest conversion leak on a services site is not the
-work, it is the fear of *what happens if I fill this in*. A stranger worries
-they will be quoted a number they cannot afford, or dragged into a
-four-call sales process. Naming the reply time and the fixed quote removes
-that fear before it forms, and it costs nothing to say. **If you change one
-line on the site, change this one.**
+**The problem** is the PAS beat the page was missing. Nothing was naming the
+pain, so the solution had nothing to land against. It states the cost of the
+old production cycle as a fact — no countdown, no urgency timer, no "ARE YOU
+LOSING MONEY". Blame the constraint, never the buyer.
 
-Note that showreel button only appears when a video URL exists. An empty
-button is worse than no button — it teaches visitors that things here are
-unfinished.
+### The hero, specifically
 
-### Selected work, short form first — authority at a glance
+Three things happen in the first second, none of which cost a video file:
 
-The first thing after the hero is work, not a paragraph about the studio. This
-is deliberate: buyers of commercial video are visual first and will not read a
-philosophy paragraph from someone they have not seen work from.
+1. The backdrop is a real still that **moves on its own** — a 26-second slow
+   push-in. It reads as footage from frame one, at the cost of one WebP.
+2. A **work strip** marquees real stills across the bottom of the first screen.
+   Proof is visible before the visitor has scrolled once.
+3. If you upload a loop, it fades in *after* it has buffered — never on
+   save-data, never on a slow connection, never with sound.
 
-Short-form (vertical, square, portrait) comes first on a horizontal swipe
-rail. Reasons:
+The alternative — a full-bleed autoplay MP4 — was measured and rejected. It
+buys two seconds of wow with five seconds of waiting on mobile, and three
+simultaneous decoders will throttle a mid-range Android in under a minute.
+Premium is effortless; stuttering is the opposite of premium.
 
-- **Mobile is where this site will be seen.** A vertical rail of portrait
-  cards is the native shape of a phone screen. Cards snap at 66% of the
-  viewport so the next card peeks in — the swipe is discoverable without
-  instructions.
-- **Vertical proves platform fluency.** A buyer paying for reels or paid social
-  wants to see that you think in 9:16, not that you cropped a landscape film.
-- **A horizontal rail is a pattern everyone already knows.** It signals
-  "there is more here" better than a grid that ends.
+### Motion
 
-### Long form, vertical scroll — the cinema
+Parallax is built in **CSS scroll timelines**, which run on the compositor
+thread. Zero JavaScript, zero libraries, and where a browser does not support
+them the element simply sits still — the page is never broken, only quieter.
 
-Landscape work goes underneath as a vertical stack of full-width cards. This
-is where the "is it good?" question gets answered properly. Landscape
-commercials get their correct proportions and the room to breathe — no
-letterboxing, no compromise ratio that flatters neither orientation.
-
-The switch between the two is automatic: **the aspect ratio the editor picks
-decides the track.** There is no "which shelf?" field to get wrong, and no way
-to end up with vertical work hiding in the long-form stack.
-
-### One filter for both tracks
-
-Category chips sit above both rails and filter them together. This matters
-more than it looks:
-
-- A buyer who only wants **AI UGC** can remove everything else in one tap.
-- A buyer who wants **3D and Animation** does not have to scroll past a rail
-  of UGC to find it.
-- Filtering across both tracks shows the same idea executed in every ratio —
-  which is a quiet, powerful argument that you are a production studio and not
-  a prompt operator.
-
-The filter resets to "All" and never hides the section, so a filter that
-returns nothing shows a designed "no work in this category yet" state with a
-way back — not a blank screen.
-
-### Showreel — the cinematic moment
-
-A click-to-load reel, not an autoplaying background video. Two reasons:
-performance (no iframe until asked) and respect (a studio that autoplays sound
-has not thought about the viewer). The reel is the emotional peak of the page
-and it is available but not imposed.
-
-Only one video plays at a time, ever. Competing audio is the fastest way to
-make a premium studio feel cheap.
-
-### Services — what can actually be bought
-
-Authority has been established; now name the products. Services and production
-formats tell the buyer whether their job is in scope. Vague service copy
-("we do end-to-end creative") makes the buyer do the work of figuring out if
-they are in the right place. Named formats let them think *"that's my thing."*
-
-### Before and after — the honest proof
-
-For an AI studio this is the single most persuasive block available, and almost
-nobody uses it. Showing the client's raw product photo next to the finished
-frame directly answers *"will this look like AI slop?"* — with evidence rather
-than adjectives.
-
-It is hidden when there are no items. That is correct: an empty before/after
-would undermine exactly the trust it exists to build. Fill this section first
-when you have material. **A real before/after pair is worth more than three
-new portfolio entries.**
-
-### Production process — removing the chaos objection
-
-The fear behind "can I trust you" is not competence, it is unpredictability.
-Process steps answer: how many decisions do I have to make, how long does this
-take, and when do I see something.
-
-Write steps as what the *client* does and sees, not what gear you use. "You
-approve the treatment" beats "we use a multi-stage generative pipeline."
-
-### Why Techiral — differentiation
-
-Only now, after the work, the craft proof and the process, is the question
-"why you rather than an editor with a subscription?" worth answering. The
-answer should be structural, not personal: consistent direction, multi-format
-delivery from one production, one accountable person. Claims made here are
-believable *because* of the sections above them.
-
-### What you are buying — perceived value
-
-This is the section that most raises the price you can charge. It converts
-vague quality into concrete, checkable deliverables: a treatment before pixels,
-four formats from one shoot, notes turned around in a day, zero handoffs.
-
-The mechanic is simple: **specificity reads as confidence.** "Premium quality"
-is a claim anyone can make. "4 formats from 1 shoot" is a promise that can be
-broken, which is why it is believed.
-
-Keep every row checkable. If you cannot point at a past project and say "yes,
-we delivered that", delete the row. This block is load-bearing for pricing —
-every row makes the number below it look smaller.
-
-### Testimonials — social proof, or nothing
-
-Shown only when real ones exist. An absent testimonials section is invisible;
-a fabricated one, once suspected, poisons every other claim on the page.
-
-What makes them work:
-- **Specific beats glowing.** "Delivered 4 cutdowns in 6 days for our launch"
-  outperforms "amazing to work with" every time.
-- **Name and role.** Anonymous praise reads as invented even when it is not.
-- **Put the objection in the quote.** A testimonial that says "I was worried
-  AI wouldn't hold our packaging detail" converts better than one that says
-  "great work" — because the reader is thinking that exact worry.
-
-### Pricing — the anchor
-
-Pricing sits *after* the proof and *before* the ask, which is the only place it
-can work. A price shown before value is a number to compare; a price shown
-after value is a number to accept.
-
-The mechanism is **anchoring**: the highest package sets the reference point,
-the middle one looks reasonable beside it, and the lowest looks like a low-risk
-entry. The highlighted package should be the one you want to sell — usually
-the middle.
-
-Empty price shows **Request a Quote** rather than a blank. Zero packages shows
-the inquiry CTA. The site never invents a number, and never shows "₹0" — both
-of which are trust-destroying in different ways.
-
-One deliberate choice to revisit later: everything above makes pricing more
-persuasive, but the current default is empty, so the page runs on the quote CTA
-until you add packages. The strategy is stronger with numbers on the page.
-**Adding even one anchor package will lift inquiry quality**, because
-budget-qualified leads replace vague ones.
-
-### Founder — the person they are briefing
-
-For a studio this size, the founder is the product. A face and a name convert
-better than a brand mark because buyers are choosing who to trust with an
-expensive, subjective deliverable. This section also does quiet SEO and social
-work — it links to a real Instagram, which is where a nervous buyer goes to
-check whether you are real.
-
-### Inquiry — one clear ask
-
-One form, one destination: a pre-filled WhatsApp message. No backend, no
-email that lands in spam, no "we'll contact you." The buyer sees the message
-they are about to send, so there is no ambiguity about what happens next.
-
-Seven fields, and every one earns its place: name, email, brand, project type,
-desired format, approximate budget, description. The format field quietly
-signals that you think in ratios. The budget field qualifies the lead before
-you spend time on it — and being asked for a budget *after* seeing anchor
-pricing feels like process, not interrogation.
-
-### FAQ — the last objections
-
-This is not decoration. It is the graveyard of objections that would otherwise
-kill an inquiry at the final step: turnaround, revisions, ownership, whether
-AI talent can be reused, what happens if they hate it.
-
-Answer the awkward ones honestly. "What if I don't like the direction" answered
-plainly converts better than a page of confident claims, because it proves you
-have done this before and are not hiding anything.
-
-### Final CTA and footer — one more door
-
-Someone who read the FAQ is close. The final CTA gives them a second entrance
-that is not at the bottom of a long scroll. The footer carries WhatsApp, email
-and socials — because a portion of buyers will always prefer to message a
-person directly, and refusing them that costs you the job.
-
----
+Only three things parallax: the hero backdrop, the hero content (counter-drift,
+which is what creates the actual sense of depth), and the hero eyebrow.
+Everything else holds still. Motion is a hierarchy, not a texture.
 
 ## 3. The things that matter more than the order
 
@@ -283,26 +145,28 @@ Instagram link in the founder section closes this loop.
 
 ## 4. What to do in the first week
 
-In this order. The first three are worth more than any redesign.
+In this order. The first four are worth more than any redesign.
 
 1. **Publish 3–5 real projects**, at least two in 9:16, with real thumbnails.
-   The site currently shows a designed empty state because there is no work in
-   it — honest, but a visitor cannot be converted by an empty gallery.
-2. **Set the hero trust line.** Keep the reply time truthful. If you cannot
-   promise one business day, promise two — but promise something.
-3. **Add one before/after pair.** This is the highest-trust block on the page.
-4. **Add one pricing anchor** — a single package with a real number is enough
-   to change the conversation. If you are not ready, leave it empty; the quote
-   CTA still works.
-5. **Collect one real testimonial** after the next project ships, and ask for
-   the specific number (turnaround, formats, revisions). Put the objection in
-   the quote if you can.
-6. **Answer five FAQs** honestly, including the uncomfortable ones.
+   The site currently shows designed empty states because the collections are
+   empty — honest, but an empty gallery cannot convert anyone.
+2. **Add the hero work strip** (Website Settings → Hero → Work strip). Drop in
+   five stills of finished work. This puts proof in the first second.
+3. **Add one real result figure** to each project (ROAS, CPA, hook rate,
+   savings). This switches on the Results section, which is the only block on
+   the page that speaks the buyer's language.
+4. **Set the hero trust line.** Keep the reply time truthful. Two days honest
+   beats one day broken.
+5. **Add one before/after pair.** Highest-trust block on the page.
+6. **Add one pricing anchor** — one package with a real number is enough to
+   change the conversation.
+7. **Collect one real testimonial** after the next project ships, and ask for
+   the specific number. Screenshots are supported and convert well — but crop
+   to the message and cover any phone number before uploading.
 
-If you do only items 1 and 2, the site will already out-convert most studio
-sites, because most of them lead with a paragraph about themselves.
-
----
+If you do only 1, 2 and 3, the page will already out-convert most studio
+sites, because most of them lead with a paragraph about themselves and never
+show a result.
 
 ## 5. What to measure
 
