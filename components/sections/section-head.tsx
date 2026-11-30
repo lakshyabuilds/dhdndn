@@ -37,16 +37,23 @@ export function SectionHead({
 
           {heading ? (
             <h2 className={`${eyebrow ? 'mt-3' : ''} display-lg text-balance text-white`}>
-              {parts.map((part, index) => (
-                <span key={index}>
-                  {part}
-                  {index < parts.length - 1 && highlight ? (
-                    <mark className="rounded-md bg-banana px-1.5 py-0.5 text-banana-ink">
-                      {highlight}
-                    </mark>
-                  ) : null}
-                </span>
-              ))}
+              {parts.map((part, index) => {
+                /* Splitting "…videos. {highlight}" leaves a trailing empty
+                   segment after the mark. Rendering it produced a stray empty
+                   <span> in the heading, so empty parts are skipped. */
+                const hasMark = index < parts.length - 1 && Boolean(highlight);
+                if (!part.trim() && !hasMark) return null;
+                return (
+                  <span key={index}>
+                    {part}
+                    {hasMark ? (
+                      <mark className="rounded-md bg-banana px-1.5 py-0.5 text-banana-ink">
+                        {highlight}
+                      </mark>
+                    ) : null}
+                  </span>
+                );
+              })}
             </h2>
           ) : null}
 

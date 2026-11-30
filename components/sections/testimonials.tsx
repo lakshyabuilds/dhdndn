@@ -67,12 +67,15 @@ export function Testimonials({
         glow
       />
 
-      <div
-        ref={railRef}
-        className="rail mt-10 gap-4 px-5 lg:mx-auto lg:grid lg:max-w-[82.5rem] lg:grid-cols-2 lg:gap-5 lg:overflow-visible lg:px-10"
-        role="group"
-        aria-label="Client reviews"
-      >
+      {/* Same container discipline as the portfolio: full-bleed rail on a
+          phone, shared shell on desktop. */}
+      <div className="shell mt-10">
+        <div
+          ref={railRef}
+          className="rail -mx-5 gap-4 px-5 lg:mx-0 lg:grid lg:grid-cols-2 lg:gap-5 lg:overflow-visible lg:px-0"
+          role="group"
+          aria-label="Client reviews"
+        >
         {testimonials.map((item, index) => (
           <article
             key={item.slug}
@@ -112,7 +115,8 @@ export function Testimonials({
               </div>
             </div>
           </article>
-        ))}
+          ))}
+        </div>
       </div>
 
       {testimonials.length > 1 ? (

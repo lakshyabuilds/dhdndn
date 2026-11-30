@@ -163,6 +163,32 @@ content:
       - name: mainStatLabel
         label: Main statistic label
         type: string
+      - name: resultsPolicyEyebrow
+        label: Results — policy eyebrow
+        type: string
+        description: Shown when no verified figures exist yet. e.g. "How we report".
+      - name: resultsPolicyHeading
+        label: Results — policy heading
+        type: string
+        description: The honest statement used instead of an unverified number.
+      - name: resultsPolicyBody
+        label: Results — policy body
+        type: text
+      - name: resultsPolicyCtaLabel
+        label: Results — policy link label
+        type: string
+      - name: resultsProofSlots
+        label: Results — evidence we publish
+        type: object
+        list: true
+        description: Shown while no verified figures exist. Describe what a result will contain, never invent one.
+        fields:
+          - name: label
+            label: Label
+            type: string
+          - name: detail
+            label: Detail
+            type: string
       - name: resultsCaption
         label: Results caption
         type: text

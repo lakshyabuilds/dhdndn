@@ -41,15 +41,59 @@ export function Results({
       />
 
       {claimOnly ? (
-        <div className="shell mt-10">
-          <div className="panel mx-auto max-w-2xl px-6 py-8 text-center sm:px-10">
-            <p className="text-[0.95rem] leading-relaxed text-text-muted">
-              Case results are published once the client confirms them. Ask for the
-              numbers behind a specific project.
-            </p>
-            <a href="#contact" className="btn-banana-outline mt-6">
-              Ask about a project
-            </a>
+        <div className="shell mt-10 sm:mt-14">
+          <div className="mx-auto grid max-w-5xl gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+            {/* The dominant proof slot. With no verified number it states the
+                policy instead of showing a figure — an empty statistic is worse
+                than none, and a zero would read as a failure. */}
+            <div className="relative flex flex-col justify-between overflow-hidden rounded-panel border border-banana/25 bg-gradient-to-br from-banana/[0.09] via-transparent to-transparent p-7 sm:p-10">
+              <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-banana/10 blur-3xl" aria-hidden />
+              <div className="relative">
+                {settings.resultsPolicyEyebrow ? (
+                  <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-banana">
+                    {settings.resultsPolicyEyebrow}
+                  </p>
+                ) : null}
+                {settings.resultsPolicyHeading ? (
+                  <p className="mt-4 display-md max-w-md text-balance text-white">
+                    {settings.resultsPolicyHeading}
+                  </p>
+                ) : null}
+                {settings.resultsPolicyBody ? (
+                  <p className="mt-4 max-w-md text-[0.9375rem] leading-relaxed text-text-muted">
+                    {settings.resultsPolicyBody}
+                  </p>
+                ) : null}
+              </div>
+              <a href="#contact" className="relative mt-8 inline-flex w-fit items-center gap-2 text-[0.875rem] font-semibold text-banana underline-offset-4 hover:underline">
+                {settings.resultsPolicyCtaLabel || 'Start a project'}
+                <span aria-hidden>→</span>
+              </a>
+            </div>
+
+            {/* What a proof entry will contain, described honestly rather than
+                faked. These are labelled as the evidence we publish, not as
+                results already achieved. */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+              {settings.resultsProofSlots.map((item, index) => (
+                <div
+                  key={item.label}
+                  data-reveal
+                  data-reveal-delay={index * 60}
+                  className="flex flex-col justify-between rounded-card border border-white/[0.09] bg-base-card p-6"
+                >
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.12] text-[0.6875rem] font-semibold text-banana">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <div className="mt-5">
+                    <p className="text-[0.9375rem] font-semibold text-white">{item.label}</p>
+                    <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-text-dim">
+                      {item.detail}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       ) : null}

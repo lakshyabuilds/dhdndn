@@ -40,6 +40,20 @@
   "mainStatValue": "",
   "mainStatLabel": "",
   "resultsCaption": "",
+  "resultsProofSlots": [
+    {
+      "label": "The metric",
+      "detail": "ROAS, CPA or conversion rate, named exactly."
+    },
+    {
+      "label": "The window",
+      "detail": "The dates the campaign actually ran."
+    }
+  ],
+  "resultsPolicyEyebrow": "How we report",
+  "resultsPolicyHeading": "Numbers go up when the client confirms them.",
+  "resultsPolicyBody": "Every figure on this page will be a real campaign result, shared with permission. Until then we will not put a number here.",
+  "resultsPolicyCtaLabel": "Ask about a specific project",
   "resultsQuote": "",
   "resultsAttribution": "",
   "workflowVideoUrl": "",

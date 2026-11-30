@@ -99,15 +99,22 @@ export function Portfolio({
         </div>
       ) : null}
 
-      {/* Mobile: snapping rail. Desktop: real grid, no snap, no scroll. */}
-      <div
-        ref={railRef}
-        className={`rail mt-8 gap-4 px-5 lg:mx-auto lg:grid lg:max-w-[82.5rem] lg:auto-rows-auto lg:gap-5 lg:overflow-visible lg:px-10 ${
-          columns === '4' ? 'lg:grid-cols-3 xl:grid-cols-4' : 'lg:grid-cols-3'
-        }`}
-        role="list"
-        aria-label="Portfolio projects"
-      >
+      {/*
+        Mobile is a full-bleed snapping rail: `-mx` is unnecessary because the
+        section already clips, and the first card needs to sit 20px from the
+        edge while the next peeks in. Desktop hands width control back to the
+        shared container so the grid lines up with every other section instead
+        of repeating the container maths locally.
+      */}
+      <div className="shell mt-8">
+        <div
+          ref={railRef}
+          className={`rail -mx-5 gap-4 px-5 lg:mx-0 lg:grid lg:auto-rows-auto lg:gap-5 lg:overflow-visible lg:px-0 ${
+            columns === '4' ? 'lg:grid-cols-3 xl:grid-cols-4' : 'lg:grid-cols-3'
+          }`}
+          role="list"
+          aria-label="Portfolio projects"
+        >
         {shown.map((item, index) => {
           const portrait = isPortrait(item.posterRatio);
           const canPlay = playable(item);
@@ -199,6 +206,7 @@ export function Portfolio({
             </article>
           );
         })}
+        </div>
       </div>
 
       {playing ? (

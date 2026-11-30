@@ -185,6 +185,18 @@ function normaliseSettings(): SiteSettings {
     mainStatValue: clean(raw.mainStatValue),
     mainStatLabel: clean(raw.mainStatLabel),
     resultsCaption: clean(raw.resultsCaption),
+    resultsPolicyEyebrow: clean(raw.resultsPolicyEyebrow),
+    resultsPolicyHeading: clean(raw.resultsPolicyHeading),
+    resultsPolicyBody: clean(raw.resultsPolicyBody),
+    resultsPolicyCtaLabel: clean(raw.resultsPolicyCtaLabel),
+    resultsProofSlots: (Array.isArray(raw.resultsProofSlots) ? raw.resultsProofSlots : [])
+      .map((entry) => {
+        const item = dict(entry);
+        const label = clean(item.label);
+        const detail = clean(item.detail);
+        return label && detail ? { label, detail } : null;
+      })
+      .filter((entry): entry is { label: string; detail: string } => entry !== null),
     resultsQuote: clean(raw.resultsQuote),
     resultsAttribution: clean(raw.resultsAttribution),
 

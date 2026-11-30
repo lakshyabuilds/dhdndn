@@ -222,6 +222,12 @@ export type SiteSettings = {
   mainStatValue: string;
   mainStatLabel: string;
   resultsCaption: string;
+  resultsPolicyEyebrow: string;
+  resultsPolicyHeading: string;
+  resultsPolicyBody: string;
+  resultsPolicyCtaLabel: string;
+  /** The two "what we will publish" notes shown while no figures exist. */
+  resultsProofSlots: { label: string; detail: string }[];
   resultsQuote: string;
   resultsAttribution: string;
 

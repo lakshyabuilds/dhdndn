@@ -317,7 +317,40 @@ for (const field of ['posterRatio', 'videoRatio', 'thumbnailFit', 'displayMode',
   check(`CMS field: ${field}`, pages.includes(`name: ${field}`));
 }
 
-/* --------------------------------------------------------------- budget */
+/* -------------------------------------------------- no hardcoded content
+ * The brief requires content to stay CMS-managed. Components legitimately
+ * contain UI chrome ("Play", "Close video", fallback labels). What must not
+ * appear is a sentence of marketing copy written in JSX, because that is
+ * content the editor cannot change.
+ */
+const MARKETING_TELLS = [
+  /Numbers go up when the client confirms/,
+  /Every figure on this page/,
+  /Ask about a specific project/,
+  /Trusted by the teams/,
+  /Not just AI videos/,
+];
+/* Strip block comments and line comments first: documentation describing the
+   real copy is not the same as rendering it. A `||` fallback is also allowed —
+   it only applies when the CMS field is blank, so it can never override an
+   edited value. What is left must be actual JSX text. */
+const stripComments = (src) =>
+  src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+
+const sectionText = sectionFiles.map(stripComments).join('\n');
+const hardcoded = MARKETING_TELLS.filter((re) => {
+  if (!re.test(sectionText)) return false;
+  /* Allowed only as `|| '…'` / `?? '…'` fallbacks. */
+  const source = sectionText.split('\n').find((line) => re.test(line)) ?? '';
+  return !/\|\||\?\?/.test(source);
+});
+check(
+  'no marketing copy hardcoded in components',
+  hardcoded.length === 0,
+  `${hardcoded.length} string(s) should come from content/`
+);
+
+/* ------------------------------------------------------------------ cms */
 check('homepage HTML under 320 KB', Number(kb) < 320, `${kb} KB`);
 
 /* ---------------------------------------------------------------- report */
