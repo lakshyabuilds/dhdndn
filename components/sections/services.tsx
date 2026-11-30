@@ -70,6 +70,14 @@ export function Services({
                 <p className="mt-3 text-sm leading-relaxed text-bone-muted">{service.description}</p>
               ) : null}
 
+              {/* The business outcome, not the deliverable. This is the line
+                  that lets a buyer see themselves in the card. */}
+              {service.outcome ? (
+                <p className="mt-4 border-l border-banana/50 pl-3 text-[0.8125rem] leading-relaxed text-bone-soft">
+                  {service.outcome}
+                </p>
+              ) : null}
+
               {service.formats.length > 0 ? (
                 <ul className="mt-4 flex flex-wrap gap-1.5">
                   {service.formats.map((format) => (

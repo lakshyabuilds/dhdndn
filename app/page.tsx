@@ -5,6 +5,8 @@ import { StructuredData } from '@/components/seo/structured-data';
 import { Hero } from '@/components/sections/hero';
 import { Showreel } from '@/components/sections/showreel';
 import { WorkGallery } from '@/components/sections/work-gallery';
+import { ResultMetrics } from '@/components/sections/result-metrics';
+import { ProblemSection } from '@/components/sections/problem';
 import { Services } from '@/components/sections/services';
 import { BeforeAfter } from '@/components/sections/before-after';
 import { Process } from '@/components/sections/process';
@@ -44,6 +46,10 @@ export default function HomePage() {
       <Showreel index={index} content={home.showreel} settings={settings} />
     ),
     work: (index) => <WorkGallery index={index} content={home.work} projects={site.projects} />,
+    results: (index) => (
+      <ResultMetrics index={index} content={home.results} projects={site.projects} />
+    ),
+    problem: (index) => <ProblemSection index={index} content={home.problem} />,
     services: (index) => (
       <Services index={index} content={home.services} services={site.services} />
     ),

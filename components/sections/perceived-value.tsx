@@ -24,7 +24,7 @@ export function PerceivedValue({
   if (content.proofs.length === 0 && !content.heading) return null;
 
   return (
-    <section id="value" className="section">
+    <section id="value" className="section spotlight">
       <div className="shell">
         <SectionHeading
           index={index}

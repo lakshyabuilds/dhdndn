@@ -27,6 +27,10 @@ import type {
   Founder,
   HomeContent,
   Hero,
+  HeroStripItem,
+  SectionMeta,
+  ProblemCost,
+  ProblemSection,
 
   PricingPackage,
   PricingSection,
@@ -128,6 +132,8 @@ const SECTION_KEYS: SectionKey[] = [
   'hero',
   'showreel',
   'work',
+  'results',
+  'problem',
   'services',
   'beforeAfter',
   'process',
@@ -268,6 +274,8 @@ function normaliseHome(raw: Dict): HomeContent {
   const hero = dict(raw.hero);
   const showreel = dict(raw.showreel);
   const work = dict(raw.work);
+  const results = dict(raw.results);
+  const problem = dict(raw.problem);
   const services = dict(raw.services);
   const beforeAfter = dict(raw.beforeAfter);
   const process = dict(raw.process);
@@ -309,6 +317,10 @@ function normaliseHome(raw: Dict): HomeContent {
     secondaryCta: normaliseCta(hero.secondaryCta, 'Explore the Work'),
     trustLine: str(hero.trustLine).trim(),
     assurances: strArray(hero.assurances),
+    backgroundMotion: normaliseMotion(hero.backgroundMotion),
+    backgroundLoop: str(hero.backgroundLoop).trim(),
+    strip: normaliseStrip(hero.strip),
+    hook: str(hero.hook).trim(),
     stats: normaliseStats(hero.stats),
   };
 
@@ -450,6 +462,24 @@ function normaliseHome(raw: Dict): HomeContent {
     closingLine: str(perceivedValue.closingLine).trim(),
   };
 
+  const problemData: ProblemSection = {
+    eyebrow: str(problem.eyebrow).trim(),
+    heading: str(problem.heading).trim(),
+    description: str(problem.description).trim(),
+    body: str(problem.body).trim(),
+    closingLine: str(problem.closingLine).trim(),
+    costs: normaliseCosts(problem.costs),
+    footnote: str(problem.footnote).trim(),
+    ctaLabel: str(problem.ctaLabel).trim(),
+    ctaHref: str(problem.ctaHref).trim(),
+  };
+
+  const resultsData: SectionMeta = {
+    eyebrow: str(results.eyebrow).trim(),
+    heading: str(results.heading).trim(),
+    description: str(results.description).trim(),
+  };
+
   const finalCtaData: FinalCta = {
     eyebrow: str(finalCta.eyebrow).trim(),
     heading: str(finalCta.heading).trim(),
@@ -466,6 +496,8 @@ function normaliseHome(raw: Dict): HomeContent {
     hero: heroData,
     showreel: showreelData,
     work: workData,
+    results: resultsData,
+    problem: problemData,
     services: servicesData,
     beforeAfter: beforeAfterData,
     process: processData,
@@ -529,6 +561,7 @@ function normaliseService(raw: Dict): Service {
     slug: str(raw.__slug),
     title: str(raw.title).trim(),
     description: str(raw.description).trim(),
+    outcome: str(raw.outcome).trim(),
     image: str(raw.image).trim(),
     imageAlt: str(raw.imageAlt).trim(),
     videoUrl: str(raw.videoUrl).trim(),
@@ -597,7 +630,55 @@ function normaliseTestimonial(raw: Dict): Testimonial {
     project: str(raw.project).trim(),
     published: bool(raw.published, true),
     displayOrder: num(raw.displayOrder, 100),
+    format: normaliseTestimonialFormat(raw.format),
+    screenshot: str(raw.screenshot).trim(),
+    screenshotCaption: str(raw.screenshotCaption).trim(),
+    videoUrl: str(raw.videoUrl).trim(),
   };
+}
+
+function normaliseCosts(value: unknown): ProblemCost[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((entry) => {
+      const dict = (entry ?? {}) as Dict;
+      return {
+        label: str(dict.label).trim(),
+        detail: str(dict.detail).trim(),
+        figure: str(dict.figure).trim(),
+      };
+    })
+    .filter((cost) => cost.label !== '' || cost.detail !== '');
+}
+
+function normaliseMotion(value: unknown): 'still' | 'loop' | 'auto' {
+  const raw = str(value).trim().toLowerCase();
+  if (raw === 'still' || raw === 'loop') return raw;
+  return 'auto';
+}
+
+function normaliseTestimonialFormat(value: unknown): 'text' | 'screenshot' | 'video' {
+  const raw = str(value).trim().toLowerCase();
+  if (raw === 'screenshot' || raw === 'video') return raw;
+  return 'text';
+}
+
+/**
+ * Hero work strip. Only items with a real image survive — a strip of empty
+ * frames would be worse than no strip, because it advertises missing work.
+ */
+function normaliseStrip(value: unknown): HeroStripItem[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => {
+      const dict = (item ?? {}) as Dict;
+      return {
+        image: str(dict.image).trim(),
+        label: str(dict.label).trim(),
+        href: str(dict.href).trim() || '#work',
+      };
+    })
+    .filter((item) => item.image !== '');
 }
 
 function normaliseFaq(raw: Dict): FaqItem {
@@ -660,7 +741,14 @@ export function getProcess(): ProcessStep[] {
 export function getTestimonials(): Testimonial[] {
   return readCollection('testimonials')
     .map(normaliseTestimonial)
-    .filter((item) => item.published && item.name !== '' && item.quote !== '')
+    // A testimonial needs *something* to show: a quote, a screenshot, or a
+    // video. Requiring a quote would silently drop screenshot-only proof,
+    // which is one of the strongest formats. See notes/14.
+    .filter(
+      (item) =>
+        item.published &&
+        (item.quote !== '' || item.screenshot !== '' || item.videoUrl !== '')
+    )
     .sort(byOrder);
 }
 

@@ -248,6 +248,48 @@ if (countJson(testimonialsDir) === 0) {
 const sectionCount = (html.match(/<section/g) ?? []).length;
 record('server-rendered sections present without JS', sectionCount >= 6, `${sectionCount} sections`);
 
+/* -------------------------------------------------- 12. motion & structure */
+
+/*
+ * Motion must be compositor-only. Animating layout properties is what makes a
+ * premium site janky on a mid-range Android, so it is checked, not trusted.
+ */
+const cssFiles = fs.existsSync(path.join(OUT, '_next', 'static', 'chunks'))
+  ? fs.readdirSync(path.join(OUT, '_next', 'static', 'chunks')).filter((f) => f.endsWith('.css'))
+  : [];
+const motionCss = cssFiles
+  .map((f) => fs.readFileSync(path.join(OUT, '_next', 'static', 'chunks', f), 'utf8'))
+  .join('\n');
+
+record(
+  'scroll animation is compositor-only',
+  !/@keyframes[^{]+\{[^}]*(?:^|;)\s*(?:width|height|top:|left:|margin)/m.test(motionCss),
+  'no layout properties in keyframes'
+);
+
+record(
+  'reduced-motion override exists',
+  motionCss.includes('prefers-reduced-motion') &&
+    /\[data-depth\][^{]*\{[^}]*animation:\s*none/.test(motionCss.replace(/\s+/g, ' '))
+);
+
+record(
+  'no hidden iframe on initial load',
+  (html.match(/<iframe/g) ?? []).length === 0,
+  `${(html.match(/<iframe/g) ?? []).length} iframe(s)`
+);
+
+record(
+  'scroll progress bar mounted',
+  /scroll-progress/.test(html)
+);
+
+/* A dead in-page anchor reads as a broken site. Every href="#x" must exist. */
+const anchors = new Set((html.match(/href="#([a-z0-9-]+)"/g) ?? []).map((m) => m.slice(7, -1)));
+const ids = new Set((html.match(/id="([a-z0-9-]+)"/g) ?? []).map((m) => m.slice(4, -1)));
+const dangling = [...anchors].filter((a) => !ids.has(a));
+record('no dead in-page anchors', dangling.length === 0, dangling.join(', ') || 'none');
+
 /* ----------------------------------------------------------------- report */
 
 const failed = checks.filter((check) => !check.ok);

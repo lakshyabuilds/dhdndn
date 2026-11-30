@@ -31,7 +31,7 @@ export function SectionHeading({
       <div className="flex w-full flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className={`max-w-2xl ${centered ? 'mx-auto' : ''}`}>
           <div
-            className={`mb-4 flex items-center gap-3 ${centered ? 'justify-center' : ''}`}
+            className={`mb-5 flex items-center gap-3 ${centered ? 'justify-center' : ''}`}
           >
             {index ? (
               <span className="tabular text-[0.625rem] font-semibold tracking-wider2 text-banana">
@@ -42,7 +42,9 @@ export function SectionHeading({
             {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
           </div>
 
-          {heading ? <h2 className="display-lg text-bone">{heading}</h2> : null}
+          {heading ? (
+            <h2 className="display-lg max-w-[18ch] text-balance text-bone">{heading}</h2>
+          ) : null}
         </div>
 
         {action && !centered ? <div className="shrink-0 sm:pt-2">{action}</div> : null}
@@ -50,7 +52,9 @@ export function SectionHeading({
 
       {description ? (
         <p className={`body-copy max-w-xl ${centered ? 'mx-auto' : ''}`}>{description}</p>
-      ) : null}
+      ) : (
+        <span className="rule-fade mt-1 block w-full max-w-xl" aria-hidden />
+      )}
 
       {action && centered ? <div className="mt-2">{action}</div> : null}
     </div>

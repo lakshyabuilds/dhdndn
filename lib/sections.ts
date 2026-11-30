@@ -58,6 +58,11 @@ export function sectionWillRender(key: SectionKey, site: Site): boolean {
       return testimonials.length > 0;
     case 'faq':
       return faq.length > 0;
+    case 'results':
+      // Only renders when a published project carries a real, non-empty metric.
+      return projects.some((project) => project.campaignResults.some((m) => m.value.trim() !== ''));
+    case 'problem':
+      return Boolean(home.problem.heading) || home.problem.costs.length > 0;
     case 'work':
     case 'inquiry':
     case 'finalCta':
@@ -73,6 +78,47 @@ export function sectionWillRender(key: SectionKey, site: Site): boolean {
  * Ordered, numbered sections. The hero is intentionally unnumbered — it is the
  * frame, not a chapter.
  */
+/**
+ * Nav links that point at a section id which will not render are removed.
+ * Without this, a link to #results (or #testimonials) dangles as soon as the
+ * collection behind it is empty — a dead anchor that looks like a broken site.
+ */
+export function visibleNavLinks(site: Site) {
+  const rendered = new Set(planSections(site).map((section) => section.key));
+
+  // Section key -> the id used in the DOM.
+  const idFor: Record<string, string> = {
+    hero: 'top',
+    work: 'work',
+    results: 'results',
+    problem: 'problem',
+    services: 'services',
+    showreel: 'showreel',
+    beforeAfter: 'before-after',
+    process: 'process',
+    whyTechiral: 'why-techiral',
+    perceivedValue: 'value',
+    testimonials: 'testimonials',
+    pricing: 'pricing',
+    founder: 'founder',
+    inquiry: 'inquiry',
+    faq: 'faq',
+    finalCta: 'contact',
+  };
+
+  const liveAnchors = new Set(
+    Array.from(rendered)
+      .map((key) => idFor[key])
+      .filter(Boolean)
+  );
+
+  return site.settings.navLinks.filter((link) => {
+    const href = link.href.trim();
+    if (!href.startsWith('#')) return true; // external or absolute links stay
+    return liveAnchors.has(href.slice(1));
+  });
+}
+
 export function planSections(site: Site): PlannedSection[] {
   const planned: PlannedSection[] = [];
   let counter = 0;

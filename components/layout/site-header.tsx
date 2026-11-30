@@ -4,14 +4,21 @@ import { useCallback, useEffect, useState } from 'react';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 
 import { SmartImage } from '@/components/ui/smart-image';
-import type { SiteSettings } from '@/lib/types';
+import type { NavLink, SiteSettings } from '@/lib/types';
 
 /**
  * Sticky studio header.
  * Transparent over the hero, solid once the page scrolls.
  * Mobile: full-screen drawer with large tap targets.
  */
-export function SiteHeader({ settings }: { settings: SiteSettings }) {
+export function SiteHeader({
+  settings,
+  navLinks,
+}: {
+  settings: SiteSettings;
+  /** Already filtered server-side to links whose section will render. */
+  navLinks: NavLink[];
+}) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -51,7 +58,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
 
   const close = useCallback(() => setOpen(false), []);
 
-  const links = settings.navLinks ?? [];
+  const links = navLinks ?? [];
   const brand = settings.brandName || 'Techiral';
   const ctaLabel = settings.heroButtonText || 'Start a Project';
   const ctaHref = settings.heroButtonDestination || '#inquiry';
