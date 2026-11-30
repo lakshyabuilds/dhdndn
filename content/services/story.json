@@ -1,0 +1,15 @@
+{
+  "title": "Story-based commercials",
+  "description": "A short film with a beginning, a turn and a payoff. For brands with a reason to exist and a point of view worth thirty seconds.",
+  "image": "/uploads/format-story.webp",
+  "icon": "layers",
+  "includes": [
+    "Narrative treatment",
+    "Scene and shot design",
+    "Score and sound design",
+    "Festival and paid masters"
+  ],
+  "turnaround": "14–20 working days",
+  "published": true,
+  "displayOrder": 50
+}

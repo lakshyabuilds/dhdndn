@@ -1,0 +1,271 @@
+{
+  "hero": {
+    "eyebrow": "AI commercial production studio",
+    "hook": "Commercials without production limitations.",
+    "headline": "Commercials without production limitations.",
+    "subheadline": "Directed AI video advertising for brands that need the spot finished this month, not next quarter.",
+    "backgroundMotion": "still",
+    "backgroundLoop": "",
+    "poster": "",
+    "videoUrl": "",
+    "trustLine": "One studio. Direction, production, edit and delivery.",
+    "primaryCta": {
+      "label": "Start a project",
+      "enabled": true
+    },
+    "strip": [
+      {
+        "image": "/uploads/w5.webp",
+        "label": "Automotive",
+        "href": "#work"
+      },
+      {
+        "image": "/uploads/w2.webp",
+        "label": "Lifestyle",
+        "href": "#work"
+      },
+      {
+        "image": "/uploads/w9.webp",
+        "label": "UGC",
+        "href": "#work"
+      },
+      {
+        "image": "/uploads/w1.webp",
+        "label": "Footwear",
+        "href": "#work"
+      },
+      {
+        "image": "/uploads/w3.webp",
+        "label": "Supplements",
+        "href": "#work"
+      },
+      {
+        "image": "/uploads/w6.webp",
+        "label": "Industrial",
+        "href": "#work"
+      },
+      {
+        "image": "/uploads/w4.webp",
+        "label": "Beauty",
+        "href": "#work"
+      },
+      {
+        "image": "/uploads/w7.webp",
+        "label": "3D character",
+        "href": "#work"
+      },
+      {
+        "image": "/uploads/w8.webp",
+        "label": "Studio",
+        "href": "#work"
+      }
+    ]
+  },
+  "work": {
+    "eyebrow": "Work",
+    "heading": "Commercials, not experiments.",
+    "description": "Each piece below was directed to a brief: one objective, one audience, one deliverable that ships.",
+    "limit": 9
+  },
+  "results": {
+    "eyebrow": "Results",
+    "heading": "What the work did next.",
+    "description": "Numbers appear here only when the client has confirmed them.",
+    "headlineMetric": null,
+    "metrics": []
+  },
+  "problem": {
+    "eyebrow": "The problem",
+    "heading": "A conventional shoot is a logistics project wearing a creative hat.",
+    "description": "The reason a campaign slips is almost never the idea. It is everything that has to happen around the idea before anyone sees it.",
+    "costs": [
+      {
+        "title": "Six weeks before a frame exists",
+        "description": "Casting, locations, permits, insurance, crew days. The launch window closes while the paperwork is still moving."
+      },
+      {
+        "title": "Reshoots cost the whole day",
+        "description": "A lighting problem, a product that reads wrong on camera, a performance that falls flat. Any one of them means the set goes back up."
+      },
+      {
+        "title": "One cut, one placement",
+        "description": "You budget for a single 16:9 hero spot, then discover you need 9:16, 4:5 and 1:1 versions for five channels by Friday."
+      }
+    ]
+  },
+  "services": {
+    "eyebrow": "Formats",
+    "heading": "What you can commission.",
+    "description": "Every format below is produced end-to-end in-house, delivered in each aspect ratio you need."
+  },
+  "audience": {
+    "eyebrow": "Who this is for",
+    "heading": "Built for the teams that have to ship.",
+    "description": "",
+    "items": [
+      {
+        "title": "Consumer brands launching a product",
+        "description": "You have a date and a paid budget. You need the ad finished before the spend starts.",
+        "outcome": "Launch-ready in days, not quarters"
+      },
+      {
+        "title": "Performance marketers",
+        "description": "You need volume: ten hooks for one offer, each cut differently, so the test actually means something.",
+        "outcome": "Many cuts, one direction"
+      },
+      {
+        "title": "Agencies",
+        "description": "You have the strategy and the client. You need production that does not threaten the margin or the timeline.",
+        "outcome": "White-label production"
+      },
+      {
+        "title": "Founders doing their own marketing",
+        "description": "No production team, no agency retainer, and a product that needs to look like it belongs in its category.",
+        "outcome": "Studio output, no studio overhead"
+      }
+    ]
+  },
+  "showreel": {
+    "eyebrow": "Showreel",
+    "heading": "A studio reel, not a demo clip.",
+    "description": "The work, cut to one minute.",
+    "videoUrl": "https://youtu.be/IlqZU8moowU?si=RdsseLSeUULiyeeg",
+    "thumbnail": "",
+    "thumbnailMobile": "",
+    "caption": "",
+    "meta": []
+  },
+  "beforeAfter": {
+    "eyebrow": "Before and after",
+    "heading": "",
+    "description": "",
+    "beforeImage": "",
+    "afterImage": "",
+    "beforeLabel": "Raw",
+    "afterLabel": "Finished",
+    "caption": ""
+  },
+  "whyTechiral": {
+    "eyebrow": "Why Techiral",
+    "heading": "Commercial control. Production freedom.",
+    "description": "AI removes the logistics that slow a shoot down. Direction is what keeps the output on brand.",
+    "studioNote": "One studio accountable for direction, generation, edit and delivery.",
+    "items": [
+      {
+        "title": "Creative direction first",
+        "description": "Every commission starts with a written treatment and shot plan. Tooling never decides the creative.",
+        "icon": "clapperboard"
+      },
+      {
+        "title": "Controlled production",
+        "description": "No weather, permits, locations or reshoot schedules. Direction calls stay with the studio from first frame to final cut.",
+        "icon": "shield"
+      },
+      {
+        "title": "Consistency across a campaign",
+        "description": "Characters, products and lighting stay identical across every cut, so a multi-asset campaign reads as one campaign.",
+        "icon": "layers"
+      },
+      {
+        "title": "Post-production in-house",
+        "description": "Edit, sound, colour and typography are finished inside the same pipeline — no handoffs, no mixed vendors.",
+        "icon": "scissors"
+      },
+      {
+        "title": "Multi-format delivery",
+        "description": "Each master is re-framed and re-cut for 9:16, 16:9, 1:1 and 4:5 rather than cropped from a single export.",
+        "icon": "smartphone"
+      },
+      {
+        "title": "Fast, predictable iterations",
+        "description": "Revisions happen inside the direction, not on a set. Notes turn around in a working day, not a shoot week.",
+        "icon": "gauge"
+      }
+    ]
+  },
+  "perceivedValue": {
+    "eyebrow": "What you are buying",
+    "heading": "A directed film, not a generation.",
+    "description": "The difference between an AI commercial that ships and one that gets rejected is direction. Here is what that looks like in practice.",
+    "items": [
+      {
+        "label": "You approve the direction first",
+        "title": "Treatment before pixels",
+        "description": "A written treatment and locked shot plan are signed off before any frame is produced. No surprise creative."
+      },
+      {
+        "label": "Every placement, one pipeline",
+        "title": "Re-cut, not cropped",
+        "description": "Each ratio is framed for its own channel, so the vertical cut is not a crop of the horizontal one."
+      },
+      {
+        "label": "Scope agreed in writing",
+        "title": "Fixed quote",
+        "description": "The number and the deliverables are confirmed before production begins — no mid-campaign surprises."
+      },
+      {
+        "label": "Product fidelity checked",
+        "title": "Client references",
+        "description": "Packaging, labelling and materials are matched against what you supply, and nothing is approved until they read correctly."
+      },
+      {
+        "label": "Sound and grade included",
+        "title": "Finished, not exported",
+        "description": "Mix, colour and typography are part of the deliverable. You receive a finished commercial, not a clip to finish yourself."
+      },
+      {
+        "label": "One point of contact",
+        "title": "Direct to the director",
+        "description": "Notes go to the person making the creative decisions, which is why they turn around in a day."
+      }
+    ]
+  },
+  "testimonials": {
+    "eyebrow": "Testimonials",
+    "heading": "What clients said afterwards.",
+    "description": ""
+  },
+  "pricing": {
+    "eyebrow": "Pricing",
+    "heading": "What it costs.",
+    "description": "Three shapes of engagement. The scope is listed so you can size the work before you talk to anyone; the figure is quoted against your brief.",
+    "note": "Quotes are fixed once the scope is agreed. No day rates, no overtime, no mid-campaign renegotiation.",
+    "tiers": [],
+    "faqLinkLabel": ""
+  },
+  "founder": {
+    "eyebrow": "The studio",
+    "heading": "Directed by one person, not a committee.",
+    "description": "",
+    "quote": "Every ad that fails fails in the same place: nobody decided what it was about. I take the brief, write the treatment, and stay on the cut until it ships.",
+    "stats": []
+  },
+  "inquiry": {
+    "eyebrow": "Start a project",
+    "heading": "Tell me what you are launching.",
+    "description": "A short brief is enough to start. If the fit is wrong I will say so and point you somewhere better.",
+    "bullets": [
+      "A written treatment before production begins",
+      "Fixed scope and a fixed quote",
+      "Every aspect ratio you need for launch"
+    ],
+    "formAction": "",
+    "formNote": "This opens a draft in your email app — nothing is sent until you send it.",
+    "successMessage": "Your email draft is open. Send it and you will hear back within one working day."
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "heading": "The questions you actually ask.",
+    "description": "",
+    "items": []
+  },
+  "finalCta": {
+    "eyebrow": "",
+    "heading": "Your competitor is already testing ten versions of this ad.",
+    "description": "The only question left is whose commercial is finished first.",
+    "primaryLabel": "Start a project",
+    "primaryHref": "#inquiry",
+    "secondaryLabel": "See the work",
+    "secondaryHref": "#work"
+  }
+}

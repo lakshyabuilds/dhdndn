@@ -1,0 +1,17 @@
+{
+  "name": "Single cut",
+  "price": "",
+  "priceNote": "Quoted per brief",
+  "description": "One spot, one objective, one ratio set. For a launch that needs a single decisive film.",
+  "features": [
+    "Written treatment and shot plan",
+    "One master, delivered in 16:9 and 9:16",
+    "Colour grade and sound mix",
+    "Two revision rounds"
+  ],
+  "featured": false,
+  "ctaLabel": "Start a project",
+  "ctaHref": "#inquiry",
+  "published": true,
+  "displayOrder": 10
+}

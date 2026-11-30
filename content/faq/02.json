@@ -1,0 +1,6 @@
+{
+  "question": "How is AI used, and what is directed by a person?",
+  "answer": "The idea, treatment, shot plan and edit are human decisions. Generation is a production tool used inside that plan, in the same way a camera is. Nothing is published on a single prompt.",
+  "published": true,
+  "displayOrder": 20
+}
