@@ -2,7 +2,7 @@
   "name": "techiral",
   "version": "1.0.0",
   "private": true,
-  "description": "Techiral — AI commercial production studio website. Static Next.js export, Pages CMS editable.",
+  "description": "Techiral \u2014 AI commercial production studio website. Static Next.js export, Pages CMS editable.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -10,7 +10,8 @@
     "clean": "rm -rf .next out",
     "check:cms": "node scripts/check-cms-config.js",
     "qa": "node scripts/qa.js",
-    "verify": "npm run typecheck && npm run build && npm run check:cms && npm run qa"
+    "verify": "npm run typecheck && npm run build && npm run check:cms && npm run check:deploy && npm run qa",
+    "check:deploy": "node scripts/check-deploy.js"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.0",
