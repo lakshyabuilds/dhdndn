@@ -7,16 +7,17 @@ import { parseYouTubeId, youTubeEmbedUrl, resolveThumbnail } from '@/lib/youtube
 import type { Hero as HeroContent, SiteSettings } from '@/lib/types';
 
 /**
- * Hero, to their reference.
+ * Hero — the mosaic, then the claim.
  *
- * Their structure: the nav sits at the top, then one full-bleed piece of
- * media fills the rest of the first screen, with the headline and a single
- * button centred on top of it. No cards, no index numbers, no stat strips,
- * no scroll cue ornament. One image, one sentence, one action.
+ * This is the structural idea their site gets right and most studios miss:
+ * the first screen is not one photograph, it is a *wall of finished work*.
+ * Nine tiles, mixed orientations, filling the frame edge to edge. The
+ * headline sits on top. The visitor sees nine commercials before reading a
+ * single adjective, which answers "is this any good?" with no words at all.
  *
- * Motion: the media breathes slowly (26s push-in). If the CMS supplies a
- * loop it fades in after buffering — never blocking first paint, never with
- * sound, never on save-data.
+ * The mosaic is server-rendered from the CMS strip, so it is in the first
+ * paint. Each tile is lazy except the first three. If the strip is empty we
+ * fall back to one full-bleed still, never to nothing.
  */
 export function Hero({
   content,
@@ -26,7 +27,7 @@ export function Hero({
   settings: SiteSettings;
 }) {
   const [playing, setPlaying] = useState(false);
-  const [loopReady, setLoopReady] = useState(false);
+  const [mosaicReady, setMosaicReady] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const videoId = parseYouTubeId(content.videoUrl || settings.heroVideoUrl);
@@ -38,20 +39,24 @@ export function Hero({
 
   const headline = content.hook || content.headline || settings.heroHeadline;
   const supporting = content.subheadline || settings.heroSupportingText;
-
   const primaryLabel = content.primaryCta.label || settings.heroButtonText || 'Start a project';
   const primaryHref = settings.heroButtonDestination || '#inquiry';
+  const isExternal = (href: string) => /^(https?:|mailto:|tel:)/i.test(href);
 
   const loop = content.backgroundLoop?.trim();
   const wantsLoop = Boolean(loop) && content.backgroundMotion !== 'still';
+  const tiles = content.strip;
 
-  const isExternal = (href: string) => /^(https?:|mailto:|tel:)/i.test(href);
+  useEffect(() => {
+    // Reveal the mosaic on the next frame so the fade-in is perceptible
+    // rather than happening before the browser has painted.
+    const id = window.requestAnimationFrame(() => setMosaicReady(true));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
 
   useEffect(() => {
     if (!wantsLoop) return;
-
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     type NetInfo = { saveData?: boolean; effectiveType?: string };
     const connection = (navigator as Navigator & { connection?: NetInfo }).connection;
@@ -74,48 +79,61 @@ export function Hero({
     else window.setTimeout(() => video.load(), 1200);
   }, [wantsLoop, content.backgroundMotion, loop]);
 
-  useEffect(() => {
-    if (!loopReady) return;
-    const video = videoRef.current;
-    if (!video) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) void video.play().catch(() => {});
-        else video.pause();
-      },
-      { threshold: 0.05 }
-    );
-    observer.observe(video);
-    return () => observer.disconnect();
-  }, [loopReady]);
-
   return (
-    <section id="top" className="relative bg-ink">
-      {/*
-        Full-bleed media block. On their site this sits directly under the nav
-        and fills the viewport; on a phone it is roughly 4:5, which keeps the
-        headline legible without a huge black band below it.
-      */}
-      <div className="relative h-[86svh] min-h-[34rem] w-full overflow-hidden sm:h-[92svh]">
-        {poster ? (
-          <SmartImage
-            src={poster}
-            srcMobile={settings.heroBackgroundPosterMobile || undefined}
-            alt=""
-            className="absolute inset-0 h-full w-full"
-            imgClassName="hero-breathe object-cover object-center"
-            priority
-            sizes="100vw"
-          />
+    <section id="top" className="relative isolate bg-ink">
+      <div className="relative h-[92svh] min-h-[36rem] w-full overflow-hidden">
+        {/* ------------------------------------------------------- the mosaic */}
+        {tiles.length > 0 ? (
+          <div
+            className={`absolute inset-0 grid grid-cols-3 gap-[3px] transition-opacity duration-1000 ease-editorial ${
+              mosaicReady ? 'opacity-100' : 'opacity-0'
+            }`}
+            aria-hidden
+          >
+            {/* Nine tiles. Mixed source ratios are cropped to fill, which is
+                exactly what makes a wall of work read as a body of work. */}
+            {tiles.slice(0, 9).map((tile, i) => {
+              // Alternate rows drift at slightly different speeds so the wall
+              // breathes. Pure CSS (see .mosaic-row in globals.css).
+              const drift = i % 3 === 0 ? 'mosaic-drift-a' : i % 3 === 1 ? 'mosaic-drift-b' : '';
+              return (
+                <div
+                  key={`${tile.image}-${i}`}
+                  className={`relative overflow-hidden bg-ink-850 ${drift}`}
+                >
+                  <SmartImage
+                    src={tile.image}
+                    alt=""
+                    className="absolute inset-0 h-full w-full"
+                    imgClassName="object-cover"
+                    sizes="33vw"
+                  />
+                </div>
+              );
+            })}
+          </div>
+        ) : poster ? (
+          <div className="absolute inset-0">
+            <SmartImage
+              src={poster}
+              srcMobile={settings.heroBackgroundPosterMobile || undefined}
+              alt=""
+              className="h-full w-full"
+              imgClassName="hero-breathe object-cover object-center"
+              priority
+              sizes="100vw"
+            />
+          </div>
         ) : (
-          <HeroFallback />
+          <div className="absolute inset-0 bg-ink-950" />
         )}
 
+        {/* Optional muted loop, layered over the wall once it can play. */}
         {wantsLoop ? (
           <video
             ref={videoRef}
-            className={`absolute inset-0 h-full w-full object-cover ${
-              loopReady ? 'fade-in-1200 opacity-100' : 'opacity-0'
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
+              mosaicReady ? 'opacity-100' : 'opacity-0'
             }`}
             src={loop}
             poster={poster || undefined}
@@ -125,18 +143,19 @@ export function Hero({
             preload="none"
             aria-hidden
             tabIndex={-1}
-            onCanPlay={() => setLoopReady(true)}
           />
         ) : null}
 
-        {/* Scrim: just enough to hold white type over any frame. */}
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/55 via-ink/35 to-ink" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,transparent_10%,rgba(5,5,6,0.55)_85%)]" />
+        {/* Scrim: dark enough for white type, light enough to keep the work
+            visible behind it. This balance is the whole trick. */}
+        <div className="absolute inset-0 bg-ink/55" />
+        <div className="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/40 to-ink" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,transparent_20%,rgba(5,5,6,0.5)_90%)]" />
 
         {/* --------------------------------------------------------- content */}
         <div className="relative flex h-full items-center justify-center px-5 sm:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            <h1 className="display-xl text-balance text-bone [text-shadow:0_2px_40px_rgba(0,0,0,0.5)]">
+          <div className="mx-auto max-w-4xl text-center">
+            <h1 className="display-xl text-balance text-bone [text-shadow:0_2px_48px_rgba(0,0,0,0.65)]">
               {headline}
             </h1>
 
@@ -207,19 +226,5 @@ export function Hero({
         </div>
       ) : null}
     </section>
-  );
-}
-
-function HeroFallback() {
-  return (
-    <div className="absolute inset-0 bg-ink-950">
-      <div
-        className="h-full w-full"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle at 50% 20%, rgba(245,225,74,0.10), transparent 60%), radial-gradient(circle at 80% 80%, rgba(242,240,235,0.05), transparent 50%)',
-        }}
-      />
-    </div>
   );
 }

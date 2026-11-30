@@ -64,38 +64,48 @@
     "backgroundLoop": "",
     "strip": [
       {
-        "image": "/uploads/format-ai-ugc.webp",
-        "label": "AI UGC",
+        "image": "/uploads/w5.webp",
+        "label": "Automotive",
         "href": "#work"
       },
       {
-        "image": "/uploads/format-cinematic.webp",
-        "label": "Cinematic commercial",
+        "image": "/uploads/w2.webp",
+        "label": "Lifestyle",
         "href": "#work"
       },
       {
-        "image": "/uploads/format-product-film.webp",
-        "label": "Product film",
+        "image": "/uploads/w9.webp",
+        "label": "UGC",
         "href": "#work"
       },
       {
-        "image": "/uploads/format-ai-character.webp",
-        "label": "AI character",
+        "image": "/uploads/w1.webp",
+        "label": "Footwear",
         "href": "#work"
       },
       {
-        "image": "/uploads/format-3d.webp",
-        "label": "3D & animation",
+        "image": "/uploads/w3.webp",
+        "label": "Supplements",
         "href": "#work"
       },
       {
-        "image": "/uploads/format-motion.webp",
-        "label": "Motion design",
+        "image": "/uploads/w6.webp",
+        "label": "Industrial",
         "href": "#work"
       },
       {
-        "image": "/uploads/format-story.webp",
-        "label": "Story-led",
+        "image": "/uploads/w4.webp",
+        "label": "Beauty",
+        "href": "#work"
+      },
+      {
+        "image": "/uploads/w7.webp",
+        "label": "3D character",
+        "href": "#work"
+      },
+      {
+        "image": "/uploads/w8.webp",
+        "label": "Studio",
         "href": "#work"
       }
     ]
@@ -104,9 +114,9 @@
     "eyebrow": "Showreel",
     "heading": "A studio reel, not a demo clip.",
     "description": "Every frame was directed for a brand objective — performance, launch, or awareness. The reel opens only when you ask it to.",
-    "thumbnail": "/uploads/showreel-1x.webp",
-    "thumbnailMobile": "/uploads/showreel-mobile.webp",
-    "caption": "",
+    "thumbnail": "/uploads/w5.webp",
+    "thumbnailMobile": "/uploads/w5.webp",
+    "caption": "Studio showreel · 16:9",
     "meta": [
       {
         "label": "Formats",

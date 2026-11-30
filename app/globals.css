@@ -526,6 +526,43 @@
   animation: fade-in 1.2s var(--ease-glide) forwards;
 }
 
+/* -- Hero mosaic --------------------------------------------------------- */
+
+/*
+ * A wall of finished work in the first screen. The tiles are static images;
+ * two of the three columns drift a few pixels in opposite directions, which
+ * makes the wall feel alive without a single video byte or scroll listener.
+ *
+ * 40s and 6px of travel: perceptible over time, invisible as "animation".
+ */
+@keyframes mosaic-drift-a {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes mosaic-drift-b {
+  from {
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.mosaic-drift-a {
+  animation: mosaic-drift-a 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.mosaic-drift-b {
+  animation: mosaic-drift-b 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
 /* -- The work strip ------------------------------------------------------ */
 
 /* A single duplicated track translated on one compositor layer.
@@ -592,6 +629,8 @@
 
   [data-depth],
   .hero-breathe,
+  .mosaic-drift-a,
+  .mosaic-drift-b,
   .marquee,
   .grain-live::after,
   .scroll-progress {

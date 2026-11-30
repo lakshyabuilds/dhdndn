@@ -61,10 +61,10 @@ export function MobileCtaBar({ settings }: { settings: SiteSettings }) {
       }`}
       aria-hidden={!visible}
     >
-      <div className={`shell flex items-center gap-2.5 ${visible ? '' : 'pointer-events-none'}`}>
+      <div className={`shell flex items-stretch gap-2.5 ${visible ? '' : 'pointer-events-none'}`}>
         <a
           href={ctaHref}
-          className="btn btn-sm my-2.5 flex-1 bg-banana text-ink hover:bg-banana-light"
+          className="btn my-2.5 flex-1 !px-4 bg-banana text-ink hover:bg-banana-light"
           tabIndex={visible ? undefined : -1}
         >
           {settings.heroButtonText || 'Start a Project'}
@@ -76,7 +76,7 @@ export function MobileCtaBar({ settings }: { settings: SiteSettings }) {
             href={wa}
             target="_blank"
             rel="noopener noreferrer"
-            className="my-2.5 flex h-10 w-11 shrink-0 items-center justify-center rounded-full border border-[color:var(--rule-strong)] text-bone"
+            className="my-2.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-pill border border-[color:var(--rule-strong)] text-bone"
             aria-label="Message on WhatsApp"
             tabIndex={visible ? undefined : -1}
           >
