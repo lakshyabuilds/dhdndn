@@ -1,6 +1,6 @@
 {
   "label": "Client reviews",
-  "enabled": true,
+  "enabled": false,
   "order": 110,
   "eyebrow": "Client reviews",
   "heading": "Trusted by the teams we work with.",

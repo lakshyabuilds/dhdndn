@@ -12,3 +12,12 @@ Thumbs.db
 .env.*.local
 .netlify/
 .vercel/
+
+# Generated responsive image variants. scripts/images.js regenerates these from
+# the source files on every build, so they are build artifacts, not source —
+# committing them would add ~90 binaries to the repo and let them drift from
+# the originals.
+public/media/**/*-[0-9][0-9][0-9].webp
+public/media/**/*-[0-9][0-9][0-9][0-9].webp
+public/media/**/*-[0-9][0-9][0-9].avif
+public/media/**/*-[0-9][0-9][0-9][0-9].avif

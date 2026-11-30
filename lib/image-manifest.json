@@ -1,0 +1,192 @@
+{
+  "/media/backgrounds/workflow-poster.webp": {
+    "width": 1000,
+    "height": 563,
+    "widths": [
+      400,
+      640,
+      900
+    ]
+  },
+  "/media/case-studies/genis.webp": {
+    "width": 1000,
+    "height": 563,
+    "widths": [
+      400,
+      640,
+      900
+    ]
+  },
+  "/media/founders/founder-1.webp": {
+    "width": 720,
+    "height": 900,
+    "widths": [
+      400,
+      640
+    ]
+  },
+  "/media/hero/gen-1.webp": {
+    "width": 801,
+    "height": 1200,
+    "widths": [
+      400,
+      640
+    ]
+  },
+  "/media/hero/gen-2.webp": {
+    "width": 800,
+    "height": 1200,
+    "widths": [
+      400,
+      640
+    ]
+  },
+  "/media/hero/h1.webp": {
+    "width": 563,
+    "height": 1000,
+    "widths": [
+      400
+    ]
+  },
+  "/media/hero/h2.webp": {
+    "width": 563,
+    "height": 1000,
+    "widths": [
+      400
+    ]
+  },
+  "/media/hero/h3.webp": {
+    "width": 563,
+    "height": 1000,
+    "widths": [
+      400
+    ]
+  },
+  "/media/hero/h4.webp": {
+    "width": 1000,
+    "height": 563,
+    "widths": [
+      400,
+      640,
+      900
+    ]
+  },
+  "/media/hero/h5.webp": {
+    "width": 563,
+    "height": 1000,
+    "widths": [
+      400
+    ]
+  },
+  "/media/hero/h6.webp": {
+    "width": 563,
+    "height": 1000,
+    "widths": [
+      400
+    ]
+  },
+  "/media/hero/h7.webp": {
+    "width": 1000,
+    "height": 563,
+    "widths": [
+      400,
+      640,
+      900
+    ]
+  },
+  "/media/hero/h8.webp": {
+    "width": 563,
+    "height": 1000,
+    "widths": [
+      400
+    ]
+  },
+  "/media/hero/h9.webp": {
+    "width": 1000,
+    "height": 563,
+    "widths": [
+      400,
+      640,
+      900
+    ]
+  },
+  "/media/icons/favicon.png": {
+    "width": 192,
+    "height": 192,
+    "widths": []
+  },
+  "/media/icons/logo-mark.webp": {
+    "width": 168,
+    "height": 200,
+    "widths": []
+  },
+  "/media/portfolio/p1.webp": {
+    "width": 563,
+    "height": 1000,
+    "widths": [
+      400
+    ]
+  },
+  "/media/portfolio/p2.webp": {
+    "width": 563,
+    "height": 1000,
+    "widths": [
+      400
+    ]
+  },
+  "/media/portfolio/p3.webp": {
+    "width": 563,
+    "height": 1000,
+    "widths": [
+      400
+    ]
+  },
+  "/media/portfolio/p4.webp": {
+    "width": 563,
+    "height": 1000,
+    "widths": [
+      400
+    ]
+  },
+  "/media/portfolio/p5.webp": {
+    "width": 1000,
+    "height": 563,
+    "widths": [
+      400,
+      640,
+      900
+    ]
+  },
+  "/media/portfolio/p6.webp": {
+    "width": 1000,
+    "height": 563,
+    "widths": [
+      400,
+      640,
+      900
+    ]
+  },
+  "/media/portfolio/p7.webp": {
+    "width": 563,
+    "height": 1000,
+    "widths": [
+      400
+    ]
+  },
+  "/media/portfolio/p8.webp": {
+    "width": 563,
+    "height": 1000,
+    "widths": [
+      400
+    ]
+  },
+  "/media/portfolio/p9.webp": {
+    "width": 1000,
+    "height": 563,
+    "widths": [
+      400,
+      640,
+      900
+    ]
+  }
+}

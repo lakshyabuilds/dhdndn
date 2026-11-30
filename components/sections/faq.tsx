@@ -28,7 +28,7 @@ export function Faqs({ section, faqs }: { section?: SectionSetting; faqs: Faq[] 
     });
 
   return (
-    <section id="faq" className="">
+    <section id="faq" className="py-[var(--section-y)]">
       <SectionHead
         eyebrow={section?.eyebrow || 'FAQ'}
         heading={section?.heading || 'FAQ'}
@@ -37,7 +37,8 @@ export function Faqs({ section, faqs }: { section?: SectionSetting; faqs: Faq[] 
         glowStrong
       />
 
-      <div className="mx-auto mt-8 max-w-md px-5 sm:px-0">
+      <div className="shell mt-10 sm:mt-12">
+        <div className="mx-auto max-w-3xl">
         {faqs.map((item) => {
           const isOpen = open.has(item.slug);
           return (
@@ -47,9 +48,9 @@ export function Faqs({ section, faqs }: { section?: SectionSetting; faqs: Faq[] 
                 onClick={() => toggle(item.slug)}
                 aria-expanded={isOpen}
                 aria-controls={`faq-${item.slug}`}
-                className="flex w-full items-start justify-between gap-4 py-5 text-left"
+                className="flex min-h-[3.5rem] w-full items-center justify-between gap-4 py-5 text-left transition-colors hover:text-banana"
               >
-                <span className="text-[0.9375rem] font-bold leading-snug text-white">
+                <span className="text-[0.9375rem] font-bold leading-snug text-white lg:text-base">
                   {item.question}
                 </span>
                 <span
@@ -67,13 +68,14 @@ export function Faqs({ section, faqs }: { section?: SectionSetting; faqs: Faq[] 
               <div
                 id={`faq-${item.slug}`}
                 hidden={!isOpen}
-                className="pb-5 pr-10 text-[0.875rem] leading-relaxed text-text-muted"
+                className="max-w-2xl pb-6 pr-10 text-[0.875rem] leading-relaxed text-text-muted lg:text-[0.9375rem]"
               >
                 {item.answer}
               </div>
             </div>
           );
         })}
+        </div>
       </div>
     </section>
   );

@@ -7,12 +7,14 @@ import { SmartImage } from '@/components/ui/smart-image';
 import type { SiteSettings } from '@/lib/types';
 
 /**
- * Header: brand left, circular hamburger right. No text nav on mobile, by
- * design — the reference has only these two elements, and it keeps the first
- * screen about the work rather than a menu bar.
+ * Header.
  *
- * The panel is a full-height overlay. Escape closes it, the backdrop closes
- * it, and body scroll is locked while it is open.
+ * Mobile keeps the two-element bar the reference uses — brand and a circular
+ * menu button — because a phone does not need a nav row competing with the
+ * headline. Desktop gets the full horizontal nav plus the primary CTA, which
+ * is what stops the page feeling like a phone layout on a 1440px screen.
+ *
+ * The drawer is Escape-closable, backdrop-closable and scroll-locked.
  */
 export function Header({ settings }: { settings: SiteSettings }) {
   const [open, setOpen] = useState(false);
@@ -49,7 +51,7 @@ export function Header({ settings }: { settings: SiteSettings }) {
         }`}
         style={{ height: 'var(--header-h)' }}
       >
-        <div className="mx-auto flex h-full max-w-shell items-center justify-between px-4 sm:px-6">
+        <div className="shell flex h-full items-center justify-between gap-6">
           <a href="#top" className="flex items-center gap-2" aria-label={`${brand} — home`}>
             {settings.logo ? (
               <SmartImage
@@ -64,20 +66,51 @@ export function Header({ settings }: { settings: SiteSettings }) {
                 {brand.slice(0, 1)}
               </span>
             )}
-            <span className="text-[0.9375rem] font-bold tracking-[-0.01em] text-white">
+            <span className="text-[0.9375rem] font-bold tracking-[-0.01em] text-white lg:text-base">
               {brand}
             </span>
           </a>
 
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-label="Open menu"
-            aria-expanded={open}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-black active:bg-white/85"
-          >
-            <Menu className="h-5 w-5" strokeWidth={2.5} />
-          </button>
+          {/* Desktop nav. Hidden below 1024px, where the drawer takes over. */}
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Sections">
+            {settings.navLinks.map((link) => (
+              <a
+                key={`${link.label}-${link.href}`}
+                href={link.href}
+                className="rounded-pill px-3.5 py-2 text-[0.875rem] font-medium text-white/70 transition-colors hover:bg-white/[0.06] hover:text-white"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <a href="#contact" className="btn-cta hidden min-h-[2.75rem] px-5 text-[0.8125rem] lg:inline-flex">
+              Start a project
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={open}
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-black transition-colors active:bg-white/85 lg:hidden"
+            >
+              <Menu className="h-5 w-5" strokeWidth={2.5} />
+            </button>
+
+            {/* Above 1024 the drawer is redundant, but the button stays for
+                narrow desktops that want the full map. */}
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label="Open full menu"
+              aria-expanded={open}
+              className="hidden h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white transition-colors hover:bg-white/10 lg:flex"
+            >
+              <Menu className="h-5 w-5" strokeWidth={2.5} />
+            </button>
+          </div>
         </div>
       </header>
 

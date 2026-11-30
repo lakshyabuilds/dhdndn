@@ -6,7 +6,7 @@
   "favicon": "/media/icons/favicon.png",
   "description": "AI video ad agency for eCommerce brands.",
   "siteUrl": "",
-  "seoTitle": "Techiral — Cinematic AI Ads Built to Convert",
+  "seoTitle": "Techiral \u2014 Cinematic AI Ads Built to Convert",
   "seoDescription": "AI UGC ads and product videos for Meta, TikTok and Amazon. Cinematic AI advertising, produced end-to-end. No shoot needed.",
   "ogImage": "",
   "heroHeading": "Cinematic AI\nads\nbuilt to\nconvert.",
@@ -27,9 +27,33 @@
   "heroOverlay": 0.55,
   "resultsEyebrow": "Results",
   "resultsHighlight": "Real results.",
+  "portfolioColumns": "3",
+  "portfolioCardWidth": 80,
+  "portfolioFeaturedFirst": true,
+  "servicesColumns": "3",
+  "pricingLayout": "cards",
+  "glowStrength": "subtle",
+  "tickerSpeed": 42,
+  "founderFocusX": 50,
+  "founderFocusY": 50,
+  "processVideoRatio": "16:9",
   "mainStatValue": "",
   "mainStatLabel": "",
   "resultsCaption": "",
+  "resultsProofSlots": [
+    {
+      "label": "The metric",
+      "detail": "ROAS, CPA or conversion rate, named exactly."
+    },
+    {
+      "label": "The window",
+      "detail": "The dates the campaign actually ran."
+    }
+  ],
+  "resultsPolicyEyebrow": "How we report",
+  "resultsPolicyHeading": "Numbers go up when the client confirms them.",
+  "resultsPolicyBody": "Every figure on this page will be a real campaign result, shared with permission. Until then we will not put a number here.",
+  "resultsPolicyCtaLabel": "Ask about a specific project",
   "resultsQuote": "",
   "resultsAttribution": "",
   "workflowVideoUrl": "",
@@ -51,7 +75,7 @@
   "whatsapp": "",
   "location": "",
   "footerDescription": "AI video ad agency for eCommerce brands.",
-  "copyright": "© 2026 Techiral — AI video ad agency for eCommerce brands",
+  "copyright": "\u00a9 2026 Techiral \u2014 AI video ad agency for eCommerce brands",
   "navLinks": [
     {
       "label": "Work",

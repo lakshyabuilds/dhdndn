@@ -163,12 +163,40 @@ function normaliseSettings(): SiteSettings {
     heroCollage: strArray(raw.heroCollage),
     heroOverlay: Math.min(0.9, Math.max(0.2, num(raw.heroOverlay, 0.55))),
 
+    portfolioColumns: clean(raw.portfolioColumns, '3') === '4' ? '4' : '3',
+    /* Clamp to the range that keeps a sliver of the next card visible; below
+       70 the cards get too small, above 88 the peeking affordance disappears. */
+    portfolioCardWidth: Math.min(88, Math.max(70, num(raw.portfolioCardWidth, 80))),
+    portfolioFeaturedFirst: bool(raw.portfolioFeaturedFirst, true),
+    servicesColumns: clean(raw.servicesColumns, '3') === '2' ? '2' : '3',
+    pricingLayout: clean(raw.pricingLayout, 'cards') === 'list' ? 'list' : 'cards',
+    glowStrength: (() => {
+      const value = clean(raw.glowStrength, 'subtle');
+      return value === 'off' || value === 'strong' ? value : 'subtle';
+    })(),
+    tickerSpeed: Math.min(120, Math.max(12, num(raw.tickerSpeed, 42))),
+    founderFocusX: num(raw.founderFocusX, 50),
+    founderFocusY: num(raw.founderFocusY, 50),
+    processVideoRatio: ratio(raw.processVideoRatio, '16:9'),
+
     resultsEyebrow: clean(raw.resultsEyebrow),
     resultsHeading: clean(raw.resultsHeading),
     resultsHighlight: clean(raw.resultsHighlight),
     mainStatValue: clean(raw.mainStatValue),
     mainStatLabel: clean(raw.mainStatLabel),
     resultsCaption: clean(raw.resultsCaption),
+    resultsPolicyEyebrow: clean(raw.resultsPolicyEyebrow),
+    resultsPolicyHeading: clean(raw.resultsPolicyHeading),
+    resultsPolicyBody: clean(raw.resultsPolicyBody),
+    resultsPolicyCtaLabel: clean(raw.resultsPolicyCtaLabel),
+    resultsProofSlots: (Array.isArray(raw.resultsProofSlots) ? raw.resultsProofSlots : [])
+      .map((entry) => {
+        const item = dict(entry);
+        const label = clean(item.label);
+        const detail = clean(item.detail);
+        return label && detail ? { label, detail } : null;
+      })
+      .filter((entry): entry is { label: string; detail: string } => entry !== null),
     resultsQuote: clean(raw.resultsQuote),
     resultsAttribution: clean(raw.resultsAttribution),
 
@@ -260,8 +288,22 @@ function normaliseCategory(raw: Dict): Category {
   };
 }
 
+const RATIOS = ['16:9', '1:1', '4:5', '9:16', '3:4', 'auto'];
+
+function ratio(value: unknown, fallback = '9:16'): string {
+  const raw = clean(value, fallback);
+  return RATIOS.includes(raw) ? raw : fallback;
+}
+
 function normalisePortfolio(raw: Dict): PortfolioItem {
-  const aspect = clean(raw.aspect, '9:16');
+  /* Legacy files carry a single `aspect`. Honour it as both ratios so nothing
+     that already exists changes shape, then let the two new fields override. */
+  const legacy = ratio(raw.aspect, '9:16');
+  const posterRatio = ratio(raw.posterRatio ?? raw.aspect, legacy);
+  const videoRatio = ratio(raw.videoRatio ?? raw.aspect, legacy);
+  const fit = clean(raw.thumbnailFit, 'cover');
+  const provider = clean(raw.provider, 'auto');
+  const displayMode = clean(raw.displayMode, 'video');
   return {
     slug: clean(raw.__slug),
     title: clean(raw.title),
@@ -272,7 +314,11 @@ function normalisePortfolio(raw: Dict): PortfolioItem {
     poster: clean(raw.poster),
     videoUrl: clean(raw.videoUrl),
     duration: clean(raw.duration),
-    aspect: ['9:16', '16:9', '1:1', '4:5'].includes(aspect) ? aspect : '9:16',
+    posterRatio,
+    videoRatio,
+    thumbnailFit: fit === 'contain' ? 'contain' : 'cover',
+    provider: provider === 'file' || provider === 'youtube' ? provider : 'auto',
+    displayMode: displayMode === 'image' ? 'image' : 'video',
     badges: strArray(raw.badges),
     focusX: num(raw.focusX, 50),
     focusY: num(raw.focusY, 50),
@@ -293,6 +339,7 @@ function normaliseCaseStudy(raw: Dict): CaseStudy {
     poster: clean(raw.poster),
     videoUrl: clean(raw.videoUrl),
     duration: clean(raw.duration),
+    ratio: ratio(raw.ratio, '16:9'),
     brief: clean(raw.brief),
     challenge: clean(raw.challenge),
     made: clean(raw.made),

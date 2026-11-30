@@ -16,14 +16,16 @@ import type { PricingPlan, SectionSetting } from '@/lib/types';
 export function Pricing({
   section,
   plans,
+  layout = 'cards',
 }: {
   section?: SectionSetting;
   plans: PricingPlan[];
+  layout?: 'cards' | 'list';
 }) {
   if (plans.length === 0) return null;
 
   return (
-    <section id="pricing" className="">
+    <section id="pricing" className="py-[var(--section-y)]">
       <SectionHead
         eyebrow={section?.eyebrow || 'Pricing'}
         heading={section?.heading || 'Start with one video. Stay if you love it.'}
@@ -32,15 +34,21 @@ export function Pricing({
         glowStrong
       />
 
-      <div className="mx-auto mt-8 flex max-w-md flex-col gap-4 px-5 sm:px-0">
+      <div
+        className={
+          layout === 'list'
+            ? 'shell mt-10 grid items-start gap-4 sm:mt-14 lg:mx-auto lg:max-w-3xl'
+            : 'shell mt-10 grid items-start gap-4 sm:mt-14 lg:grid-cols-3 lg:gap-5'
+        }
+      >
         {plans.map((plan, index) => (
           <article
             key={plan.slug}
             data-reveal
             data-reveal-delay={index * 50}
-            className={`relative overflow-hidden rounded-panel border p-5 ${
+            className={`relative flex h-full flex-col overflow-hidden rounded-panel border p-6 lg:p-7 ${
               plan.featured
-                ? 'border-banana/40 bg-gradient-to-b from-banana/[0.07] to-transparent'
+                ? 'border-banana/40 bg-gradient-to-b from-banana/[0.07] to-transparent lg:-mt-3 lg:pb-8 lg:shadow-[0_24px_60px_-30px_rgba(255,225,53,0.35)]'
                 : 'border-white/[0.09] bg-base-card'
             }`}
           >
@@ -93,7 +101,7 @@ export function Pricing({
 
             <a
               href={plan.ctaHref}
-              className={`mt-5 w-full ${plan.featured ? 'btn-cta' : 'btn-banana-outline'}`}
+              className={`mt-auto w-full pt-0 ${plan.featured ? 'btn-cta' : 'btn-banana-outline'} mt-6`}
             >
               {plan.ctaLabel}
             </a>

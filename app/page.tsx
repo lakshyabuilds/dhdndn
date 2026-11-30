@@ -26,15 +26,31 @@ import { getSiteData } from '@/lib/content';
  * disabled it, so a half-filled CMS produces a shorter honest page.
  */
 
+/**
+ * Section spacing.
+ *
+ * Sections already carry `var(--section-y)` padding, which is the responsive
+ * default. This map only handles the CMS overrides, and it sets the variable
+ * rather than adding more padding — one rhythm, tunable per section.
+ */
 const SPACING: Record<string, string> = {
-  tight: 'py-10 sm:py-14',
-  normal: 'py-16 sm:py-24',
-  loose: 'py-20 sm:py-32',
+  tight: '[--section-y:2.5rem] sm:[--section-y:3.5rem] lg:[--section-y:4.5rem]',
+  normal: '',
+  loose: '[--section-y:4.5rem] sm:[--section-y:6.5rem] lg:[--section-y:8.5rem]',
 };
 
 export default function HomePage() {
   const data = getSiteData();
   const { settings } = data;
+  /* Glow is a CMS choice. `off` hides every heading glow; `strong` turns the
+     soft radial up. Implemented as a wrapper class so no component needs to
+     know, and so the pseudo-element rule stays in one stylesheet. */
+  const glowClass =
+    settings.glowStrength === 'off'
+      ? 'glow-off'
+      : settings.glowStrength === 'strong'
+        ? 'glow-strong-all'
+        : '';
 
   const sectionFor = (key: string) => data.sections.find((section) => section.key === key);
   const enabled = (key: string) => {
@@ -50,7 +66,21 @@ export default function HomePage() {
     {
       key: 'work',
       node: enabled('work') ? (
-        <Portfolio section={sectionFor('work')} items={data.portfolio} categories={data.categories} />
+        <Portfolio
+          section={sectionFor('work')}
+          /* Featured-first is a CMS switch, not a fixed rule, so the editor
+             can decide whether the grid opens on the strongest work. */
+          items={
+            settings.portfolioFeaturedFirst
+              ? [...data.portfolio].sort(
+                  (a, b) => Number(b.featured) - Number(a.featured) || a.displayOrder - b.displayOrder
+                )
+              : data.portfolio
+          }
+          categories={data.categories}
+          columns={settings.portfolioColumns}
+          cardWidth={settings.portfolioCardWidth}
+        />
       ) : null,
     },
     {
@@ -66,7 +96,12 @@ export default function HomePage() {
     {
       key: 'founders',
       node: enabled('founders') ? (
-        <Founders section={sectionFor('founders')} founders={data.founders} />
+        <Founders
+          section={sectionFor('founders')}
+          founders={data.founders}
+          focusX={settings.founderFocusX}
+          focusY={settings.founderFocusY}
+        />
       ) : null,
     },
     {
@@ -82,13 +117,18 @@ export default function HomePage() {
     {
       key: 'workflow',
       node: enabled('workflow') ? (
-        <Workflow section={sectionFor('workflow')} settings={settings} steps={data.workflow} />
+        <Workflow
+          section={sectionFor('workflow')}
+          settings={settings}
+          steps={data.workflow}
+          ratio={settings.processVideoRatio}
+        />
       ) : null,
     },
     {
       key: 'pricing',
       node: enabled('pricing') ? (
-        <Pricing section={sectionFor('pricing')} plans={data.pricing} />
+        <Pricing section={sectionFor('pricing')} plans={data.pricing} layout={settings.pricingLayout} />
       ) : null,
     },
     {
@@ -100,7 +140,7 @@ export default function HomePage() {
     {
       key: 'pipeline',
       node: enabled('pipeline') ? (
-        <Pipeline section={sectionFor('pipeline')} tools={data.pipeline} />
+        <Pipeline section={sectionFor('pipeline')} tools={data.pipeline} speed={settings.tickerSpeed} />
       ) : null,
     },
     {
@@ -129,7 +169,7 @@ export default function HomePage() {
     .sort((a, b) => a.order - b.order);
 
   return (
-    <>
+    <div className={glowClass}>
       <Header settings={settings} />
 
       <main>
@@ -148,6 +188,6 @@ export default function HomePage() {
       </main>
 
       {enabled('footer') ? <Footer settings={settings} /> : null}
-    </>
+    </div>
   );
 }

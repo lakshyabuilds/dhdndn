@@ -13,14 +13,18 @@ import type { Founder, SectionSetting } from '@/lib/types';
 export function Founders({
   section,
   founders,
+  focusX,
+  focusY,
 }: {
   section?: SectionSetting;
   founders: Founder[];
+  focusX?: number;
+  focusY?: number;
 }) {
   if (founders.length === 0) return null;
 
   return (
-    <section id="founders" className="">
+    <section id="founders" className="py-[var(--section-y)]">
       <SectionHead
         eyebrow={section?.eyebrow || 'About us'}
         heading={section?.heading || 'Meet the founders.'}
@@ -28,7 +32,7 @@ export function Founders({
         glow
       />
 
-      <div className="mx-auto mt-8 flex max-w-md flex-col gap-4 px-5 sm:max-w-lg sm:px-0">
+      <div className="shell mt-10 grid gap-4 sm:mt-14 sm:grid-cols-2 lg:gap-6">
         {founders.map((founder, index) => (
           <article
             key={founder.slug}
@@ -41,11 +45,11 @@ export function Founders({
                 src={founder.portrait}
                 srcMobile={founder.portraitMobile || undefined}
                 alt={founder.alt}
-                focusX={founder.focusX}
-                focusY={founder.focusY}
+                focusX={founder.focusX ?? focusX}
+                focusY={founder.focusY ?? focusY}
                 className="aspect-[4/5] w-full"
                 imgClassName="object-cover"
-                sizes="(max-width: 640px) 100vw, 448px"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 45vw, 30vw"
               />
 
               <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/90 to-transparent" />
@@ -57,7 +61,7 @@ export function Founders({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${founder.name} on Instagram`}
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md"
+                    className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition-colors hover:bg-white/25"
                   >
                     <InstagramIcon className="h-4 w-4" />
                   </a>
@@ -68,14 +72,14 @@ export function Founders({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${founder.name} on LinkedIn`}
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md"
+                    className="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition-colors hover:bg-white/25"
                   >
                     <LinkedInIcon className="h-4 w-4" />
                   </a>
                 ) : null}
               </div>
 
-              <div className="absolute inset-x-0 bottom-0 p-4">
+              <div className="absolute inset-x-0 bottom-0 p-5 lg:p-6">
                 {founder.role ? (
                   <p className="text-[0.6875rem] text-banana">{founder.role}</p>
                 ) : null}
@@ -83,7 +87,7 @@ export function Founders({
               </div>
             </div>
 
-            <div className="bg-black/40 p-4">
+            <div className="bg-black/40 p-5 lg:p-6">
               {founder.quote ? (
                 <blockquote className="text-[0.9375rem] leading-relaxed text-white">
                   “{founder.quote}”
