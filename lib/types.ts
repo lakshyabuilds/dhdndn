@@ -85,6 +85,8 @@ export interface SectionMeta {
   eyebrow?: string;
   heading?: string;
   description?: string;
+  /** A short second line, rendered as an accent pill where supported. */
+  subheading?: string;
 }
 
 export interface Hero {
@@ -350,6 +352,11 @@ export interface Project {
   displayOrder: number;
   credits: string[];
   campaignResults: CampaignResult[];
+  /** Case-study fields. Any left empty is simply omitted from the modal. */
+  brief: string;
+  challenge: string;
+  made: string;
+  result: string;
 }
 
 /** Alias kept for readability in the new result-metric block. */

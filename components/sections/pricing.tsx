@@ -44,7 +44,7 @@ export function Pricing({
           /* Empty collection: one honest CTA, no placeholder tiers. */
           <div
             data-reveal
-            className="panel flex flex-col items-start justify-between gap-8 p-8 sm:flex-row sm:items-center sm:p-12"
+            className="card flex flex-col items-start justify-between gap-8 p-8 sm:flex-row sm:items-center sm:p-12"
           >
             <div className="max-w-lg">
               <p className="display-md text-bone">Pricing is scoped per campaign.</p>
@@ -111,10 +111,10 @@ function PackageCard({
 
   return (
     <article
-      className={`relative flex flex-col rounded-sm border p-6 transition-colors duration-500 sm:p-7 ${
+      className={`card-lift relative flex flex-col p-6 sm:p-7 ${
         pkg.highlighted
-          ? 'border-banana/55 bg-ink-800'
-          : 'border-[color:var(--rule)] bg-ink-900 hover:border-[color:var(--rule-strong)]'
+          ? 'border-banana/45 bg-gradient-to-b from-banana/[0.07] to-transparent'
+          : ''
       }`}
       data-reveal
       data-reveal-delay={Math.min(index * 60, 240)}
@@ -122,7 +122,7 @@ function PackageCard({
       {pkg.highlighted || pkg.badge ? (
         <div className="absolute -top-px left-6 right-6 flex items-center justify-between">
           <span />
-          <span className="translate-y-[-50%] rounded-full bg-banana px-2.5 py-1 text-[0.5625rem] font-semibold uppercase tracking-wider2 text-ink">
+          <span className="translate-y-[-50%] rounded-pill bg-banana px-3 py-1 text-[0.5625rem] font-semibold uppercase tracking-wider2 text-ink">
             {pkg.badge || 'Highlighted'}
           </span>
         </div>
@@ -134,7 +134,7 @@ function PackageCard({
         <p className="mt-2 text-[0.8125rem] leading-relaxed text-bone-muted">{pkg.description}</p>
       ) : null}
 
-      <div className="mt-6 border-y border-[color:var(--rule)] py-5">
+      <div className="mt-6 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-4">
         {priceLabel ? (
           <p className="flex flex-wrap items-baseline gap-2">
             <span className="display text-[clamp(2rem,6vw,2.9rem)] leading-none text-bone">

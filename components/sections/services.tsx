@@ -32,11 +32,11 @@ export function Services({
           description={content.description}
         />
 
-        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-sm border border-[color:var(--rule)] bg-[color:var(--rule)] sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {services.map((service, index) => (
             <article
               key={service.slug}
-              className="group relative flex flex-col bg-ink-900 p-6 transition-colors duration-500 hover:bg-ink-850 sm:p-7"
+              className="card-lift group relative flex flex-col p-6 sm:p-7"
               data-reveal
               data-reveal-delay={Math.min(index * 50, 250)}
             >

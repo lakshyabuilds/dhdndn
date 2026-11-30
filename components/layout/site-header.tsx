@@ -68,8 +68,8 @@ export function SiteHeader({
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-editorial ${
           scrolled || open
-            ? 'border-b border-[color:var(--rule)] bg-ink/90 backdrop-blur-xl'
-            : 'border-b border-transparent bg-gradient-to-b from-ink/70 to-transparent'
+            ? 'border-b border-white/[0.07] bg-ink/85 backdrop-blur-2xl'
+            : 'border-b border-transparent bg-gradient-to-b from-ink/80 via-ink/30 to-transparent'
         }`}
         style={{ height: 'var(--header-h)' }}
       >
@@ -118,7 +118,7 @@ export function SiteHeader({
               <a
                 key={`${link.label}-${link.href}`}
                 href={link.href}
-                className="link-accent text-[0.75rem] font-medium uppercase tracking-wider2 text-bone-dim"
+                className="rounded-pill px-3 py-2 text-[0.75rem] font-medium tracking-wide text-bone-dim transition-colors duration-300 hover:bg-white/[0.05] hover:text-bone"
               >
                 {link.label}
               </a>
@@ -134,7 +134,7 @@ export function SiteHeader({
             <button
               type="button"
               onClick={() => setOpen((value) => !value)}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-[color:var(--rule-strong)] text-bone transition-colors hover:bg-white/[0.06] lg:hidden"
+              className="flex h-12 w-12 items-center justify-center rounded-pill bg-bone text-ink transition-all duration-300 ease-editorial hover:scale-105 hover:bg-white active:scale-95 lg:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? 'Close menu' : 'Open menu'}
@@ -161,11 +161,22 @@ export function SiteHeader({
                 key={`${link.label}-${link.href}`}
                 href={link.href}
                 onClick={close}
-                className="flex items-center justify-between border-b border-[color:var(--rule)] py-5 text-bone transition-colors hover:text-white"
-                style={{ transitionDelay: open ? `${index * 40}ms` : '0ms' }}
+                className={`group flex items-center justify-between border-b border-white/[0.07] py-5 transition-all duration-500 ease-editorial lg:py-6 ${
+                  open ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
+                }`}
+                style={{ transitionDelay: open ? `${index * 55}ms` : '0ms' }}
               >
-                <span className="display text-[2rem] leading-none">{link.label}</span>
-                <ArrowUpRight className="h-5 w-5 text-bone-muted" />
+                <span className="flex items-baseline gap-3">
+                  <span className="tabular text-[0.5625rem] text-banana">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="display text-[2.25rem] leading-none text-bone transition-colors group-hover:text-white">
+                    {link.label}
+                  </span>
+                </span>
+                <span className="flex h-9 w-9 items-center justify-center rounded-pill border border-white/10 text-bone-muted transition-all duration-300 group-hover:border-banana/50 group-hover:text-banana">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
               </a>
             ))}
           </nav>

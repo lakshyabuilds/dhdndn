@@ -251,9 +251,9 @@ export function Hero({
 
         {/* ----------------------------------------------------- stats strip */}
         {content.stats.length > 0 ? (
-          <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden border border-[color:var(--rule)] bg-[color:var(--rule)] sm:mt-12 sm:grid-cols-4">
+          <dl className="mt-10 grid grid-cols-2 gap-2.5 sm:mt-12 sm:grid-cols-4">
             {content.stats.map((stat, index) => (
-              <div key={`${stat.label}-${index}`} className="bg-ink/85 px-4 py-4 backdrop-blur-sm sm:px-5 sm:py-5">
+              <div key={`${stat.label}-${index}`} className="rounded-2xl border border-white/[0.08] bg-ink/70 px-4 py-4 backdrop-blur-md sm:px-5 sm:py-5">
                 <dt className="text-[0.5625rem] uppercase tracking-wider2 text-bone-muted">
                   {stat.label}
                 </dt>

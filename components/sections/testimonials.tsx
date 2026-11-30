@@ -42,7 +42,7 @@ export function Testimonials({
           description={content.description}
         />
 
-        <div className="grid grid-cols-1 gap-px overflow-hidden border border-[color:var(--rule)] bg-[color:var(--rule)] md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {testimonials.map((item, i) => (
             <TestimonialCard key={item.slug} item={item} index={i} />
           ))}
@@ -62,7 +62,7 @@ function TestimonialCard({ item, index }: { item: Testimonial; index: number }) 
 
   return (
     <figure
-      className="group relative flex flex-col justify-between bg-ink-900 p-6 transition-colors duration-500 hover:bg-ink-850 sm:p-7"
+      className="card-lift group relative flex flex-col justify-between p-6 sm:p-7"
       data-reveal
       data-reveal-delay={Math.min(index * 60, 300)}
     >

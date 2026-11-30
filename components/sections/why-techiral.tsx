@@ -37,7 +37,7 @@ export function WhyTechiral({ index, content }: { index: string; content: WhyCon
             ) : (
               /* No upload: a typographic panel instead of a stock photo. */
               <div
-                className="relative flex aspect-[4/5] w-full flex-col justify-between overflow-hidden rounded-sm border border-[color:var(--rule)] bg-ink-850 p-7 sm:p-9"
+                className="card relative flex aspect-[4/5] w-full flex-col justify-between overflow-hidden p-7 sm:p-9"
                 data-reveal
               >
                 <div className="absolute inset-0 opacity-[0.35] [background-image:repeating-linear-gradient(0deg,transparent_0_47px,rgba(242,240,235,0.06)_47px_48px)]" />
@@ -58,7 +58,7 @@ export function WhyTechiral({ index, content }: { index: string; content: WhyCon
             ) : null}
           </div>
 
-          <ul className="grid grid-cols-1 gap-px self-start overflow-hidden rounded-sm border border-[color:var(--rule)] bg-[color:var(--rule)] sm:grid-cols-2 lg:col-span-7">
+          <ul className="grid grid-cols-1 gap-3 self-start sm:grid-cols-2 lg:col-span-7">
             {content.points.map((point, index) => {
               const Icon = featureIcon(point.icon);
               return (

@@ -60,7 +60,7 @@ export function Founder({
               </div>
             ) : (
               <div
-                className="relative flex aspect-[4/5] w-full flex-col justify-between overflow-hidden rounded-sm border border-[color:var(--rule)] bg-gradient-to-br from-ink-800 via-ink-850 to-ink-950 p-7 sm:p-9"
+                className="relative flex aspect-[4/5] w-full flex-col justify-between overflow-hidden rounded-card border border-white/[0.07] bg-gradient-to-br from-ink-800 via-ink-850 to-ink-950 p-7 sm:p-9"
                 data-reveal
               >
                 <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_50%_38%,rgba(242,240,235,0.13),transparent_58%)]" />

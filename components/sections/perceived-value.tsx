@@ -33,11 +33,11 @@ export function PerceivedValue({
           description={content.description}
         />
 
-        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-sm border border-[color:var(--rule)] bg-[color:var(--rule)] sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {content.proofs.map((proof, i) => (
             <div
               key={`${proof.label}-${i}`}
-              className="group relative bg-ink-900 p-6 transition-colors duration-500 hover:bg-ink-850 sm:p-7"
+              className="card-lift group relative p-6 sm:p-7"
               data-reveal
               data-reveal-delay={Math.min(i * 50, 250)}
             >
