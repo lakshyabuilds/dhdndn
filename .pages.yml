@@ -1071,6 +1071,30 @@ content:
         list: true
         description: Short production credits shown in the project player.
 
+      - name: brief
+        label: "Case study - Brief"
+        type: text
+        required: false
+        description: What the client needed, in one sentence.
+
+      - name: challenge
+        label: "Case study - Challenge"
+        type: text
+        required: false
+        description: The hard part. Naming it makes the result believable.
+
+      - name: made
+        label: "Case study - What we made"
+        type: text
+        required: false
+        description: The deliverable, in plain words.
+
+      - name: result
+        label: "Case study - Result"
+        type: text
+        required: false
+        description: What happened next. Real numbers go in Campaign results instead.
+
       - name: campaignResults
         label: Campaign results (optional)
         type: object
