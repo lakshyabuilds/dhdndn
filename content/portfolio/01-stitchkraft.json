@@ -1,6 +1,6 @@
 {
-  "title": "Showroom Exploration",
-  "client": "Vinayaka Sarees & Lehenga Showroom",
+  "title": "Exploration",
+  "client": "Vinayaka Saree Showroom",
   "category": "ads",
   "summary": "Campaign built to share the offer and showroom interior online.",
   "poster": "",
@@ -12,8 +12,7 @@
   "provider": "youtube",
   "displayMode": "video",
   "badges": [
-    "Badge here",
-    "Badge here"
+    "23 offline visits"
   ],
   "focusX": 50,
   "focusY": 50,
