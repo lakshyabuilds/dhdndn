@@ -1,132 +1,157 @@
 {
-  "siteName": "Techiral",
-  "brandMark": "",
-  "logo": "/media/icons/logo-mark.webp",
-  "logoAlt": "Techiral",
-  "favicon": "/media/icons/favicon.png",
-  "description": "AI video ad agency for eCommerce brands.",
-  "siteUrl": "",
-  "seoTitle": "Techiral \u2014 Cinematic AI Ads Built to Convert",
-  "seoDescription": "AI UGC ads and product videos for Meta, TikTok and Amazon. Cinematic AI advertising, produced end-to-end. No shoot needed.",
-  "ogImage": "",
-  "heroHeading": "Cinematic AI\nads\nbuilt to\nconvert.",
-  "heroParagraph": "AI UGC ads and product videos for Meta, TikTok and Amazon. No shoot needed.",
-  "heroCtaLabel": "Start a project",
-  "heroCtaHref": "#contact",
-  "heroCollage": [
-    "/media/hero/gen-2.webp",
-    "/media/hero/h1.webp",
-    "/media/hero/gen-1.webp",
-    "/media/hero/h2.webp",
-    "/media/hero/h5.webp",
-    "/media/hero/h6.webp",
-    "/media/hero/h4.webp",
-    "/media/hero/h9.webp",
-    "/media/hero/h3.webp"
-  ],
-  "heroOverlay": 0.55,
-  "resultsEyebrow": "Results",
-  "resultsHighlight": "Real results.",
-  "portfolioColumns": "3",
-  "portfolioCardWidth": 80,
-  "portfolioFeaturedFirst": true,
-  "servicesColumns": "3",
-  "pricingLayout": "cards",
-  "glowStrength": "subtle",
-  "tickerSpeed": 42,
-  "founderFocusX": 50,
-  "founderFocusY": 50,
-  "processVideoRatio": "16:9",
-  "mainStatValue": "",
-  "mainStatLabel": "",
-  "resultsCaption": "",
-  "resultsProofSlots": [
-    {
-      "label": "The metric",
-      "detail": "ROAS, CPA or conversion rate, named exactly."
-    },
-    {
-      "label": "The window",
-      "detail": "The dates the campaign actually ran."
-    }
-  ],
-  "resultsPolicyEyebrow": "How we report",
-  "resultsPolicyHeading": "Numbers go up when the client confirms them.",
-  "resultsPolicyBody": "Every figure on this page will be a real campaign result, shared with permission. Until then we will not put a number here.",
-  "resultsPolicyCtaLabel": "Ask about a specific project",
-  "resultsQuote": "",
-  "resultsAttribution": "",
-  "workflowVideoUrl": "",
-  "workflowPoster": "/media/backgrounds/workflow-poster.webp",
-  "workflowSoundLabel": "Sound on",
-  "contactHeading": "Let's talk",
-  "contactParagraph": "Send your product and goal. We'll reply with examples and an idea.",
-  "contactNameLabel": "Name",
-  "contactNamePlaceholder": "Your name",
-  "contactEmailLabel": "Email",
-  "contactEmailPlaceholder": "you@brand.com",
-  "contactMessageLabel": "Message",
-  "contactMessagePlaceholder": "Your product and what you need",
-  "contactSubmitLabel": "Send",
-  "contactSuccessMessage": "Sent. We'll reply with examples and an idea.",
-  "contactErrorMessage": "That did not send. Email us directly and we'll pick it up.",
-  "email": "",
-  "phone": "",
-  "whatsapp": "",
-  "location": "",
-  "footerDescription": "AI video ad agency for eCommerce brands.",
-  "copyright": "\u00a9 2026 Techiral \u2014 AI video ad agency for eCommerce brands",
-  "navLinks": [
-    {
-      "label": "Work",
-      "href": "#work"
-    },
-    {
-      "label": "Results",
-      "href": "#results"
-    },
-    {
-      "label": "About",
-      "href": "#founders"
-    },
-    {
-      "label": "Pricing",
-      "href": "#pricing"
-    },
-    {
-      "label": "FAQ",
-      "href": "#faq"
-    },
-    {
-      "label": "Contact",
-      "href": "#contact"
-    }
-  ],
-  "socialLinks": [
-    {
-      "label": "Instagram",
-      "href": "https://instagram.com"
-    },
-    {
-      "label": "LinkedIn",
-      "href": "https://linkedin.com"
-    },
-    {
-      "label": "Upwork",
-      "href": "https://upwork.com"
-    }
-  ],
+  "identity": {
+    "siteName": "Techiral",
+    "logo": "/media/icons/logo-mark.webp",
+    "brandMark": "",
+    "logoAlt": "Techiral",
+    "favicon": "/media/icons/favicon.png",
+    "seoTitle": "Techiral \u2014 Cinematic AI Ads Built to Convert",
+    "seoDescription": "AI UGC ads and product videos for Meta, TikTok and Amazon. Cinematic AI advertising, produced end-to-end. No shoot needed.",
+    "ogImage": "",
+    "siteUrl": "",
+    "description": "AI video ad agency for eCommerce brands."
+  },
+  "hero": {
+    "heading": "Cinematic AI\nads\nbuilt to\nconvert.",
+    "paragraph": "AI UGC ads and product videos for Meta, TikTok and Amazon. No shoot needed.",
+    "primaryCtaLabel": "Start a project",
+    "primaryCtaHref": "#contact",
+    "collage": [
+      "/media/hero/gen-2.webp",
+      "/media/hero/h1.webp",
+      "/media/hero/gen-1.webp",
+      "/media/hero/h2.webp",
+      "/media/hero/h5.webp",
+      "/media/hero/h6.webp",
+      "/media/hero/h4.webp",
+      "/media/hero/h9.webp",
+      "/media/hero/h3.webp"
+    ],
+    "overlay": 0.55,
+    "secondaryCtaLabel": "View our work",
+    "secondaryCtaHref": "#work"
+  },
+  "layout": {
+    "portfolioColumns": "3",
+    "portfolioCardWidth": 80,
+    "portfolioFeaturedFirst": true,
+    "servicesColumns": "3",
+    "pricingLayout": "cards",
+    "glowStrength": "subtle",
+    "tickerSpeed": 42,
+    "processVideoRatio": "16:9",
+    "founderFocusX": 50,
+    "founderFocusY": 50
+  },
+  "portfolioRatios": {
+    "_ratioGuide": "",
+    "_ratioRule": "",
+    "_ratioCaps": ""
+  },
+  "results": {
+    "eyebrow": "Results",
+    "highlight": "Real results.",
+    "mainStatValue": "",
+    "mainStatLabel": "",
+    "caption": "",
+    "quote": "",
+    "attribution": "",
+    "policyEyebrow": "How we report",
+    "policyHeading": "Numbers go up when the client confirms them.",
+    "policyBody": "Every figure on this page will be a real campaign result, shared with permission. Until then we will not put a number here.",
+    "policyCtaLabel": "Ask about a specific project",
+    "proofSlots": [
+      {
+        "label": "The metric",
+        "detail": "ROAS, CPA or conversion rate, named exactly."
+      },
+      {
+        "label": "The window",
+        "detail": "The dates the campaign actually ran."
+      }
+    ]
+  },
+  "workflow": {
+    "videoUrl": "",
+    "poster": "/media/backgrounds/workflow-poster.webp",
+    "soundLabel": "Sound on"
+  },
+  "contact": {
+    "heading": "Let's talk",
+    "paragraph": "Send your product and goal. We'll reply with examples and an idea.",
+    "nameLabel": "Name",
+    "namePlaceholder": "Your name",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@brand.com",
+    "messageLabel": "Message",
+    "messagePlaceholder": "Your product and what you need",
+    "submitLabel": "Send",
+    "successMessage": "Sent. We'll reply with examples and an idea.",
+    "errorMessage": "That did not send. Email us directly and we'll pick it up."
+  },
+  "contactDetails": {
+    "email": "",
+    "phone": "",
+    "whatsapp": "",
+    "location": ""
+  },
+  "footer": {
+    "description": "AI video ad agency for eCommerce brands.",
+    "copyright": "\u00a9 2026 Techiral \u2014 AI video ad agency for eCommerce brands",
+    "navLinks": [
+      {
+        "label": "Work",
+        "href": "#work"
+      },
+      {
+        "label": "Results",
+        "href": "#results"
+      },
+      {
+        "label": "About",
+        "href": "#founders"
+      },
+      {
+        "label": "Pricing",
+        "href": "#pricing"
+      },
+      {
+        "label": "FAQ",
+        "href": "#faq"
+      },
+      {
+        "label": "Contact",
+        "href": "#contact"
+      }
+    ],
+    "socialLinks": [
+      {
+        "label": "Instagram",
+        "href": "https://instagram.com"
+      },
+      {
+        "label": "LinkedIn",
+        "href": "https://linkedin.com"
+      },
+      {
+        "label": "Upwork",
+        "href": "https://upwork.com"
+      }
+    ]
+  },
   "design": {
-    "accent": "#FFE135",
-    "accentBright": "#FFF078",
-    "accentDeep": "#D5A51D",
-    "onAccent": "#161205",
-    "background": "#000000",
-    "surface": "#0D0D0F",
-    "surfaceRaised": "#141214",
-    "border": "#292629",
-    "radiusCard": "1.5rem",
-    "radiusPanel": "2rem",
-    "radiusButton": "999px"
+    "design": {
+      "accent": "#FFE135",
+      "accentBright": "#FFF078",
+      "accentDeep": "#D5A51D",
+      "onAccent": "#161205",
+      "background": "#000000",
+      "surface": "#0D0D0F",
+      "surfaceRaised": "#141214",
+      "border": "#292629",
+      "radiusCard": "1.5rem",
+      "radiusPanel": "2rem",
+      "radiusButton": "999px"
+    }
   }
 }

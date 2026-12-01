@@ -99,9 +99,9 @@ export function CaseStudySection({ study }: { study?: CaseStudy }) {
 
           {/* ------------------------------------------------------------ copy */}
           <div>
-            <p className="eyebrow">
+            <span className="eyebrow">
               {study.category ? `Case study · ${study.category}` : 'Case study'}
-            </p>
+            </span>
             <h2 className="mt-3 display-md text-balance text-white">{study.title}</h2>
             {study.description ? <p className="lede mt-3 max-w-xl">{study.description}</p> : null}
 

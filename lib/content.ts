@@ -140,8 +140,80 @@ function normaliseSocial(value: unknown): SocialLink[] {
     .filter((entry): entry is SocialLink => entry !== null);
 }
 
+/**
+ * The settings file is grouped into labelled sections in the CMS
+ * (identity, hero, layout, results, contact, footer, design…), because 80
+ * flat fields was unusable. That means the JSON is nested.
+ *
+ * This flattens it back to the flat shape the rest of the code already reads,
+ * and re-applies the original key names. Both shapes work: a flat legacy file
+ * passes through untouched, so a half-migrated content file cannot break the
+ * build.
+ */
+const GROUP_KEYS: [string, Record<string, string>][] = [
+  ['identity', {}],
+  ['hero', {
+    heading: 'heroHeading',
+    paragraph: 'heroParagraph',
+    primaryCtaLabel: 'heroCtaLabel',
+    primaryCtaHref: 'heroCtaHref',
+    collage: 'heroCollage',
+    overlay: 'heroOverlay',
+    secondaryCtaLabel: 'heroSecondaryCtaLabel',
+    secondaryCtaHref: 'heroSecondaryCtaHref',
+  }],
+  ['layout', {}],
+  ['results', {
+    eyebrow: 'resultsEyebrow',
+    highlight: 'resultsHighlight',
+    caption: 'resultsCaption',
+    quote: 'resultsQuote',
+    attribution: 'resultsAttribution',
+    policyEyebrow: 'resultsPolicyEyebrow',
+    policyHeading: 'resultsPolicyHeading',
+    policyBody: 'resultsPolicyBody',
+    policyCtaLabel: 'resultsPolicyCtaLabel',
+    proofSlots: 'resultsProofSlots',
+  }],
+  ['workflow', {
+    videoUrl: 'workflowVideoUrl',
+    poster: 'workflowPoster',
+    soundLabel: 'workflowSoundLabel',
+  }],
+  ['contact', {
+    heading: 'contactHeading',
+    paragraph: 'contactParagraph',
+    nameLabel: 'contactNameLabel',
+    namePlaceholder: 'contactNamePlaceholder',
+    emailLabel: 'contactEmailLabel',
+    emailPlaceholder: 'contactEmailPlaceholder',
+    messageLabel: 'contactMessageLabel',
+    messagePlaceholder: 'contactMessagePlaceholder',
+    submitLabel: 'contactSubmitLabel',
+    successMessage: 'contactSuccessMessage',
+    errorMessage: 'contactErrorMessage',
+  }],
+  ['contactDetails', {}],
+  ['footer', { description: 'footerDescription' }],
+];
+
+function flattenSettings(raw: Dict): Dict {
+  const flat: Dict = { ...raw };
+
+  for (const [group, rename] of GROUP_KEYS) {
+    const block = dict(raw[group]);
+    for (const [key, value] of Object.entries(block)) {
+      /* A group key starting with _ is CMS-only help text, not content. */
+      if (key.startsWith('_')) continue;
+      flat[rename[key] ?? key] = value;
+    }
+  }
+
+  return flat;
+}
+
 function normaliseSettings(): SiteSettings {
-  const raw = readJson<Dict>('settings/site.json', {});
+  const raw = flattenSettings(readJson<Dict>('settings/site.json', {}));
   const design = dict(raw.design);
 
   return {
@@ -160,6 +232,8 @@ function normaliseSettings(): SiteSettings {
     heroParagraph: clean(raw.heroParagraph),
     heroCtaLabel: clean(raw.heroCtaLabel, 'Start a project') || 'Start a project',
     heroCtaHref: clean(raw.heroCtaHref, '#contact') || '#contact',
+    heroSecondaryCtaLabel: clean(raw.heroSecondaryCtaLabel) || 'View our work',
+    heroSecondaryCtaHref: clean(raw.heroSecondaryCtaHref) || '#work',
     heroCollage: strArray(raw.heroCollage),
     heroOverlay: Math.min(0.9, Math.max(0.2, num(raw.heroOverlay, 0.55))),
 

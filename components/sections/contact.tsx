@@ -164,12 +164,16 @@ export function Contact({
 
   return (
     <section id="contact" className="py-[var(--section-y)]">
+      {/* Decorative glow. `inset-x-0` keeps it exactly the container's width,
+          so it can never widen the document the way a percentage-overflow
+          pseudo-element did. `contain: paint` stops it contributing overflow. */}
       <div className="shell relative">
         <span
           className="pointer-events-none absolute inset-x-0 -top-16 h-72"
           style={{
             background:
               'radial-gradient(ellipse at center, rgba(255,225,53,0.22) 0%, rgba(255,225,53,0.06) 40%, transparent 72%)',
+            contain: 'paint',
           }}
           aria-hidden
         />

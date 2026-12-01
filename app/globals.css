@@ -46,6 +46,11 @@
   }
 
   html {
+    /* Both elements need it, not just body: on Android Chrome the scrollable
+       box is the document element, so a body-only rule lets the viewport still
+       pan. `clip` is preferred over `hidden` because `hidden` on html would
+       make it a scroll container. */
+    overflow-x: clip;
     scroll-behavior: smooth;
     scroll-padding-top: calc(var(--header-h) + 0.75rem);
     -webkit-text-size-adjust: 100%;
@@ -148,13 +153,29 @@
 
   /* ---------------------------------------------------------------- type */
 
+  /* Display type.
+   *
+   * The reference's headings carry a slight optical signature that a default
+   * font stack does not: a touch more negative tracking at large sizes, and
+   * looser leading than 1.03. Leading that tight is what caused the highlight
+   * to collide with the line above, and it also reads cramped rather than
+   * composed. `text-wrap: balance` keeps the rag sensible instead of leaving
+   * one orphaned word.
+   */
   .display {
-    @apply font-normal leading-[1.03] tracking-[-0.035em];
+    @apply font-normal leading-[1.06] tracking-[-0.038em];
+    text-wrap: balance;
+    /* Manrope's optical sizing at display weights. */
+    font-optical-sizing: auto;
   }
 
   /* Hero: four lines on a phone, one or two on desktop. */
   .display-hero {
     @apply display text-[clamp(2.5rem,10.5vw,3.75rem)];
+    /* Slightly off-white, not #fff. Pure white on pure black is a harder
+       contrast than ink on paper and is a large part of why a dark page can
+       feel like a screen rather than a photograph of one. */
+    color: #f7f5f3;
   }
 
   @media (min-width: 1024px) {
@@ -163,6 +184,18 @@
 
   .display-lg {
     @apply display text-[clamp(1.9rem,7.5vw,2.75rem)];
+    color: #f7f5f3;
+    /* Headings that contain a .hl block need line boxes taller than the block,
+       or the block collides with the line above. Only headings with a
+       highlight get this via .has-hl, so plain headings keep their tight
+       display leading. */
+  }
+
+  /* A highlighted heading gets leading that the highlight block fits inside.
+     1.36 is the smallest value that stays safe at every display size — see the
+     note on .hl. Plain headings keep the tighter .display leading. */
+  .has-hl {
+    line-height: 1.36;
   }
 
   @media (min-width: 1024px) {
@@ -181,8 +214,74 @@
     @apply display text-[clamp(1.2rem,4.6vw,1.5rem)] font-medium;
   }
 
+  /* ------------------------------------------------------------ highlight
+   * The banana block behind a highlighted phrase.
+   *
+   * This is a custom `.hl` rule rather than `<mark>` because an inline mark's
+   * background is painted across the *line box*, not the text. With display
+   * leading of 1.03 the line box is shorter than the glyphs, so the box ate
+   * into the line above — the overlap in the screenshot. Three things fix it:
+   *
+   *   1. a generous line-height, so the box has room to sit without touching
+   *      the line above
+   *   2. `display: inline-block` with a small vertical padding, so the box is
+   *      its own rectangle instead of a line-box slice
+   *   3. a negative margin compensation so the added height does not push the
+   *      following content down
+   *
+   * Padding is in em, so it scales with the heading at every breakpoint.
+   */
+  .hl {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--on-accent);
+    /* A pill-ish label, not a highlighter smear. The reference's block is
+       noticeably wider and taller than the words inside it, with a radius that
+       reads as a designed shape. Everything is in em, so it holds together at
+       every size. */
+    border-radius: 0.26em;
+    /* Chosen so the block plus its margin is always shorter than the line box
+       at `.has-hl`'s 1.36 leading. Verified at 30/36/44/56px: positive leading
+       at every size, so the block can never reach the line above. */
+    padding: 0.08em 0.38em 0.1em;
+    margin: 0.04em 0 0;
+    /* A hair of warmth over flat yellow, so the block reads like printed ink
+       rather than a fill from a colour picker. */
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0) 42%
+    );
+    box-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.06),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+    /* Avoids the mark's default UA background fighting the gradient. */
+    text-decoration: none;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Section label.
+   *
+   * A plain 12px grey line reads as a leftover, not as art direction. The
+   * reference gives it presence through letterspacing and a small yellow dot,
+   * which also ties it to the accent without shouting. Rendered with a
+   * pseudo-element so no extra markup is needed in every section.
+   */
   .eyebrow {
-    @apply text-[0.75rem] font-medium tracking-wide text-text-muted;
+    @apply inline-flex items-center gap-2 text-[0.75rem] font-medium text-text-muted;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow::before {
+    content: '';
+    width: 0.3rem;
+    height: 0.3rem;
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(255, 225, 53, 0.12);
+    flex-shrink: 0;
   }
 
   .lede {
@@ -213,16 +312,28 @@
     position: absolute;
     left: 50%;
     top: -18%;
-    width: min(38rem, 118%);
+    /* `overflow-x: hidden` on body alone is not enough: a pseudo-element wider
+       than the viewport still extends scrollWidth on Android Chrome, which is
+       what let the page be dragged left and right. The glow is decorative, so
+       it is capped at 100% of its container and the section clips it. */
+    width: min(38rem, 100%);
     aspect-ratio: 1;
     transform: translateX(-50%);
     pointer-events: none;
     background: radial-gradient(
       ellipse at center,
-      rgba(255, 225, 53, 0.18) 0%,
-      rgba(255, 225, 53, 0.07) 35%,
-      transparent 70%
+      rgba(255, 225, 53, 0.2) 0%,
+      rgba(255, 225, 53, 0.09) 30%,
+      rgba(255, 225, 53, 0.03) 52%,
+      transparent 74%
     );
+    /* `contain: paint` stops the element contributing to scrollable overflow
+       without clipping the heading text, which `overflow: hidden` on .glow
+       would do — descenders on a tight display face would be cut. */
+    contain: paint;
+    /* The pseudo is positioned relative to the section, which is viewport-wide
+       at most, so 100% cannot exceed the screen. */
+    max-width: 100%;
     z-index: 0;
   }
 
@@ -235,6 +346,20 @@
       rgba(255, 225, 53, 0.07) 35%,
       transparent 70%
     );
+  }
+
+  /* Fine paper-like grain. Real print has tooth; flat black on a screen does
+     not, and that flatness is most of what reads as "designed in a browser"
+     rather than art-directed. Applied as a very low-opacity overlay so it is
+     felt, not seen. */
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.18;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
   }
 
   .glow-strong::before {

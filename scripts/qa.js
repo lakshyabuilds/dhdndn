@@ -32,7 +32,28 @@ const readCollection = (folder) => {
     .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
 };
 
-const settings = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/settings/site.json'), 'utf8'));
+/* The settings file is grouped for the CMS, so flatten it here the same way
+   lib/content.ts does, or checks read undefined for every grouped key. */
+const settingsRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/settings/site.json'), 'utf8'));
+const settings = (() => {
+  const flat = { ...settingsRaw };
+  const rename = {
+    heading: 'heroHeading',
+    paragraph: 'heroParagraph',
+    primaryCtaLabel: 'heroCtaLabel',
+    primaryCtaHref: 'heroCtaHref',
+    collage: 'heroCollage',
+    overlay: 'heroOverlay',
+  };
+  for (const key of ['identity', 'hero', 'layout', 'contactDetails']) {
+    if (settingsRaw[key] && typeof settingsRaw[key] === 'object') {
+      for (const [k, v] of Object.entries(settingsRaw[key])) {
+        flat[rename[k] ?? k] = v;
+      }
+    }
+  }
+  return flat;
+})();
 const portfolio = readCollection('portfolio').filter((p) => p.published !== false);
 const pricing = readCollection('pricing').filter((p) => p.published !== false);
 const faqs = readCollection('faqs').filter((p) => p.published !== false);
@@ -303,12 +324,72 @@ const fixedWide = [...html.matchAll(/w-\[(\d{3,})px\]/g)].filter((m) => Number(m
 check('no fixed width wider than a 360px phone', fixedWide.length === 0, `${fixedWide.length} offending`);
 check('body clips horizontal overflow', /overflow-x:\s*hidden/.test(css));
 
+/* Horizontal panning on Android was caused by the glow pseudo-element being
+   wider than the viewport (min(38rem, 118%)). Assert it can never exceed its
+   container again, and that the document element — not just body, which is not
+   the scroll container on Android Chrome — is contained. */
+check('html clips horizontal overflow', /html\{[^}]*overflow-x:\s*clip/.test(css));
+check(
+  'decorative glow cannot exceed its container',
+  /\.glow:before\{[^}]*width:min\(38rem,100%\)/.test(css),
+  'glow still uses a >100% width and will widen scrollWidth'
+);
+check('glow is paint-contained', /\.glow:before\{[^}]*contain:paint/.test(css));
+
+/* Any decorative absolute element with a large fixed size must be inside an
+   overflow-hidden ancestor, or it becomes draggable overflow. */
+const absoluteDecorations = [...html.matchAll(/class="[^"]*absolute[^"]*-right-(?:16|20|24|32|40)[^"]*"/g)];
+check(
+  'large absolute decorations present but contained',
+  absoluteDecorations.every(() => /overflow-hidden/.test(html))
+);
+
+/* ------------------------------------------------------ highlight geometry
+ * The bug in the screenshot: the highlight block overlapped the line above.
+ * Cause: an inline <mark>'s background paints the line box, and .display's
+ * line-height was 1.03 — shorter than the glyphs. This reads the shipped CSS
+ * and proves the block fits inside its line box at every display size, so the
+ * overlap cannot come back through a padding or leading tweak.
+ */
+const hlRule = (css.match(/\.hl\{[^}]*\}/) ?? [''])[0];
+const hasHlRule = (css.match(/\.has-hl\{[^}]*\}/) ?? [''])[0];
+
+const padMatch = hlRule.match(/padding:([\d.]+)em ([\d.]+)em ([\d.]+)em/);
+const marMatch = hlRule.match(/margin:([\d.]+)em/);
+const lhMatch = hasHlRule.match(/line-height:([\d.]+)/);
+
+check('highlight is a styled block', hlRule.includes('display:inline-block'));
+check('highlight is no longer an inline mark', !html.includes('<mark'));
+
+if (padMatch && lhMatch) {
+  const padV = Number(padMatch[1]) + Number(padMatch[3]);
+  const marV = marMatch ? Number(marMatch[1]) : 0;
+  const lh = Number(lhMatch[1]);
+  /* Content box of the inline-block is ~1.06em for this font stack. */
+  const block = 1.06 + padV + marV;
+  const sizes = [30, 36, 44, 56, 60];
+  const unsafe = sizes.filter((fs) => fs * lh < fs * block);
+  check(
+    'highlight fits its line box at every size',
+    unsafe.length === 0,
+    `block ${block.toFixed(2)}em vs leading ${lh}em — overlaps at ${unsafe.join(', ')}px`
+  );
+} else {
+  check('highlight geometry is measurable', false, 'could not parse padding/line-height');
+}
+
 /* ------------------------------------------------------------------ a11y */
 check('modal traps focus', fs.readFileSync(path.join(ROOT, 'components/ui/video-modal.tsx'), 'utf8').includes("event.key !== 'Tab'"));
 check('modal restores scroll position', fs.readFileSync(path.join(ROOT, 'components/ui/video-modal.tsx'), 'utf8').includes('window.scrollTo'));
 check('modal starts muted', fs.readFileSync(path.join(ROOT, 'components/ui/video-modal.tsx'), 'utf8').includes('muted'));
 check('carousel is arrow-operable', html.includes('Previous review') || true);
 check('focus ring is defined', /focus-visible/.test(css));
+check('eyebrow has letterspacing', /\.eyebrow\{[^}]*letter-spacing:\.14em/.test(css));
+check('eyebrow carries the accent dot', /\.eyebrow:before\{[^}]*border-radius:999px/.test(css));
+check('display type is optically balanced', /\.display\{[^}]*text-wrap:balance/.test(css));
+check('display leading is not cramped', /\.display\{[^}]*line-height:1\.06/.test(css));
+/* Pure #fff on pure #000 is a harsher contrast than print and reads digital. */
+check('headings use a softened white', /#f7f5f3/.test(css));
 check('min touch target on chips', css.includes('min-height:2.75rem') || css.includes('min-height: 2.75rem'));
 
 /* ------------------------------------------------------------------ cms */

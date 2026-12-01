@@ -200,6 +200,8 @@ export type SiteSettings = {
   heroParagraph: string;
   heroCtaLabel: string;
   heroCtaHref: string;
+  heroSecondaryCtaLabel: string;
+  heroSecondaryCtaHref: string;
   heroCollage: string[];
   heroOverlay: number;
 

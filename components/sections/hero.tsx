@@ -77,9 +77,14 @@ export function Hero({ settings }: { settings: SiteSettings }) {
               {settings.heroCtaLabel || 'Start a project'}
               <span aria-hidden>→</span>
             </a>
-            <a href="#work" className="btn-ghost w-full sm:w-auto">
-              View our work
-            </a>
+            {settings.heroSecondaryCtaLabel ? (
+              <a
+                href={settings.heroSecondaryCtaHref || '#work'}
+                className="btn-ghost w-full sm:w-auto"
+              >
+                {settings.heroSecondaryCtaLabel}
+              </a>
+            ) : null}
           </div>
         </div>
       </div>
