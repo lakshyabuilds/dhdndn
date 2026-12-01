@@ -35,297 +35,503 @@ settings:
 
 content:
   # ------------------------------------------------------------ 01. settings
+  #
+  # NOTE FOR EDITORS: every field below has a description that appears under it
+  # in Pages CMS. Fields are grouped into collapsible sections so the panel is
+  # not one wall of inputs. Nothing here can break the site: an empty field
+  # simply hides that element, and every text field falls back to a sensible
+  # default if cleared.
   - name: settings
     label: 01. Website Settings
     type: file
     path: content/settings/site.json
+    description: "Your whole website in one place. Grouped into ten collapsible sections — open the one you need. Every field explains itself underneath."
     fields:
-      - name: siteName
-        label: Website name
-        type: string
-      - name: brandMark
-        label: Brand mark letter
-        type: string
-        description: Single character shown if no logo file is set.
-      - name: logo
-        label: Header logo
-        type: image
-      - name: logoAlt
-        label: Logo alt text
-        type: string
-      - name: favicon
-        label: Favicon
-        type: image
-      - name: description
-        label: Brand description
-        type: text
-      - name: siteUrl
-        label: Main website URL
-        type: string
-        description: Full https URL, no trailing slash. Leave empty until live.
-      - name: seoTitle
-        label: SEO title
-        type: string
-      - name: seoDescription
-        label: SEO description
-        type: text
-      - name: ogImage
-        label: Social share image
-        type: image
-        description: 1200x630. Used when the site is linked in WhatsApp, X or LinkedIn.
-
-      - name: heroHeading
-        label: Hero heading
-        type: text
-        description: Press Enter to force a line break — this is how the mobile four-line headline is built.
-      - name: heroParagraph
-        label: Hero supporting paragraph
-        type: text
-      - name: heroCtaLabel
-        label: Hero button label
-        type: string
-      - name: heroCtaHref
-        label: Hero button link
-        type: string
-      - name: heroCollage
-        label: Hero collage images
-        type: image
-        list: true
-        description: Nine images fill the first screen. Each is independently replaceable.
-      - name: heroOverlay
-        label: Collage overlay strength
-        type: number
-        description: 0.2 to 0.9. Higher is darker, so the headline reads.
-
-      # ---------------------------------------------------------- layout
-      - name: portfolioColumns
-        label: Portfolio columns (desktop)
-        type: select
-        options:
-          values: ['3', '4']
-          defaultValue: '3'
-        description: 3 is the balanced grid. 4 is a denser wall for a large catalogue.
-      - name: portfolioCardWidth
-        label: Portfolio card width (mobile)
-        type: number
-        description: Percent of the phone screen one card takes. 78-84 shows a sliver of the next card. Leave empty for 80.
-      - name: portfolioFeaturedFirst
-        label: Featured projects first
-        type: boolean
-        description: Put featured work at the front of the grid regardless of order number.
-      - name: servicesColumns
-        label: Services columns (desktop)
-        type: select
-        options:
-          values: ['3', '2']
-          defaultValue: '3'
-      - name: pricingLayout
-        label: Pricing layout
-        type: select
-        options:
-          values: [cards, list]
-          defaultValue: cards
-        description: Cards is a three-up comparison. List is a single stacked column, better for long inclusions.
-      - name: glowStrength
-        label: Glow strength
-        type: select
-        options:
-          values: [off, subtle, strong]
-          defaultValue: subtle
-        description: The banana radial behind section headings. Off removes it entirely.
-      - name: tickerSpeed
-        label: Tool ticker speed (seconds)
-        type: number
-        description: Seconds for one full loop. Lower is faster. 42 is the default.
-      - name: founderFocusX
-        label: Founder portrait focal X (%)
-        type: number
-        description: Covers the case where the uploaded portrait crops awkwardly.
-      - name: founderFocusY
-        label: Founder portrait focal Y (%)
-        type: number
-      - name: processVideoRatio
-        label: Process video ratio
-        type: select
-        options:
-          values: ['16:9', '1:1', '4:5', '9:16']
-          defaultValue: '16:9'
-      - name: resultsEyebrow
-        label: Results eyebrow
-        type: string
-      - name: resultsHighlight
-        label: Results highlighted phrase
-        type: string
-        description: Rendered inside a banana-yellow block.
-      - name: mainStatValue
-        label: Main statistic value
-        type: string
-      - name: mainStatLabel
-        label: Main statistic label
-        type: string
-      - name: resultsPolicyEyebrow
-        label: Results — policy eyebrow
-        type: string
-        description: Shown when no verified figures exist yet. e.g. "How we report".
-      - name: resultsPolicyHeading
-        label: Results — policy heading
-        type: string
-        description: The honest statement used instead of an unverified number.
-      - name: resultsPolicyBody
-        label: Results — policy body
-        type: text
-      - name: resultsPolicyCtaLabel
-        label: Results — policy link label
-        type: string
-      - name: resultsProofSlots
-        label: Results — evidence we publish
+      # ------------------------------------------------------- brand & SEO
+      - name: identity
+        label: "① Brand & SEO"
         type: object
-        list: true
-        description: Shown while no verified figures exist. Describe what a result will contain, never invent one.
+        description: How the site identifies itself to browsers, search engines and social previews.
         fields:
-          - name: label
-            label: Label
+          - name: siteName
+            label: Website name
             type: string
-          - name: detail
-            label: Detail
+            description: Appears in the header next to the logo and in the footer. Usually "Techiral".
+          - name: logo
+            label: Header logo
+            type: image
+            description: A small square or wide mark. Upload a transparent PNG or WebP about 200px tall. Leave empty to show the first letter of the site name instead.
+          - name: brandMark
+            label: Fallback letter
             type: string
-      - name: resultsCaption
-        label: Results caption
-        type: text
-      - name: resultsQuote
-        label: Results quote
-        type: text
-        description: Leave empty to hide the quote. Do not paste someone else's unverified review.
-      - name: resultsAttribution
-        label: Results quote attribution
-        type: string
+            description: One character shown when no logo image is set. Keep it to a single letter.
+          - name: logoAlt
+            label: Logo alt text
+            type: string
+            description: Read aloud by screen readers and shown if the logo fails to load. Describe it as "Techiral logo".
+          - name: favicon
+            label: Browser tab icon
+            type: image
+            description: The tiny square in the browser tab. Use a PNG at least 192x192 or it will look blurry.
+          - name: seoTitle
+            label: Search result title
+            type: string
+            description: The blue link in Google. Aim for 50–60 characters. Longer is cut off with "…".
+          - name: seoDescription
+            label: Search result description
+            type: text
+            description: The grey text under the link in Google. Aim for 140–160 characters. This does not affect ranking, but it changes whether people click.
+          - name: ogImage
+            label: Social share image
+            type: image
+            description: The preview card when someone pastes your link into WhatsApp, LinkedIn or X. Use 1200x630 or it crops badly.
+          - name: siteUrl
+            label: Live website address
+            type: string
+            description: Full address starting with https:// and with no trailing slash, e.g. https://techiral.com. Used for canonical links and social previews. Leave empty until the domain is live.
+          - name: description
+            label: One-line brand description
+            type: text
+            description: Used as a fallback description elsewhere on the site. One sentence is enough.
 
-      - name: workflowVideoUrl
-        label: Process video URL
-        type: string
-        description: YouTube link or an uploaded .mp4 path. Empty shows the poster only.
-      - name: workflowPoster
-        label: Process video poster
-        type: image
-      - name: workflowSoundLabel
-        label: Sound control label
-        type: string
-
-      - name: contactHeading
-        label: Contact heading
-        type: text
-        description: Use Enter for a line break, e.g. "Let's" then "talk".
-      - name: contactParagraph
-        label: Contact paragraph
-        type: text
-      - name: contactNameLabel
-        label: Name field label
-        type: string
-      - name: contactNamePlaceholder
-        label: Name placeholder
-        type: string
-      - name: contactEmailLabel
-        label: Email field label
-        type: string
-      - name: contactEmailPlaceholder
-        label: Email placeholder
-        type: string
-      - name: contactMessageLabel
-        label: Message field label
-        type: string
-      - name: contactMessagePlaceholder
-        label: Message placeholder
-        type: string
-      - name: contactSubmitLabel
-        label: Submit button label
-        type: string
-      - name: contactSuccessMessage
-        label: Success message
-        type: text
-      - name: contactErrorMessage
-        label: Error message
-        type: text
-
-      - name: email
-        label: Email address
-        type: string
-      - name: phone
-        label: Phone
-        type: string
-      - name: whatsapp
-        label: WhatsApp number
-        type: string
-      - name: location
-        label: Location
-        type: string
-
-      - name: footerDescription
-        label: Footer description
-        type: text
-      - name: copyright
-        label: Copyright line
-        type: string
-      - name: navLinks
-        label: Menu links
+      # ------------------------------------------------------------- hero
+      - name: hero
+        label: "② Hero — the first screen"
         type: object
-        list: true
+        description: The full-screen opening. A wall of images sits behind the headline, under a dark wash so the text stays readable.
         fields:
-          - name: label
-            label: Label
+          - name: heading
+            label: Main headline
+            type: text
+            description: >-
+              The biggest text on the site. Press Enter to force a line break.
+              On a phone each line you break becomes its own line: the default
+              "Cinematic AI / ads / built to / convert." stacks four lines on
+              mobile and flows into one or two on desktop automatically, so you
+              do not need to write different copy for each screen.
+          - name: paragraph
+            label: Supporting sentence
+            type: text
+            description: Sits under the headline. Keep it under about 120 characters or it wraps to three lines on a phone.
+          - name: primaryCtaLabel
+            label: Main button text
             type: string
-          - name: href
-            label: Link
+            description: The bright yellow button. Use a verb — "Start a project", "Get a quote".
+          - name: primaryCtaHref
+            label: Main button link
             type: string
-      - name: socialLinks
-        label: Footer social links
-        type: object
-        list: true
-        fields:
-          - name: label
-            label: Label
+            description: Where the yellow button goes. Use "#contact" to scroll to the form on this page, or a full https:// address.
+          - name: secondaryCtaLabel
+            label: Second button text
             type: string
-          - name: href
-            label: URL
+            description: The outlined button beside the main one. Usually "View our work".
+          - name: secondaryCtaHref
+            label: Second button link
             type: string
+            description: Usually "#work" to scroll to the portfolio.
+          - name: collage
+            label: Background image wall
+            type: image
+            list: true
+            description: >-
+              Up to nine images that fill the whole first screen. They are laid
+              out in three columns on a phone and six on desktop. Landscape or
+              portrait both work. Leave a slot empty on purpose if you like —
+              the grid closes up around it. Do not delete every slot: the hero
+              loses its cinematic wall and falls back to a plain glow.
+          - name: overlay
+            label: Image dimming
+            type: number
+            description: 0.2 to 0.9. Higher makes the pictures darker so the white headline stays readable. 0.55 is the default; go higher if your images are bright.
 
+      # ----------------------------------------------------------- layout
+      - name: layout
+        label: "③ Layout & feel"
+        type: object
+        description: Shape and rhythm of the whole page. Change these to re-tune the composition without touching code.
+        fields:
+          - name: portfolioColumns
+            label: Portfolio columns on desktop
+            type: select
+            options:
+              values: ['3', '4']
+              defaultValue: '3'
+            description: How many project cards sit across a wide screen. 3 gives each card room; 4 fits more work in view. Phones always show one card plus a peek of the next.
+          - name: portfolioCardWidth
+            label: Card width on a phone (percent)
+            type: number
+            description: How much of the screen one card takes when swiping. 80 shows a sliver of the next card, which is the cue that the row scrolls. Below 70 the cards get small; above 88 the next card is hidden and people do not realise there is more.
+          - name: portfolioFeaturedFirst
+            label: Show featured projects first
+            type: boolean
+            description: On puts every project marked Featured at the front of the grid, regardless of its order number. Off sorts purely by order number.
+          - name: servicesColumns
+            label: Services columns on desktop
+            type: select
+            options:
+              values: ['3', '2']
+              defaultValue: '3'
+            description: 3 across on a wide screen, or 2 for longer service descriptions.
+          - name: pricingLayout
+            label: Pricing layout
+            type: select
+            options:
+              values: [cards, list]
+              defaultValue: cards
+            description: Cards shows the plans side by side for comparison. List stacks them in one column, which reads better when each plan has a long list of inclusions.
+          - name: glowStrength
+            label: Yellow glow behind headings
+            type: select
+            options:
+              values: [off, subtle, strong]
+              defaultValue: subtle
+            description: The soft banana-coloured light behind section headings. Off removes it entirely for a flatter look. Strong makes it more visible.
+          - name: tickerSpeed
+            label: Tool ticker speed (seconds)
+            type: number
+            description: Seconds for the row of tool names to travel one full loop. Lower is faster. 42 is a slow, calm default; 20 feels brisk.
+          - name: processVideoRatio
+            label: Process video shape
+            type: select
+            options:
+              values: ['16:9', '1:1', '4:5', '9:16']
+              defaultValue: '16:9'
+            description: The shape of the film in the "How we work" section. 16:9 is a normal widescreen video. Match this to the file you uploaded or it will letterbox.
+          - name: founderFocusX
+            label: Founder portrait focus — left/right (percent)
+            type: number
+            description: 0 is the left edge, 100 the right, 50 the middle. If a portrait crops someone's face out of frame, nudge this instead of re-uploading.
+          - name: founderFocusY
+            label: Founder portrait focus — up/down (percent)
+            type: number
+            description: 0 is the top, 100 the bottom. Use about 30 if faces sit high in the photo.
+
+      # -------------------------------------------------------- portfolio
+      - name: portfolioRatios
+        label: "④ Card shapes (advanced)"
+        type: object
+        description: >-
+          Each project sets its own shape, so a vertical ad and a widescreen
+          film can sit next to each other without either being cropped. These
+          notes explain how that works; there is nothing to fill in here.
+        fields:
+          - name: _ratioGuide
+            label: How the two ratios differ
+            type: string
+            description: >-
+              Every project has a CARD ratio (the shape in the grid) and a
+              VIDEO ratio (the shape it plays in). They are allowed to be
+              different — a widescreen thumbnail can hold a vertical ad. Set
+              them per project under 04. Portfolio / Our Work.
+          - name: _ratioRule
+            label: The one rule that matters
+            type: string
+            description: >-
+              Set the card ratio to match the actual image you uploaded. If you
+              upload a tall image but pick 16:9, the card crops it. The build
+              checks this and warns you.
+          - name: _ratioCaps
+            label: What happens to tall cards
+            type: string
+            description: >-
+              Tall shapes (4:5, 9:16, 3:4) are height-capped so one card cannot
+              fill a whole phone screen, and the image is shown whole with a
+              soft blur behind it rather than being cropped or stretched.
+              Widescreen cards are never capped.
+
+      # ---------------------------------------------------------- results
+      - name: results
+        label: "⑤ Results section"
+        type: object
+        description: >-
+          This section has two states. With a verified figure filled in it
+          shows one big number plus supporting cards. With nothing filled in it
+          shows an honest statement and the CTA instead — it never invents a
+          statistic.
+        fields:
+          - name: eyebrow
+            label: Small label above the heading
+            type: string
+            description: Short and quiet. "Results" is the default.
+          - name: heading
+            label: Heading
+            type: text
+            description: >-
+              Write {highlight} where the yellow block should appear. For
+              example "Not just AI videos. {highlight}" with the highlighted
+              phrase set to "Real results." renders "Not just AI videos." then
+              a yellow block reading "Real results." Delete {highlight} for a
+              plain heading.
+          - name: highlight
+            label: Highlighted phrase
+            type: string
+            description: >-
+              The words inside the yellow block. Keep it short — three to five
+              words. Longer phrases push the block wider than the line above it.
+          - name: mainStatValue
+            label: Main verified figure
+            type: string
+            description: >-
+              A single real, client-confirmed result, e.g. "3.2x" or "+180%".
+              This becomes the large yellow panel. LEAVE EMPTY unless the
+              client has agreed to it being published — the section has no
+              placeholder number and will not display anything made up.
+          - name: mainStatLabel
+            label: What the figure measures
+            type: string
+            description: e.g. "Return on ad spend, 6-week campaign". Say exactly what it is so it cannot be misread.
+          - name: caption
+            label: Small note under the figure
+            type: text
+            description: Optional detail — the campaign window, the platform, or who confirmed the number.
+          - name: quote
+            label: Client quote
+            type: text
+            description: A real quote from a real client, in their words. Leave empty to hide it. Never paste a review that was not actually given.
+          - name: attribution
+            label: Who said the quote
+            type: string
+            description: e.g. "Sarah Chen, Head of Growth, Elten". Leave empty and the quote shows without a name.
+          - name: policyEyebrow
+            label: Small label (shown while there are no figures)
+            type: string
+            description: Used instead of a statistic. "How we report" is the default.
+          - name: policyHeading
+            label: Honest statement (shown while there are no figures)
+            type: string
+            description: One clear sentence about how results get published. Keep it confident, not apologetic.
+          - name: policyBody
+            label: Longer explanation (shown while there are no figures)
+            type: text
+            description: Two or three sentences expanding the statement above.
+          - name: policyCtaLabel
+            label: Button on that panel
+            type: string
+            description: Usually "Ask about a specific project".
+          - name: proofSlots
+            label: What a published result will contain
+            type: object
+            list: true
+            description: >-
+              Shown beside the honest statement. Each item describes a piece of
+              evidence you will publish — never a result already achieved.
+              Two items look best.
+            fields:
+              - name: label
+                label: Short name
+                type: string
+                description: e.g. "The metric" or "The window".
+              - name: detail
+                label: What it means
+                type: string
+                description: One sentence. e.g. "The dates the campaign actually ran."
+
+      # -------------------------------------------------------- workflow
+      - name: workflow
+        label: "⑥ How we work — process film"
+        type: object
+        description: The video that plays beside the numbered steps.
+        fields:
+          - name: videoUrl
+            label: Process video
+            type: string
+            description: >-
+              Paste a YouTube link, or upload an .mp4 and paste its path from
+              the media library (e.g. /media/video/process.mp4). Leave empty
+              and the poster image shows on its own — no broken player.
+          - name: poster
+            label: Poster image
+            type: image
+            description: The still shown before the video loads, and in its place if no video is set. Use the same shape as the video.
+          - name: soundLabel
+            label: Sound button text
+            type: string
+            description: The label on the unmute control. "Sound on" is the default.
+
+      # --------------------------------------------------------- contact
+      - name: contact
+        label: "⑦ Contact form"
+        type: object
+        description: >-
+          The enquiry form. Where submissions actually go is configured in the
+          deploy settings, not here — see the README. If no destination is set,
+          the form tells the visitor it is not connected instead of pretending
+          to send.
+        fields:
+          - name: heading
+            label: Big heading
+            type: text
+            description: Press Enter for a line break, e.g. "Let's" then "talk" to stack them.
+          - name: paragraph
+            label: Sentence beside the form
+            type: text
+            description: Tell people what to write. "Send your product and goal. We'll reply with examples and an idea." works because it lowers the effort of starting.
+          - name: nameLabel
+            label: Name field — label
+            type: string
+            description: The text above the name box. "Name" is clear; avoid "Your good name".
+          - name: namePlaceholder
+            label: Name field — grey hint text
+            type: string
+            description: Shown inside the empty box. e.g. "Your name".
+          - name: emailLabel
+            label: Email field — label
+            type: string
+            description: The text above the email box. "Email" is enough; avoid "Email address" on a phone where space is tight.
+          - name: emailPlaceholder
+            label: Email field — grey hint text
+            type: string
+            description: e.g. "you@brand.com". Showing a real-looking address makes people type theirs.
+          - name: messageLabel
+            label: Message field — label
+            type: string
+            description: The text above the message box. "Message" or "Project details".
+          - name: messagePlaceholder
+            label: Message field — grey hint text
+            type: string
+            description: e.g. "Your product and what you need". A prompt gets a better first message than an empty box.
+          - name: submitLabel
+            label: Send button text
+            type: string
+            description: Send or Start a project. Keep it short.
+          - name: successMessage
+            label: Message after a successful send
+            type: text
+            description: Confirm what happens next, e.g. "Sent. We'll reply with examples and an idea."
+          - name: errorMessage
+            label: Message if sending fails
+            type: text
+            description: Always give a fallback route, e.g. "That did not send. Email us directly and we'll pick it up."
+
+      # ---------------------------------------------------------- contact
+      - name: contactDetails
+        label: "⑧ Contact details"
+        type: object
+        description: Shown in the footer and used by the form's fallback.
+        fields:
+          - name: email
+            label: Email address
+            type: string
+            description: >-
+              IMPORTANT. This is the fallback destination for enquiries. If no
+              form endpoint is configured, the form opens a pre-filled email to
+              this address. Leave it empty and the form will disable itself
+              rather than send nowhere.
+          - name: phone
+            label: Phone number
+            type: string
+            description: Optional. Include the country code.
+          - name: whatsapp
+            label: WhatsApp number
+            type: string
+            description: Digits with country code and no spaces, e.g. 919876543210.
+          - name: location
+            label: Location
+            type: string
+            description: City and country, e.g. "Agra, India". Only fill this in if you want it shown.
+
+      # ----------------------------------------------------------- footer
+      - name: footer
+        label: "⑨ Footer & menu"
+        type: object
+        description: The last strip on the page and the navigation links.
+        fields:
+          - name: description
+            label: Short footer description
+            type: text
+            description: One line under the brand. Repeats the brand description is fine.
+          - name: copyright
+            label: Copyright line
+            type: string
+            description: e.g. 2026 Techiral. The year will not update itself.
+          - name: navLinks
+            label: Menu links
+            type: object
+            list: true
+            description: >-
+              These appear in the desktop nav bar and in the mobile menu.
+              Order here is the order shown. A "#" link scrolls within this
+              page; a full https:// address opens another site.
+            fields:
+              - name: label
+                label: Text shown
+                type: string
+                description: Keep each to one or two words so the bar stays on one line.
+              - name: href
+                label: Where it goes
+                type: string
+                description: "#work jumps to the portfolio, #contact to the form."
+          - name: socialLinks
+            label: Social links
+            type: object
+            list: true
+            description: Shown in the footer. Leave the list empty to hide the row entirely.
+            fields:
+              - name: label
+                label: Name
+                type: string
+                description: e.g. Instagram, LinkedIn, Upwork.
+              - name: href
+                label: Profile URL
+                type: string
+                description: Full https:// address. Opens in a new tab.
+
+      # ----------------------------------------------------------- design
       - name: design
-        label: Design tokens
+        label: "⑩ Colours & corner radius (careful)"
         type: object
+        description: >-
+          The design system. These values drive the whole site, so a change here
+          is felt everywhere at once. If you are not sure, leave them alone —
+          the defaults are the Techiral palette.
         fields:
           - name: accent
             label: Accent colour
             type: string
-            description: Hex. The banana yellow.
+            description: The banana yellow used for buttons, the highlight block and active filters. Six-digit hex with the #, e.g. #FFE135.
           - name: accentBright
-            label: Accent bright
+            label: Accent — light end of the gradient
             type: string
+            description: The paler yellow at the top-left of button gradients.
           - name: accentDeep
-            label: Accent deep
+            label: Accent — dark end of the gradient
             type: string
+            description: The deeper yellow at the bottom-right of button gradients.
           - name: onAccent
-            label: Text on accent
+            label: Text colour on yellow
             type: string
+            description: >-
+              Near-black. This is the text inside yellow buttons and the
+              highlight block. It must stay dark — white on banana yellow is
+              unreadable.
           - name: background
             label: Page background
             type: string
+            description: The near-black behind everything. Keep it dark; the entire palette depends on it.
           - name: surface
-            label: Card surface
+            label: Card background
             type: string
+            description: Slightly lifted from the page black so cards read as separate surfaces.
           - name: surfaceRaised
-            label: Raised surface
+            label: Raised card background
             type: string
+            description: Used for cards that should sit a touch above other cards.
           - name: border
-            label: Border colour
+            label: Card border
             type: string
+            description: A hairline around cards. Keep it low-contrast.
           - name: radiusCard
-            label: Card radius
+            label: Card corner radius
             type: string
+            description: Any CSS length, e.g. 1.5rem. Larger means rounder cards.
           - name: radiusPanel
-            label: Panel radius
+            label: Panel corner radius
             type: string
+            description: For the bigger panels — case study, pricing, contact form.
           - name: radiusButton
-            label: Button radius
+            label: Button corner radius
             type: string
+            description: 999px gives a full pill. 0.75rem gives a soft rectangle.
 
   # ------------------------------------------------------------- 02. results
   - name: results
@@ -342,12 +548,15 @@ content:
           - name: value
             label: Value
             type: string
+            description: The figure itself, e.g. "3.2x" or "48h". Must be a real, confirmed number.
           - name: label
             label: Description
             type: string
+            description: What the figure measures, e.g. "Return on ad spend".
           - name: accent
             label: Highlight in banana
             type: boolean
+            description: On fills this card yellow. Use it for one card only.
 
   # ------------------------------------------------------------ 03. sections
   - name: sections
@@ -362,20 +571,32 @@ content:
       default:
         sort: order
         order: asc
+    description: "Controls which sections appear on the homepage, in what order, and how much space they take. This is the page structure — reordering here reorders the real page."
     fields:
       - name: label
         label: Section name
         type: string
+        description: >-
+          A name for this section, for your own reference in the list. Changing
+          it renames the file, which is harmless.
       - name: enabled
         label: Visible
         type: boolean
+        description: >-
+          Off removes this section from the page completely. Use it to hide the
+          reviews section until real reviews exist, or to stage a section you
+          are still writing.
       - name: order
         label: Display order
         type: number
-        description: Lower numbers appear first. This is the real page order.
+        description: >-
+          Lower numbers appear first. THIS IS THE REAL PAGE ORDER — change a
+          number here and the section moves up or down on the page. Gaps of 10
+          let you slot one in between later.
       - name: eyebrow
         label: Eyebrow label
         type: string
+        description: The small grey words above the heading. Two or three words, e.g. "Our work". Leave empty for none.
       - name: heading
         label: Heading
         type: text
@@ -383,9 +604,13 @@ content:
       - name: description
         label: Description
         type: text
+        description: A sentence under the heading. Optional — most sections read better without one.
       - name: spacing
         label: Section spacing
         type: select
+        description: >-
+          Vertical breathing room. Normal suits most sections. Tight pulls two
+          related sections together; loose gives a hero moment more air.
         options:
           values: [tight, normal, loose]
 
@@ -399,6 +624,7 @@ content:
       fields: [name, published, displayOrder]
       primary: name
       sort: [displayOrder]
+    description: "The filter chips above the work grid. Each file here becomes one chip. Projects reference the FILE NAME, so add a category before assigning projects to it."
     fields:
       - name: name
         label: Category name
@@ -407,16 +633,23 @@ content:
       - name: description
         label: Description
         type: string
+        description: Not shown to visitors. A note for you about what belongs in this category.
       - name: published
         label: Visible
         type: boolean
+        description: Off hides this chip and any filter based on it.
       - name: displayOrder
         label: Order
         type: number
+        description: Lower numbers appear first. Use gaps of 10 (10, 20, 30) so you can slot a new project between two existing ones later.
 
   # ----------------------------------------------------------- 05. portfolio
   - name: portfolio
     label: 04. Portfolio / Our Work
+    description: >-
+      Each entry is one project card in the work grid. Empty media slots are
+      intentional while real work is being uploaded — a card with no video
+      shows a still and the tag "Film pending" instead of a dead Play button.
     type: collection
     path: content/portfolio
     filename: '{fields.title}.json'
@@ -431,32 +664,54 @@ content:
       - name: title
         label: Project title
         type: string
+        description: Shown under the card and in the player. Keep it short — it is truncated on one line in the grid.
       - name: client
         label: Client
         type: string
-        description: Only name a client you have permission to name.
+        description: >-
+          The brand the work was made for. Shown after the title, e.g.
+          "Stitchkraft · Elten". Only name a client you have written
+          permission to name. Leave empty and only the category shows.
       - name: category
         label: Category
-        type: string
-        description: Must match a category file slug, e.g. ads, avatars, product, cinematic, motion-design.
+        type: select
+        options:
+          values: [ads, avatars, product, cinematic, motion-design]
+        description: >-
+          Which filter chip this project sits under. The chips are built from
+          the 03. Portfolio Categories collection, so a project whose category
+          does not exist there will still appear under "All" but will not get
+          its own chip.
       - name: summary
         label: Short description
         type: text
+        description: >-
+          One line about the project, shown when the card has room. Two short
+          lines maximum — anything longer is cut off with an ellipsis. Leave
+          empty for a cleaner card.
       - name: thumbnail
-        label: Thumbnail
+        label: Card image (thumbnail)
         type: image
-        description: 9:16 or 4:5 reads best in the rail.
+        description: >-
+          The still shown on the card. THIS decides what the card looks like,
+          so upload the frame that best sells the work. Set "Card ratio"
+          below to match this image's actual shape, or the card crops it.
       - name: poster
         label: Video poster (optional)
         type: image
+        description: The still shown behind the video before it plays. Usually the same as the thumbnail. Leave empty to reuse the thumbnail.
       - name: videoUrl
-        label: Video URL
+        label: Video
         type: string
-        description: YouTube link or an uploaded .mp4. Leave empty and the card shows no Play button — never a dead one.
+        description: >-
+          Paste a YouTube link, or upload an .mp4 under Media and paste its
+          path (e.g. /media/portfolio/p1.mp4). LEAVE EMPTY while the film is
+          not ready: the card then shows "Film pending" and no Play button,
+          rather than a button that opens nothing.
       - name: duration
         label: Duration
         type: string
-        description: e.g. 2:06
+        description: Shown as a small pill on the card, e.g. 0:45 or 2:06. Leave empty and no pill appears.
       - name: posterRatio
         label: Card ratio (poster)
         type: select
@@ -491,28 +746,43 @@ content:
           defaultValue: video
         description: Video shows a Play button when a source exists. Image is a still-only card with no player.
       - name: badges
-        label: Campaign badges
+        label: Badges
         type: string
         list: true
-        description: Real numbers only. The first badge renders in banana yellow.
+        description: >-
+          Short tags on the card, e.g. "2-min film" or "UGC". Only the first
+          one shows in the grid and it is highlighted yellow. Use REAL labels
+          only — do not put a made-up performance figure here.
       - name: focusX
-        label: Focal point X (%)
+        label: Image focus — left/right (percent)
         type: number
+        description: >-
+          0 is the left edge, 100 the right, 50 the middle. If the card crops
+          the interesting part of the image, nudge this instead of cropping
+          the file yourself. Only applies when the card crops (cover fit).
       - name: focusY
-        label: Focal point Y (%)
+        label: Image focus — up/down (percent)
         type: number
+        description: 0 is the top, 100 the bottom. About 35 keeps faces in frame on a tall card.
       - name: alt
-        label: Image alt text
+        label: Image description (alt text)
         type: string
+        description: >-
+          Read aloud by screen readers and shown if the image fails to load.
+          Describe what is in the picture, e.g. "Close-up of a running shoe
+          outsole". Leave empty to reuse the project title.
       - name: featured
-        label: Featured
+        label: Feature at the front
         type: boolean
+        description: When "Featured projects first" is on in Website Settings, featured projects move to the front of the grid.
       - name: published
-        label: Published
+        label: Show on the site
         type: boolean
+        description: Off hides this project completely without deleting it. Use it to stage work before launch.
       - name: displayOrder
         label: Order
         type: number
+        description: Lower numbers appear first.
 
   # --------------------------------------------------------- 06. case study
   - name: case-studies
@@ -524,22 +794,28 @@ content:
       fields: [title, client, category, published]
       primary: title
       sort: [displayOrder]
+    description: "The detailed project story: brief, challenge, what you made, result. Only one is shown on the homepage at a time, whichever has the lowest order number."
     fields:
       - name: title
         label: Title
         type: string
+        description: The project title.
       - name: client
         label: Client
         type: string
+        description: Who it was for. Only name a client you have permission to name.
       - name: category
         label: Category label
         type: string
+        description: The kind of work, e.g. "Motion design".
       - name: description
         label: Description
         type: text
+        description: One line summarising the project.
       - name: poster
         label: Poster image
         type: image
+        description: The still shown before the film plays.
       - name: ratio
         label: Media ratio
         type: select
@@ -550,18 +826,23 @@ content:
       - name: videoUrl
         label: Video URL
         type: string
+        description: YouTube link or uploaded .mp4. Leave empty and the poster shows with a "Film in production" tag.
       - name: duration
         label: Duration
         type: string
+        description: e.g. 2:06.
       - name: brief
         label: Brief
         type: text
+        description: What the client asked for, in one or two sentences.
       - name: challenge
         label: Challenge
         type: text
+        description: What made it hard. This is the most persuasive block — be specific.
       - name: made
         label: What we made
         type: text
+        description: What you actually produced.
       - name: result
         label: Result
         type: text
@@ -569,12 +850,15 @@ content:
       - name: conclusion
         label: Conclusion
         type: text
+        description: An optional closing line. Leave empty to end on the Result block.
       - name: published
         label: Published
         type: boolean
+        description: Off hides this case study.
       - name: displayOrder
         label: Order
         type: number
+        description: Lower numbers appear first.
 
   # ----------------------------------------------------------- 07. founders
   - name: founders
@@ -586,13 +870,16 @@ content:
       fields: [portrait, name, role, published, displayOrder]
       primary: name
       sort: [displayOrder]
+    description: "The people behind the studio. Two look best side by side. Use real photographs — a generated face next to a real name is misleading."
     fields:
       - name: name
         label: Name
         type: string
+        description: The person&#39;s name.
       - name: role
         label: Role
         type: string
+        description: Their role, e.g. "Founder & Creative Director".
       - name: portrait
         label: Portrait
         type: image
@@ -600,24 +887,31 @@ content:
       - name: portraitMobile
         label: Portrait (mobile)
         type: image
+        description: Optional. A tighter crop used on phones, where a wide portrait would crop the face. Leave empty to reuse the main portrait.
       - name: focusX
-        label: Focal point X (%)
+        label: Image focus — left/right (percent)
         type: number
+        description: 0 is the left edge, 100 the right. Nudge if the face is off-centre.
       - name: focusY
-        label: Focal point Y (%)
+        label: Image focus — up/down (percent)
         type: number
+        description: 0 is the top, 100 the bottom. About 30 keeps faces in frame.
       - name: alt
-        label: Image alt text
+        label: Image description (alt text)
         type: string
+        description: Read aloud by screen readers. Describe the person, e.g. "Lakshya Gupta, founder". Leave empty to reuse the name.
       - name: quote
         label: Quote
         type: text
+        description: Something they actually said, in their own words.
       - name: instagram
         label: Instagram URL
         type: string
+        description: Full https:// profile link. Leave empty to hide the icon.
       - name: linkedin
         label: LinkedIn URL
         type: string
+        description: Full https:// profile link. Leave empty to hide the icon.
       - name: stats
         label: Statistics
         type: object
@@ -626,18 +920,23 @@ content:
           - name: value
             label: Value
             type: string
+            description: The figure, e.g. 3.2x. Must be verified.
           - name: label
             label: Label
             type: string
+            description: What the figure measures, in two or three words.
           - name: accent
             label: Highlight in banana
             type: boolean
+            description: On fills this card yellow. Use on one card only.
       - name: published
         label: Published
         type: boolean
+        description: Off hides this person.
       - name: displayOrder
         label: Order
         type: number
+        description: Lower numbers appear first.
 
   # ----------------------------------------------------------- 08. services
   - name: services
@@ -649,16 +948,20 @@ content:
       fields: [title, icon, published, displayOrder]
       primary: title
       sort: [displayOrder]
+    description: "The three main things you sell, shown as cards. Keep it to three for the cleanest layout."
     fields:
       - name: title
         label: Service name
         type: string
+        description: The service name, e.g. "AI UGC ads".
       - name: description
         label: Description
         type: text
+        description: Two or three sentences on what the service is and who it suits.
       - name: bullets
         label: Bullet points
         type: string
+        description: Short concrete deliverables — what the client actually receives. One per line.
         list: true
       - name: icon
         label: Icon
@@ -667,12 +970,15 @@ content:
       - name: image
         label: Image (optional)
         type: image
+        description: Optional. Leave empty if the icon alone is enough.
       - name: published
         label: Published
         type: boolean
+        description: Off hides this from the site without deleting it.
       - name: displayOrder
         label: Order
         type: number
+        description: Lower numbers appear first.
 
   # ------------------------------------------------- 09. additional services
   - name: additional-services
@@ -684,16 +990,20 @@ content:
       fields: [label, published, displayOrder]
       primary: label
       sort: [displayOrder]
+    description: "Extra capabilities shown as small outlined pills under the main services. One per line — these are short labels, not descriptions."
     fields:
       - name: label
         label: Label
         type: string
+        description: A capability that is offered but not one of the three main services. Shown as an outlined pill.
       - name: published
         label: Visible
         type: boolean
+        description: Off hides this from the site without deleting it.
       - name: displayOrder
         label: Order
         type: number
+        description: Lower numbers appear first.
 
   # ----------------------------------------------------------- 10. workflow
   - name: workflow
@@ -705,6 +1015,7 @@ content:
       fields: [number, title, published, displayOrder]
       primary: title
       sort: [displayOrder]
+    description: "The numbered steps of how you work. The process film sits beside this list."
     fields:
       - name: number
         label: Step number
@@ -713,15 +1024,19 @@ content:
       - name: title
         label: Heading
         type: string
+        description: What happens at this stage, in two or three words.
       - name: description
         label: Description
         type: text
+        description: One or two sentences on what the client does and what you do.
       - name: published
         label: Published
         type: boolean
+        description: Off hides this from the site without deleting it.
       - name: displayOrder
         label: Order
         type: number
+        description: Lower numbers appear first.
 
   # ------------------------------------------------------------ 11. pricing
   - name: pricing
@@ -733,6 +1048,7 @@ content:
       fields: [name, price, featured, published, displayOrder]
       primary: name
       sort: [displayOrder]
+    description: 'Your plans. Leave the price field empty and the plan shows "Quoted per brief" instead of a number — that is deliberate, so no price is ever invented.'
     fields:
       - name: tag
         label: Small pill label
@@ -741,6 +1057,7 @@ content:
       - name: name
         label: Package name
         type: string
+        description: The plan name, e.g. "Content Pack".
       - name: price
         label: Price
         type: string
@@ -752,6 +1069,7 @@ content:
       - name: currency
         label: Currency note
         type: string
+        description: Only when real prices are set, e.g. USD or INR.
       - name: note
         label: Price note
         type: string
@@ -759,22 +1077,28 @@ content:
       - name: features
         label: Included features
         type: string
+        description: What is included. One item per line. Keep each under about eight words.
         list: true
       - name: ctaLabel
         label: Button label
         type: string
+        description: The button text on this plan.
       - name: ctaHref
         label: Button link
         type: string
+        description: Where the button goes. Usually "#contact".
       - name: featured
         label: Highlight this package
         type: boolean
+        description: On makes this the highlighted plan with the filled yellow button. Only one plan should be featured.
       - name: published
         label: Visible
         type: boolean
+        description: Off hides this plan.
       - name: displayOrder
         label: Order
         type: number
+        description: Lower numbers appear first, left to right.
 
   # --------------------------------------------------------- 12. industries
   - name: industries
@@ -786,13 +1110,16 @@ content:
       fields: [title, icon, published, displayOrder]
       primary: title
       sort: [displayOrder]
+    description: "The kinds of business you work with. Four cards read best; the layout adapts to fewer."
     fields:
       - name: title
         label: Industry name
         type: string
+        description: The kind of business this speaks to, e.g. "Beauty & skincare".
       - name: description
         label: Description
         type: string
+        description: One short line on why that industry needs this kind of video.
       - name: icon
         label: Icon
         type: string
@@ -800,9 +1127,11 @@ content:
       - name: published
         label: Visible
         type: boolean
+        description: Off hides this from the site without deleting it.
       - name: displayOrder
         label: Order
         type: number
+        description: Lower numbers appear first.
 
   # ----------------------------------------------------------- 13. pipeline
   - name: pipeline
@@ -814,16 +1143,20 @@ content:
       fields: [name, published, displayOrder]
       primary: name
       sort: [displayOrder]
+    description: "The tool names in the scrolling row. Each entry is just a name — no logos, no links."
     fields:
       - name: name
         label: Tool name
         type: string
+        description: A tool or platform name in the scrolling row.
       - name: published
         label: Visible
         type: boolean
+        description: Off hides this from the site without deleting it.
       - name: displayOrder
         label: Order
         type: number
+        description: Lower numbers appear first.
 
   # -------------------------------------------------------- 14. testimonials
   - name: testimonials
@@ -835,16 +1168,20 @@ content:
       fields: [name, platform, published, displayOrder]
       primary: name
       sort: [displayOrder]
+    description: "Real client reviews. The section stays hidden until you turn it on in 19. Page Sections, so it cannot show an empty heading."
     fields:
       - name: quote
         label: Review text
         type: text
+        description: The review exactly as the client gave it. Never paraphrase into something stronger.
       - name: name
         label: Reviewer name
         type: string
+        description: The person who said it.
       - name: company
         label: Company
         type: string
+        description: Their company.
       - name: platform
         label: Platform
         type: string
@@ -852,15 +1189,19 @@ content:
       - name: category
         label: Project category
         type: string
+        description: What they bought, e.g. "UGC ads".
       - name: logo
         label: Review logo
         type: image
+        description: The client&#39;s logo, optional. Use a light or white version so it reads on black.
       - name: published
         label: Visible
         type: boolean
+        description: Off hides this review.
       - name: displayOrder
         label: Order
         type: number
+        description: Lower numbers appear first.
 
   # --------------------------------------------------------------- 15. FAQ
   - name: faqs
@@ -872,19 +1213,25 @@ content:
       fields: [question, published, displayOrder]
       primary: question
       sort: [displayOrder]
+    description: "Questions and answers. Several can be open at once, and the whole row is clickable."
     fields:
       - name: question
         label: Question
         type: string
+        description: The question as a visitor would phrase it.
       - name: answer
         label: Answer
         type: text
+        description: The answer. Two or three sentences; longer answers are fine here because the row expands on click.
       - name: category
         label: Category
         type: string
+        description: Which group this belongs to, e.g. ads or cinematic. Keep it consistent.
       - name: published
         label: Visible
         type: boolean
+        description: Off hides this question.
       - name: displayOrder
         label: Order
         type: number
+        description: Lower numbers appear first.

@@ -28,15 +28,30 @@ export function SectionHead({
 
   const parts = (heading ?? '').split('{highlight}');
   const centred = align === 'center';
+  /* A highlighted heading needs looser leading than a plain one, because the
+     highlight is a solid block and would otherwise touch the line above. */
+  const hasHighlight = parts.length > 1 && Boolean(highlight);
 
   return (
     <div className={`relative ${glow ? (glowStrong ? 'glow glow-strong' : 'glow') : ''} ${centred ? 'text-center' : ''}`}>
       <div className={`shell relative z-10`}>
         <div className={`mx-auto max-w-3xl ${centred ? '' : 'ml-0 mr-auto text-left'}`}>
-          {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+          {/* inline-flex needs its parent to centre it; a bare <p> would sit
+              left even in a text-center block. */}
+          {eyebrow ? (
+            <p className={centred ? 'flex justify-center' : ''}>
+              <span className="eyebrow">{eyebrow}</span>
+            </p>
+          ) : null}
 
           {heading ? (
-            <h2 className={`${eyebrow ? 'mt-3' : ''} display-lg text-balance text-white`}>
+            <h2
+              className={`${eyebrow ? 'mt-3' : ''} display-lg text-balance text-white ${
+                hasHighlight ? 'has-hl' : ''
+              }`}
+              /* The highlight is a solid block; `.has-hl` gives the line box
+                 room for it so it cannot overlap the line above. */
+            >
               {parts.map((part, index) => {
                 /* Splitting "…videos. {highlight}" leaves a trailing empty
                    segment after the mark. Rendering it produced a stray empty
@@ -47,9 +62,7 @@ export function SectionHead({
                   <span key={index}>
                     {part}
                     {hasMark ? (
-                      <mark className="rounded-md bg-banana px-1.5 py-0.5 text-banana-ink">
-                        {highlight}
-                      </mark>
+                      <span className="hl">{highlight}</span>
                     ) : null}
                   </span>
                 );

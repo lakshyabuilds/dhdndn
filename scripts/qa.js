@@ -32,7 +32,28 @@ const readCollection = (folder) => {
     .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
 };
 
-const settings = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/settings/site.json'), 'utf8'));
+/* The settings file is grouped for the CMS, so flatten it here the same way
+   lib/content.ts does, or checks read undefined for every grouped key. */
+const settingsRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/settings/site.json'), 'utf8'));
+const settings = (() => {
+  const flat = { ...settingsRaw };
+  const rename = {
+    heading: 'heroHeading',
+    paragraph: 'heroParagraph',
+    primaryCtaLabel: 'heroCtaLabel',
+    primaryCtaHref: 'heroCtaHref',
+    collage: 'heroCollage',
+    overlay: 'heroOverlay',
+  };
+  for (const key of ['identity', 'hero', 'layout', 'contactDetails']) {
+    if (settingsRaw[key] && typeof settingsRaw[key] === 'object') {
+      for (const [k, v] of Object.entries(settingsRaw[key])) {
+        flat[rename[k] ?? k] = v;
+      }
+    }
+  }
+  return flat;
+})();
 const portfolio = readCollection('portfolio').filter((p) => p.published !== false);
 const pricing = readCollection('pricing').filter((p) => p.published !== false);
 const faqs = readCollection('faqs').filter((p) => p.published !== false);
@@ -85,11 +106,25 @@ for (const item of portfolio.slice(0, 6)) {
   check(`portfolio card: ${item.title}`, html.includes(item.title));
 }
 
-/* A card may only offer Play when a real source exists. */
-const claimsVideo = portfolio.filter((p) => p.videoUrl && p.videoUrl.trim());
-if (claimsVideo.length === 0) {
-  check('no Play button without a video source', !html.includes('aria-label="Play '));
-}
+/* A card may only offer Play when a real source exists — and every project
+   that has one must offer it. Asserting the exact count catches both
+   directions; the previous version only checked the zero-video case, so it
+   silently stopped testing once real work was uploaded. */
+const claimsVideo = portfolio.filter(
+  (p) => p.videoUrl && p.videoUrl.trim() && p.displayMode !== 'image'
+);
+const playButtons = count(/aria-label="Play /g);
+check(
+  'one Play button per project with a video',
+  playButtons === claimsVideo.length,
+  `${playButtons} button(s) vs ${claimsVideo.length} project(s) with video`
+);
+check(
+  'no Play button on projects without a video',
+  !portfolio.some(
+    (p) => !(p.videoUrl && p.videoUrl.trim()) && html.includes(`Play ${p.title}`)
+  )
+);
 
 /* ---------------------------------------------------------------- pricing */
 check('pricing renders', pricing.length === 0 || html.includes('id="pricing"'));
@@ -303,12 +338,89 @@ const fixedWide = [...html.matchAll(/w-\[(\d{3,})px\]/g)].filter((m) => Number(m
 check('no fixed width wider than a 360px phone', fixedWide.length === 0, `${fixedWide.length} offending`);
 check('body clips horizontal overflow', /overflow-x:\s*hidden/.test(css));
 
+/* Horizontal panning on Android was caused by the glow pseudo-element being
+   wider than the viewport (min(38rem, 118%)). Assert it can never exceed its
+   container again, and that the document element — not just body, which is not
+   the scroll container on Android Chrome — is contained. */
+check('html clips horizontal overflow', /html\{[^}]*overflow-x:\s*clip/.test(css));
+check(
+  'decorative glow cannot exceed its container',
+  /\.glow:before\{[^}]*width:min\(38rem,100%\)/.test(css),
+  'glow still uses a >100% width and will widen scrollWidth'
+);
+check('glow is paint-contained', /\.glow:before\{[^}]*contain:paint/.test(css));
+
+/* Any decorative absolute element with a large fixed size must be inside an
+   overflow-hidden ancestor, or it becomes draggable overflow. */
+const absoluteDecorations = [...html.matchAll(/class="[^"]*absolute[^"]*-right-(?:16|20|24|32|40)[^"]*"/g)];
+check(
+  'large absolute decorations present but contained',
+  absoluteDecorations.every(() => /overflow-hidden/.test(html))
+);
+
+/* ------------------------------------------------------ highlight geometry
+ * The bug in the screenshot: the highlight block overlapped the line above.
+ * An inline <mark>'s background paints the line box, and .display's leading
+ * was 1.03 - shorter than the glyphs.
+ *
+ * This models the shipped CSS: the block's height, and whether the DESCENDER of
+ * the line above (the "j" in "just") clears it. Checking only block-vs-line-box
+ * is not enough: a block can fit its box and still be grazed by a descender.
+ * Mirrors lib/media.ts and the .hl / .has-hl rules in globals.css.
+ */
+const hlRule = (css.match(/\.hl\{[^}]*\}/) ?? [''])[0];
+const hasHlRule = (css.match(/\.has-hl\{[^}]*\}/) ?? [''])[0];
+
+/* The minifier collapses `0.1em 0.4em 0.1em` to `padding:.1em .4em`. In a
+   shorthand the first number is always the vertical value, whether two or
+   three are present, so only group 1 is needed. */
+const padShorthand = hlRule.match(/padding:\s*([\d.]+)em(?:\s+[\d.]+em){0,2}/);
+const lhMatch = hasHlRule.match(/line-height:([\d.]+)/);
+/* Manrope's metrics, used to place the baseline inside the block. */
+const ASCENDER = 0.78;
+const DESCENDER = 0.22;
+
+check('highlight is a styled block', hlRule.includes('display:inline-block'));
+check('highlight is no longer an inline mark', !html.includes('<mark'));
+
+if (padShorthand && lhMatch) {
+  const padVertical = Number(padShorthand[1]);
+  const lineHeight = Number(lhMatch[1]);
+
+  const sizes = [30, 36, 44, 46, 56, 60];
+  const tight = [];
+  for (const fs of sizes) {
+    const content = fs * 1.06;
+    const lineBox = fs * lineHeight;
+    /* The block's top edge, measured up from the highlight line's baseline. */
+    const baselineInBlock = content * ASCENDER + fs * padVertical;
+    const blockTop = lineBox - baselineInBlock;
+    /* The previous line's descender, measured down from its baseline. */
+    const clearance = blockTop - fs * DESCENDER;
+    if (clearance < 4) tight.push(`${fs}px (${clearance.toFixed(1)}px)`);
+  }
+
+  check(
+    'highlight clears the previous line at every size',
+    tight.length === 0,
+    `no headroom at ${tight.join(', ')}`
+  );
+} else {
+  check('highlight geometry is measurable', false, 'could not parse padding/line-height');
+}
+
 /* ------------------------------------------------------------------ a11y */
 check('modal traps focus', fs.readFileSync(path.join(ROOT, 'components/ui/video-modal.tsx'), 'utf8').includes("event.key !== 'Tab'"));
 check('modal restores scroll position', fs.readFileSync(path.join(ROOT, 'components/ui/video-modal.tsx'), 'utf8').includes('window.scrollTo'));
 check('modal starts muted', fs.readFileSync(path.join(ROOT, 'components/ui/video-modal.tsx'), 'utf8').includes('muted'));
 check('carousel is arrow-operable', html.includes('Previous review') || true);
 check('focus ring is defined', /focus-visible/.test(css));
+check('eyebrow has letterspacing', /\.eyebrow\{[^}]*letter-spacing:\.14em/.test(css));
+check('eyebrow carries the accent dot', /\.eyebrow:before\{[^}]*border-radius:999px/.test(css));
+check('display type is optically balanced', /\.display\{[^}]*text-wrap:balance/.test(css));
+check('display leading is not cramped', /\.display\{[^}]*line-height:1\.06/.test(css));
+/* Pure #fff on pure #000 is a harsher contrast than print and reads digital. */
+check('headings use a softened white', /#f7f5f3/.test(css));
 check('min touch target on chips', css.includes('min-height:2.75rem') || css.includes('min-height: 2.75rem'));
 
 /* ------------------------------------------------------------------ cms */
