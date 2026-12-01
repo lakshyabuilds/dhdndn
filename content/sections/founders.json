@@ -1,6 +1,6 @@
 {
   "label": "About us",
-  "enabled": true,
+  "enabled": false,
   "order": 50,
   "eyebrow": "About us",
   "heading": "Meet the founders.",
