@@ -1,5 +1,5 @@
 # Techiral — AI video ad agency site
-
+ 
 Static Next.js export. Content lives in the repository as JSON and is edited
 through **Pages CMS**; any save commits to GitHub and triggers the Vercel and
 Netlify builds. No database, no auth server, no runtime secrets.

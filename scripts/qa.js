@@ -106,11 +106,25 @@ for (const item of portfolio.slice(0, 6)) {
   check(`portfolio card: ${item.title}`, html.includes(item.title));
 }
 
-/* A card may only offer Play when a real source exists. */
-const claimsVideo = portfolio.filter((p) => p.videoUrl && p.videoUrl.trim());
-if (claimsVideo.length === 0) {
-  check('no Play button without a video source', !html.includes('aria-label="Play '));
-}
+/* A card may only offer Play when a real source exists — and every project
+   that has one must offer it. Asserting the exact count catches both
+   directions; the previous version only checked the zero-video case, so it
+   silently stopped testing once real work was uploaded. */
+const claimsVideo = portfolio.filter(
+  (p) => p.videoUrl && p.videoUrl.trim() && p.displayMode !== 'image'
+);
+const playButtons = count(/aria-label="Play /g);
+check(
+  'one Play button per project with a video',
+  playButtons === claimsVideo.length,
+  `${playButtons} button(s) vs ${claimsVideo.length} project(s) with video`
+);
+check(
+  'no Play button on projects without a video',
+  !portfolio.some(
+    (p) => !(p.videoUrl && p.videoUrl.trim()) && html.includes(`Play ${p.title}`)
+  )
+);
 
 /* ---------------------------------------------------------------- pricing */
 check('pricing renders', pricing.length === 0 || html.includes('id="pricing"'));

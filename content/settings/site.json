@@ -4,7 +4,7 @@
     "logo": "/media/icons/logo-mark.webp",
     "brandMark": "",
     "logoAlt": "Techiral",
-    "favicon": "/media/icons/favicon.png",
+    "favicon": "/media/icons/1000094327.jpg",
     "seoTitle": "Techiral \u2014 Cinematic AI Ads Built to Convert",
     "seoDescription": "AI UGC ads and product videos for Meta, TikTok and Amazon. Cinematic AI advertising, produced end-to-end. No shoot needed.",
     "ogImage": "",
@@ -61,6 +61,20 @@
     "policyBody": "Every figure on this page will be a real campaign result, shared with permission. Until then we will not put a number here.",
     "policyCtaLabel": "Ask about a specific project",
     "proofSlots": [
+      {
+        "label": "The metric",
+        "detail": "ROAS, CPA or conversion rate, named exactly."
+      },
+      {
+        "label": "The window",
+        "detail": "The dates the campaign actually ran."
+      }
+    ],
+    "resultsPolicyEyebrow": "How we report",
+    "resultsPolicyHeading": "Numbers go up when the client confirms them.",
+    "resultsPolicyBody": "Every figure on this page will be a real campaign result, shared with permission. Until then we will not put a number here.",
+    "resultsPolicyCtaLabel": "Ask about a specific project",
+    "resultsProofSlots": [
       {
         "label": "The metric",
         "detail": "ROAS, CPA or conversion rate, named exactly."
