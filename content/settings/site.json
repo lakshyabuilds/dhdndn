@@ -5,10 +5,10 @@
     "brandMark": "",
     "logoAlt": "Techiral",
     "favicon": "/media/icons/1000094327.jpg",
-    "seoTitle": "Techiral \u2014 Cinematic AI Ads Built to Convert",
+    "seoTitle": "Techiral — Cinematic AI Ads Built to Convert",
     "seoDescription": "AI UGC ads and product videos for Meta, TikTok and Amazon. Cinematic AI advertising, produced end-to-end. No shoot needed.",
     "ogImage": "",
-    "siteUrl": "",
+    "siteUrl": "https://techiral-portfolio.vercel.app",
     "description": "AI video ad agency for eCommerce brands."
   },
   "hero": {
@@ -16,6 +16,8 @@
     "paragraph": "AI UGC ads and product videos for Meta, TikTok and Amazon. No shoot needed.",
     "primaryCtaLabel": "Start a project",
     "primaryCtaHref": "#contact",
+    "secondaryCtaLabel": "View our work",
+    "secondaryCtaHref": "#work",
     "collage": [
       "/media/hero/gen-2.webp",
       "/media/hero/h1.webp",
@@ -27,9 +29,7 @@
       "/media/hero/h9.webp",
       "/media/hero/h3.webp"
     ],
-    "overlay": 0.55,
-    "secondaryCtaLabel": "View our work",
-    "secondaryCtaHref": "#work"
+    "overlay": 0.55
   },
   "layout": {
     "portfolioColumns": "3",
@@ -49,6 +49,20 @@
     "_ratioCaps": ""
   },
   "results": {
+    "resultsPolicyEyebrow": "How we report",
+    "resultsPolicyHeading": "Numbers go up when the client confirms them.",
+    "resultsPolicyBody": "Every figure on this page will be a real campaign result, shared with permission. Until then we will not put a number here.",
+    "resultsPolicyCtaLabel": "Ask about a specific project",
+    "resultsProofSlots": [
+      {
+        "label": "The metric",
+        "detail": "ROAS, CPA or conversion rate, named exactly."
+      },
+      {
+        "label": "The window",
+        "detail": "The dates the campaign actually ran."
+      }
+    ],
     "eyebrow": "Results",
     "highlight": "Real results.",
     "mainStatValue": "",
@@ -61,20 +75,6 @@
     "policyBody": "Every figure on this page will be a real campaign result, shared with permission. Until then we will not put a number here.",
     "policyCtaLabel": "Ask about a specific project",
     "proofSlots": [
-      {
-        "label": "The metric",
-        "detail": "ROAS, CPA or conversion rate, named exactly."
-      },
-      {
-        "label": "The window",
-        "detail": "The dates the campaign actually ran."
-      }
-    ],
-    "resultsPolicyEyebrow": "How we report",
-    "resultsPolicyHeading": "Numbers go up when the client confirms them.",
-    "resultsPolicyBody": "Every figure on this page will be a real campaign result, shared with permission. Until then we will not put a number here.",
-    "resultsPolicyCtaLabel": "Ask about a specific project",
-    "resultsProofSlots": [
       {
         "label": "The metric",
         "detail": "ROAS, CPA or conversion rate, named exactly."
@@ -111,7 +111,7 @@
   },
   "footer": {
     "description": "AI video ad agency for eCommerce brands.",
-    "copyright": "\u00a9 2026 Techiral \u2014 AI video ad agency for eCommerce brands",
+    "copyright": "© 2026 Techiral — AI video ad agency for eCommerce brands",
     "navLinks": [
       {
         "label": "Work",
