@@ -192,10 +192,14 @@
   }
 
   /* A highlighted heading gets leading that the highlight block fits inside.
-     1.36 is the smallest value that stays safe at every display size — see the
-     note on .hl. Plain headings keep the tighter .display leading. */
+     Two things need to fit between the line above and the highlight block: the
+     block itself, and the DESCENDER of the previous line (the "j" in "just"
+     dips below the baseline). 1.36 satisfied the first but left only ~10px for
+     the second, which is too close to look deliberate. 1.5 gives a genuine gap
+     at every size — comfortable, and it reads as composed rather than crammed.
+     Plain headings keep the tighter .display leading. */
   .has-hl {
-    line-height: 1.36;
+    line-height: 1.5;
   }
 
   @media (min-width: 1024px) {
@@ -239,11 +243,14 @@
        noticeably wider and taller than the words inside it, with a radius that
        reads as a designed shape. Everything is in em, so it holds together at
        every size. */
+    /* A hair of left offset so the block never butts straight against the
+       sentence above it. */
+    margin-left: 0.04em;
     border-radius: 0.26em;
-    /* Chosen so the block plus its margin is always shorter than the line box
-       at `.has-hl`'s 1.36 leading. Verified at 30/36/44/56px: positive leading
-       at every size, so the block can never reach the line above. */
-    padding: 0.08em 0.38em 0.1em;
+    /* Em-based, so the block scales with the heading. 0.1em above and below
+       gives the label presence without making it taller than the line box at
+       `.has-hl`'s 1.5 leading. */
+    padding: 0.1em 0.4em 0.1em;
     margin: 0.04em 0 0;
     /* A hair of warmth over flat yellow, so the block reads like printed ink
        rather than a fill from a colour picker. */

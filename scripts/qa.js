@@ -346,33 +346,50 @@ check(
 
 /* ------------------------------------------------------ highlight geometry
  * The bug in the screenshot: the highlight block overlapped the line above.
- * Cause: an inline <mark>'s background paints the line box, and .display's
- * line-height was 1.03 — shorter than the glyphs. This reads the shipped CSS
- * and proves the block fits inside its line box at every display size, so the
- * overlap cannot come back through a padding or leading tweak.
+ * An inline <mark>'s background paints the line box, and .display's leading
+ * was 1.03 - shorter than the glyphs.
+ *
+ * This models the shipped CSS: the block's height, and whether the DESCENDER of
+ * the line above (the "j" in "just") clears it. Checking only block-vs-line-box
+ * is not enough: a block can fit its box and still be grazed by a descender.
+ * Mirrors lib/media.ts and the .hl / .has-hl rules in globals.css.
  */
 const hlRule = (css.match(/\.hl\{[^}]*\}/) ?? [''])[0];
 const hasHlRule = (css.match(/\.has-hl\{[^}]*\}/) ?? [''])[0];
 
-const padMatch = hlRule.match(/padding:([\d.]+)em ([\d.]+)em ([\d.]+)em/);
-const marMatch = hlRule.match(/margin:([\d.]+)em/);
+/* The minifier collapses `0.1em 0.4em 0.1em` to `padding:.1em .4em`. In a
+   shorthand the first number is always the vertical value, whether two or
+   three are present, so only group 1 is needed. */
+const padShorthand = hlRule.match(/padding:\s*([\d.]+)em(?:\s+[\d.]+em){0,2}/);
 const lhMatch = hasHlRule.match(/line-height:([\d.]+)/);
+/* Manrope's metrics, used to place the baseline inside the block. */
+const ASCENDER = 0.78;
+const DESCENDER = 0.22;
 
 check('highlight is a styled block', hlRule.includes('display:inline-block'));
 check('highlight is no longer an inline mark', !html.includes('<mark'));
 
-if (padMatch && lhMatch) {
-  const padV = Number(padMatch[1]) + Number(padMatch[3]);
-  const marV = marMatch ? Number(marMatch[1]) : 0;
-  const lh = Number(lhMatch[1]);
-  /* Content box of the inline-block is ~1.06em for this font stack. */
-  const block = 1.06 + padV + marV;
-  const sizes = [30, 36, 44, 56, 60];
-  const unsafe = sizes.filter((fs) => fs * lh < fs * block);
+if (padShorthand && lhMatch) {
+  const padVertical = Number(padShorthand[1]);
+  const lineHeight = Number(lhMatch[1]);
+
+  const sizes = [30, 36, 44, 46, 56, 60];
+  const tight = [];
+  for (const fs of sizes) {
+    const content = fs * 1.06;
+    const lineBox = fs * lineHeight;
+    /* The block's top edge, measured up from the highlight line's baseline. */
+    const baselineInBlock = content * ASCENDER + fs * padVertical;
+    const blockTop = lineBox - baselineInBlock;
+    /* The previous line's descender, measured down from its baseline. */
+    const clearance = blockTop - fs * DESCENDER;
+    if (clearance < 4) tight.push(`${fs}px (${clearance.toFixed(1)}px)`);
+  }
+
   check(
-    'highlight fits its line box at every size',
-    unsafe.length === 0,
-    `block ${block.toFixed(2)}em vs leading ${lh}em — overlaps at ${unsafe.join(', ')}px`
+    'highlight clears the previous line at every size',
+    tight.length === 0,
+    `no headroom at ${tight.join(', ')}`
   );
 } else {
   check('highlight geometry is measurable', false, 'could not parse padding/line-height');
